@@ -20,7 +20,15 @@ import { searchExercises } from '@/lib/exerciseDb';
 import { EQUIPMENT_LABELS, type Equipment, MUSCLE_LABELS } from '@/lib/types';
 import { haptic } from '@/lib/haptics';
 import { useColors } from '@/design/theme';
-import { useWorkoutBuilder } from '@/lib/store/workout';
+import { useWorkoutBuilder, type DraftExercise } from '@/lib/store/workout';
+
+/**
+ * Hoisted-outside-render stable reference. Returning `[]` from inside the
+ * Zustand selector creates a NEW empty array each call, which causes
+ * downstream useMemo deps to invalidate every render → 'Maximum update
+ * depth exceeded' infinite loop. Returning the same EMPTY reference fixes it.
+ */
+const EMPTY_EXERCISES: DraftExercise[] = [];
 
 const EQUIPMENT_OPTIONS: ReadonlyArray<{ value: Equipment | 'any'; label: string }> = [
   { value: 'any', label: 'All' },
@@ -41,7 +49,7 @@ export default function LibraryScreen() {
   // pushes to the detail view.
   const selectMode = params.selectFor === 'builder';
   const addExercise = useWorkoutBuilder((s) => s.addExercise);
-  const draftExercises = useWorkoutBuilder((s) => s.draft?.exercises ?? []);
+  const draftExercises = useWorkoutBuilder((s) => s.draft?.exercises ?? EMPTY_EXERCISES);
   const alreadyAdded = useMemo(
     () => new Set(draftExercises.map((e) => e.exerciseRef)),
     [draftExercises],
