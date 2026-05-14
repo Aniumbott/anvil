@@ -1,5 +1,6 @@
 import React from 'react';
 import { View } from 'react-native';
+import { useRouter } from 'expo-router';
 import { Screen } from '@/components/layout/Screen';
 import {
   Caption,
@@ -30,6 +31,7 @@ const DISTANCE_OPTIONS: ReadonlyArray<{ value: DistanceUnit; label: string }> = 
 ];
 
 export default function YouScreen() {
+  const router = useRouter();
   const { preference, setPreference } = useTheme();
   const hapticsEnabled = useSettings((s) => s.hapticsEnabled);
   const setHapticsEnabled = useSettings((s) => s.setHapticsEnabled);
@@ -118,7 +120,7 @@ export default function YouScreen() {
           <Button variant="primary" fullWidth onPress={() => {}}>
             Sign in with Google
           </Button>
-          <Button variant="secondary" fullWidth onPress={() => {}}>
+          <Button variant="secondary" fullWidth onPress={() => router.push('/coach/key' as never)}>
             Configure AI key
           </Button>
         </View>

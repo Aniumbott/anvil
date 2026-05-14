@@ -1,10 +1,39 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { View } from 'react-native';
+import { useRouter } from 'expo-router';
 import { Screen } from '@/components/layout/Screen';
-import { Caption, Display, BodySm, Rule, EmptyState } from '@/components/ui';
+import {
+  Body,
+  BodySm,
+  Button,
+  Caption,
+  Card,
+  Display,
+  Heading2,
+  Label,
+  NumMono,
+  Rule,
+  EmptyState,
+} from '@/components/ui';
 import { MessageBrut } from '@/components/ui/icons/BrutalistIcons';
+import { useCoach } from '@/lib/store/coach';
+import { readKey } from '@/lib/gemini';
 
 export default function CoachScreen() {
+  const router = useRouter();
+  const threads = useCoach((s) => s.threads);
+  const [hasKey, setHasKey] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    void readKey().then((k) => {
+      if (alive) setHasKey(Boolean(k));
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
   return (
     <Screen>
       <Rule weight="thick" />
@@ -20,12 +49,52 @@ export default function CoachScreen() {
 
       <Rule weight="thick" />
 
-      <EmptyState
-        icon={MessageBrut}
-        title="Add your AI key"
-        body="Anvil uses your free Gemini AI Studio key for personalized program tuning and Q&A. Add it once and never enter it again."
-        action={{ label: 'Configure key', onPress: () => {} }}
-      />
+      {hasKey === false ? (
+        <EmptyState
+          icon={MessageBrut}
+          title="Add your AI key"
+          body="Anvil uses your free Gemini AI Studio key locally. Add it once and never enter it again."
+          action={{ label: 'Configure key', onPress: () => router.push('/coach/key' as never) }}
+        />
+      ) : (
+        <View className="px-5 py-6 gap-4">
+          <Button
+            variant="primary"
+            size="lg"
+            fullWidth
+            onPress={() => router.push('/coach' as never)}
+          >
+            Open conversations
+          </Button>
+          <Button
+            variant="secondary"
+            fullWidth
+            onPress={() => router.push('/coach/key' as never)}
+          >
+            AI settings
+          </Button>
+
+          {threads.length > 0 && (
+            <>
+              <Rule className="my-2" />
+              <Heading2 className="mb-3">Recent</Heading2>
+              {threads.slice(0, 3).map((t) => (
+                <Card key={t.id} variant="default" className="p-4 mb-3">
+                  <View className="flex-row items-baseline justify-between mb-1">
+                    <Label className="flex-1">{t.title}</Label>
+                    <NumMono className="text-muted-fg dark:text-d-muted-fg">
+                      {`${t.messages.length} msg`}
+                    </NumMono>
+                  </View>
+                  <Body className="text-muted-fg dark:text-d-muted-fg">
+                    {t.messages[t.messages.length - 1]?.content.slice(0, 90) ?? 'No messages yet.'}
+                  </Body>
+                </Card>
+              ))}
+            </>
+          )}
+        </View>
+      )}
     </Screen>
   );
 }

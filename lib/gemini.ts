@@ -28,7 +28,7 @@ export class MissingGeminiKeyError extends Error {
   }
 }
 
-async function readKey(): Promise<string | null> {
+export async function readKey(): Promise<string | null> {
   if (Platform.OS === 'web') {
     try {
       return typeof localStorage !== 'undefined' ? localStorage.getItem(KEY_STORAGE_KEY) : null;
@@ -104,30 +104,33 @@ async function getClient(): Promise<GoogleGenAI> {
 }
 
 /**
- * Generate one-shot content. Use for personalization, recap, substitution.
+ * One-shot generation. Suitable for program personalization or recap narratives.
  */
 export async function generate(prompt: string, modelOverride?: GeminiModel): Promise<string> {
   const ai = await getClient();
   const model = modelOverride ?? (await getPreferredModel());
-  const response = await ai.models.generateContent({
-    model,
-    contents: prompt,
-  });
+  const response = await ai.models.generateContent({ model, contents: prompt });
   return response.text ?? '';
 }
 
 /**
  * Stream content for chat UI.
+ *
+ * If a systemInstruction is provided, it's passed as the model's
+ * systemInstruction; otherwise the prompt is sent as the only message.
  */
 export async function* generateStream(
   prompt: string,
-  modelOverride?: GeminiModel,
+  options?: { modelOverride?: GeminiModel; systemInstruction?: string },
 ): AsyncGenerator<string> {
   const ai = await getClient();
-  const model = modelOverride ?? (await getPreferredModel());
+  const model = options?.modelOverride ?? (await getPreferredModel());
   const stream = await ai.models.generateContentStream({
     model,
     contents: prompt,
+    config: options?.systemInstruction
+      ? { systemInstruction: options.systemInstruction }
+      : undefined,
   });
   for await (const chunk of stream) {
     if (chunk.text) yield chunk.text;
