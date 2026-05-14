@@ -73,26 +73,15 @@ anvil/
 └── lib/                        ← firebase.ts, gemini.ts, googleFit.ts, utils
 ```
 
-## Getting started (placeholder — fills in during Phase 0)
+## Getting started
 
+Full first-time setup (Firebase project, env vars, Gemini key, first run) → **`docs/SETUP.md`**.
+
+Quick start once configured:
 ```bash
-# Prereqs
-node --version    # 20+
-npx expo --version
-
-# Install
 npm install
-
-# Configure
-cp .env.example .env
-# fill in: EXPO_PUBLIC_FIREBASE_*  (from Firebase console)
-# user-entered at runtime: Gemini AI Studio API key (Settings screen)
-
-# Run
-npx expo start          # interactive picker
-npx expo start --web    # web in browser
-npx expo start --ios    # iOS sim or Expo Go on phone
-npx expo start --android
+npm run web        # http://localhost:8081 in your browser
+npm run android    # Expo Go on phone, OR Android emulator
 ```
 
 ## Status

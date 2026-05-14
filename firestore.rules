@@ -1,0 +1,29 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    // Global libraries: anyone signed-in reads; nobody writes
+    match /exercises_global/{exerciseId} {
+      allow read: if request.auth != null;
+      allow write: if false;
+    }
+    match /programs_global/{programId} {
+      allow read: if request.auth != null;
+      allow write: if false;
+    }
+
+    // User namespace: owner-only on the whole subtree
+    match /users/{uid} {
+      allow read, write: if isOwner(uid);
+
+      match /{document=**} {
+        allow read, write: if isOwner(uid);
+      }
+    }
+  }
+}

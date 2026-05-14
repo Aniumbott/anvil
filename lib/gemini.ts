@@ -1,0 +1,153 @@
+/**
+ * Gemini AI client wrapper.
+ *
+ * Anvil calls Gemini directly from the client (no Cloud Functions, free tier).
+ * The user's AI Studio key is stored in SecureStore (mobile) / localStorage (web)
+ * and pulled here on demand. NEVER hard-code a key.
+ *
+ * SDK: @google/genai (v1.x, the renamed successor to @google/generative-ai)
+ * Default model: gemini-2.5-flash-lite (cheapest, generous free quota)
+ */
+
+import { GoogleGenAI } from '@google/genai';
+import * as SecureStore from 'expo-secure-store';
+import { Platform } from 'react-native';
+
+export type GeminiModel = 'gemini-2.5-flash-lite' | 'gemini-2.5-flash';
+
+const KEY_STORAGE_KEY = 'anvil.gemini.key';
+const MODEL_STORAGE_KEY = 'anvil.gemini.model';
+
+let cachedClient: GoogleGenAI | null = null;
+let cachedKey: string | null = null;
+
+export class MissingGeminiKeyError extends Error {
+  constructor() {
+    super('Gemini API key not set. Add it in You → Integrations → AI.');
+    this.name = 'MissingGeminiKeyError';
+  }
+}
+
+async function readKey(): Promise<string | null> {
+  if (Platform.OS === 'web') {
+    try {
+      return typeof localStorage !== 'undefined' ? localStorage.getItem(KEY_STORAGE_KEY) : null;
+    } catch {
+      return null;
+    }
+  }
+  return SecureStore.getItemAsync(KEY_STORAGE_KEY);
+}
+
+export async function writeKey(key: string): Promise<void> {
+  if (Platform.OS === 'web') {
+    try {
+      localStorage.setItem(KEY_STORAGE_KEY, key);
+    } catch {
+      // ignore — quota / disabled storage
+    }
+  } else {
+    await SecureStore.setItemAsync(KEY_STORAGE_KEY, key);
+  }
+  cachedKey = key;
+  cachedClient = null;
+}
+
+export async function clearKey(): Promise<void> {
+  if (Platform.OS === 'web') {
+    try {
+      localStorage.removeItem(KEY_STORAGE_KEY);
+    } catch {
+      /* ignore */
+    }
+  } else {
+    await SecureStore.deleteItemAsync(KEY_STORAGE_KEY);
+  }
+  cachedKey = null;
+  cachedClient = null;
+}
+
+export async function getPreferredModel(): Promise<GeminiModel> {
+  if (Platform.OS === 'web') {
+    try {
+      const stored = typeof localStorage !== 'undefined' ? localStorage.getItem(MODEL_STORAGE_KEY) : null;
+      if (stored === 'gemini-2.5-flash') return stored;
+    } catch {
+      /* fall through */
+    }
+  } else {
+    const stored = await SecureStore.getItemAsync(MODEL_STORAGE_KEY);
+    if (stored === 'gemini-2.5-flash') return stored;
+  }
+  return 'gemini-2.5-flash-lite';
+}
+
+export async function setPreferredModel(model: GeminiModel): Promise<void> {
+  if (Platform.OS === 'web') {
+    try {
+      localStorage.setItem(MODEL_STORAGE_KEY, model);
+    } catch {
+      /* ignore */
+    }
+  } else {
+    await SecureStore.setItemAsync(MODEL_STORAGE_KEY, model);
+  }
+}
+
+async function getClient(): Promise<GoogleGenAI> {
+  if (cachedClient && cachedKey) return cachedClient;
+  const key = await readKey();
+  if (!key) throw new MissingGeminiKeyError();
+  cachedKey = key;
+  cachedClient = new GoogleGenAI({ apiKey: key });
+  return cachedClient;
+}
+
+/**
+ * Generate one-shot content. Use for personalization, recap, substitution.
+ */
+export async function generate(prompt: string, modelOverride?: GeminiModel): Promise<string> {
+  const ai = await getClient();
+  const model = modelOverride ?? (await getPreferredModel());
+  const response = await ai.models.generateContent({
+    model,
+    contents: prompt,
+  });
+  return response.text ?? '';
+}
+
+/**
+ * Stream content for chat UI.
+ */
+export async function* generateStream(
+  prompt: string,
+  modelOverride?: GeminiModel,
+): AsyncGenerator<string> {
+  const ai = await getClient();
+  const model = modelOverride ?? (await getPreferredModel());
+  const stream = await ai.models.generateContentStream({
+    model,
+    contents: prompt,
+  });
+  for await (const chunk of stream) {
+    if (chunk.text) yield chunk.text;
+  }
+}
+
+/**
+ * Validate a key by issuing a tiny call. Returns true if it works.
+ */
+export async function validateKey(candidateKey: string): Promise<boolean> {
+  try {
+    const tmp = new GoogleGenAI({ apiKey: candidateKey });
+    const r = await tmp.models.generateContent({
+      model: 'gemini-2.5-flash-lite',
+      contents: 'Reply with the single word: OK',
+    });
+    return /OK/i.test(r.text ?? '');
+  } catch {
+    return false;
+  }
+}
+
+export const hasGeminiKey = async (): Promise<boolean> => Boolean(await readKey());

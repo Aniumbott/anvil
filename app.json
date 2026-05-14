@@ -1,0 +1,43 @@
+{
+  "expo": {
+    "name": "Anvil",
+    "slug": "anvil",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "scheme": "anvil",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "splash": {
+      "resizeMode": "contain",
+      "backgroundColor": "#F1EFE6"
+    },
+    "assetBundlePatterns": ["**/*"],
+    "android": {
+      "package": "app.anvil",
+      "edgeToEdgeEnabled": true,
+      "adaptiveIcon": {
+        "backgroundColor": "#F1EFE6"
+      }
+    },
+    "web": {
+      "bundler": "metro",
+      "name": "Anvil",
+      "shortName": "Anvil",
+      "themeColor": "#09090B",
+      "backgroundColor": "#F1EFE6",
+      "display": "standalone",
+      "orientation": "portrait",
+      "lang": "en",
+      "description": "Train hard. Track harder."
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      "expo-secure-store",
+      "expo-splash-screen"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

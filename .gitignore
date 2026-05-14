@@ -1,0 +1,70 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+.yarn/
+
+# Expo
+.expo/
+dist/
+web-build/
+*.orig.*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+
+# Native
+*.iml
+.gradle/
+local.properties
+ios/Pods/
+ios/build/
+android/build/
+android/app/build/
+android/app/release/
+android/.gradle/
+android/captures/
+android/local.properties
+
+# Metro
+.metro-health-check*
+
+# Debug
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+
+# macOS
+.DS_Store
+
+# TypeScript
+*.tsbuildinfo
+expo-env.d.ts
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# IDE
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+.vs/
+
+# Logs
+*.log
+logs/
+
+# Test
+coverage/
+
+# Anvil-specific
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+.firebase/
+.runtimeconfig.json

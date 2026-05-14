@@ -1,0 +1,16 @@
+{
+  "extends": ["expo", "plugin:tailwindcss/recommended"],
+  "rules": {
+    "@typescript-eslint/no-unused-vars": [
+      "error",
+      { "argsIgnorePattern": "^_", "varsIgnorePattern": "^_" }
+    ],
+    "tailwindcss/no-custom-classname": "off"
+  },
+  "settings": {
+    "tailwindcss": {
+      "callees": ["cn", "classnames", "clsx"],
+      "config": "tailwind.config.js"
+    }
+  }
+}
