@@ -98,6 +98,17 @@ export function Button({
     ghost: 'text-fg dark:text-d-fg',
   };
 
+  // Shadow color must CONTRAST against the button face — otherwise the offset
+  // is invisible and the button looks like it has a stray double-edge. Primary
+  // is ink-on-cream so its shadow uses the muted cream (surface-2); secondary
+  // and destructive sit on a light/red face so an ink shadow contrasts.
+  const shadowClass: Record<Variant, string> = {
+    primary: 'bg-surface-2 dark:bg-d-surface-2',
+    secondary: 'bg-fg dark:bg-d-fg',
+    destructive: 'bg-fg dark:bg-d-fg',
+    ghost: '',
+  };
+
   const showShadow = !disabled && variant !== 'ghost';
 
   return (
@@ -105,7 +116,7 @@ export function Button({
       {showShadow && (
         <View
           aria-hidden
-          className="absolute inset-0 bg-fg dark:bg-d-fg"
+          className={cn('absolute inset-0', shadowClass[variant])}
           style={{ transform: [{ translateX: 4 }, { translateY: 4 }] }}
         />
       )}
