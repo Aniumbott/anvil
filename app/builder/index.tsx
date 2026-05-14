@@ -19,6 +19,7 @@ import {
 } from '@/components/ui';
 import { CloseBrut, GridBrut } from '@/components/ui/icons/BrutalistIcons';
 import { useWorkoutBuilder } from '@/lib/store/workout';
+import { useSession } from '@/lib/store/session';
 import { getExercise } from '@/lib/exerciseDb';
 import { EQUIPMENT_LABELS, MUSCLE_LABELS } from '@/lib/types';
 import { useColors } from '@/design/theme';
@@ -34,6 +35,7 @@ export default function WorkoutBuilderScreen() {
   const startNew = useWorkoutBuilder((s) => s.startNew);
   const clear = useWorkoutBuilder((s) => s.clear);
   const removeExercise = useWorkoutBuilder((s) => s.removeExercise);
+  const startSession = useSession((s) => s.start);
 
   // First-time entry creates a draft so the user can immediately add exercises.
   if (!draft) {
@@ -183,6 +185,7 @@ export default function WorkoutBuilderScreen() {
           hapticOnPress="heavy"
           onPress={() => {
             haptic.heavy();
+            startSession(draft);
             router.push('/session/active');
           }}
         >

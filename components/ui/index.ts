@@ -14,6 +14,7 @@ export { Icon, type IconProps } from './Icon';
 export { Input, Field, type InputProps } from './Input';
 export { ListItem, type ListItemProps } from './ListItem';
 export { Rule, TickScale } from './Rule';
+export { RpePicker, type RpePickerProps } from './RpePicker';
 export { SegmentedControl, type SegmentedControlProps, type SegmentedOption } from './SegmentedControl';
 export { Skeleton, ListItemSkeleton, type SkeletonProps } from './Skeleton';
 export { StatBlock, type StatBlockProps } from './StatBlock';

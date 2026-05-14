@@ -1,116 +1,218 @@
-import React from 'react';
-import { View } from 'react-native';
+import React, { useMemo } from 'react';
+import { View, Pressable } from 'react-native';
+import { useRouter } from 'expo-router';
 import { Screen } from '@/components/layout/Screen';
 import {
-  Caption,
-  Heading2,
+  Badge,
   Body,
   BodySm,
-  Label,
-  NumMono,
   Button,
-  Badge,
-  Rule,
-  TickScale,
+  Caption,
+  Card,
+  Display,
+  EmptyState,
+  Heading2,
+  Label,
   ListItem,
+  NumMono,
+  Rule,
   StatBlock,
 } from '@/components/ui';
+import { GridBrut } from '@/components/ui/icons/BrutalistIcons';
+import { useSession } from '@/lib/store/session';
+import { useSettings } from '@/lib/settings';
+import { getExercise } from '@/lib/exerciseDb';
 import { haptic } from '@/lib/haptics';
 
-const EXERCISES = [
-  { idx: '01', name: 'Bench Press', sets: '4 × 6', load: '90 kg', pr: true },
-  { idx: '02', name: 'Overhead Press', sets: '3 × 8', load: '55 kg', pr: false },
-  { idx: '03', name: 'Incline DB', sets: '3 × 10', load: '28 kg', pr: false },
-  { idx: '04', name: 'Tricep Pushdown', sets: '3 × 12', load: '25 kg', pr: false },
-  { idx: '05', name: 'Lateral Raise', sets: '3 × 15', load: '10 kg', pr: false },
-];
-
 export default function TrainScreen() {
+  const router = useRouter();
+  const active = useSession((s) => s.active);
+  const history = useSession((s) => s.history);
+  const weightUnit = useSettings((s) => s.units.weight);
+
+  // Today summary: count of sessions in the last 7 days + 7-day volume.
+  const summary = useMemo(() => {
+    const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+    const recent = history.filter((s) => s.completedAt >= weekAgo);
+    const volume = recent.reduce((sum, s) => sum + s.totalVolumeKg, 0);
+    return {
+      sessionsThisWeek: recent.length,
+      volumeThisWeek: Math.round(volume),
+      lastSession: history[0],
+    };
+  }, [history]);
+
   return (
     <Screen>
-      {/* Top status bar */}
       <Rule weight="thick" />
       <View className="px-5 py-3 flex-row items-center justify-between">
-        <Label className="text-muted-fg dark:text-d-muted-fg">Tue · W14 · D02</Label>
-        <NumMono className="text-muted-fg dark:text-d-muted-fg">17:42</NumMono>
+        <Caption>Today</Caption>
+        <NumMono className="text-muted-fg dark:text-d-muted-fg">
+          {weekdayLabel(new Date())}
+        </NumMono>
       </View>
       <Rule />
 
-      {/* Hero */}
       <View className="px-5 pt-6 pb-4">
-        <Caption>Today's session</Caption>
-        <Heading2 className="mt-1 text-[40px] leading-[42px] tracking-tight font-display">
-          PUSH DAY
-        </Heading2>
-        <BodySm className="mt-2">5 exercises · 45 min · Block 02 / Phase A</BodySm>
-      </View>
-
-      {/* Recovery scale */}
-      <View className="px-5 pb-5 flex-row items-end justify-between">
-        <View className="flex-1">
-          <Caption className="mb-1">Recovery</Caption>
-          <TickScale ticks={20} filled={18} />
-        </View>
-        <NumMono className="ml-3">88 / 100</NumMono>
-      </View>
-
-      <Rule />
-
-      {/* Hero KPI */}
-      <View className="px-5 py-6">
-        <StatBlock
-          label="Target volume · today"
-          value="1,847"
-          unit="kg"
-          delta="+12% wk"
-          context="vs last week's push day"
-        />
+        <Display>Train.</Display>
+        <BodySm className="mt-2">
+          {active
+            ? 'Session in progress — pick up where you left off.'
+            : history.length === 0
+              ? 'Build a workout and start your first session.'
+              : 'Resume from a draft or start a fresh workout.'}
+        </BodySm>
       </View>
 
       <Rule weight="thick" />
 
-      {/* Exercise list */}
-      <View className="px-5 py-4">
-        <View className="flex-row items-baseline justify-between mb-3">
-          <Heading2>Lifts</Heading2>
-          <Label className="text-muted-fg dark:text-d-muted-fg">{EXERCISES.length} total</Label>
-        </View>
-
-        {EXERCISES.map((ex, i) => (
-          <ListItem
-            key={ex.idx}
-            index={ex.idx}
-            title={ex.name}
-            badge={ex.pr ? <Badge variant="accent">PR</Badge> : undefined}
-            meta={ex.sets}
-            metaSecondary={ex.load}
-            noRule={i === EXERCISES.length - 1}
+      {/* Active session — surface a clear resume affordance */}
+      {active ? (
+        <View className="px-5 py-6">
+          <Pressable
             onPress={() => {
-              /* Phase 1: open exercise detail */
+              haptic.light();
+              router.push('/session/active');
             }}
-          />
-        ))}
-      </View>
+            android_ripple={null}
+            accessibilityRole="button"
+            accessibilityLabel={`Resume ${active.workoutName}`}
+          >
+            <Card variant="default" className="p-4">
+              <View className="flex-row items-baseline justify-between">
+                <Caption className="text-accent dark:text-d-accent">In progress</Caption>
+                <NumMono className="text-muted-fg dark:text-d-muted-fg">
+                  Exercise {active.currentExerciseIndex + 1}/
+                  {active.plannedExercises.length}
+                </NumMono>
+              </View>
+              <Label className="mt-1">{active.workoutName}</Label>
+
+              <View className="mt-3 flex-row flex-wrap gap-2">
+                {active.plannedExercises.slice(0, 3).map((p, i) => {
+                  const ex = getExercise(p.exerciseRef);
+                  const completed =
+                    active.loggedExercises[i]?.completed ?? false;
+                  return (
+                    <Badge
+                      key={`${p.exerciseRef}-${i}`}
+                      variant={completed ? 'success' : 'default'}
+                    >
+                      {ex?.name ?? p.exerciseRef}
+                    </Badge>
+                  );
+                })}
+                {active.plannedExercises.length > 3 && (
+                  <Badge>
+                    {`+${active.plannedExercises.length - 3} more`}
+                  </Badge>
+                )}
+              </View>
+
+              <View className="mt-3 pt-3 border-t border-fg/30 dark:border-d-fg/30 flex-row justify-between">
+                <NumMono className="text-muted-fg dark:text-d-muted-fg">
+                  started {timeAgoShort(active.startedAt)}
+                </NumMono>
+                <Label className="text-fg dark:text-d-fg">Resume ▸</Label>
+              </View>
+            </Card>
+          </Pressable>
+        </View>
+      ) : history.length === 0 ? (
+        <EmptyState
+          icon={GridBrut}
+          title="No sessions yet"
+          body="Build your first workout in Plan, then come back here to start training."
+          action={{ label: 'Plan a workout', onPress: () => router.push('/builder') }}
+        />
+      ) : (
+        <View className="px-5 py-6 gap-3">
+          <Button
+            variant="primary"
+            size="lg"
+            fullWidth
+            onPress={() => router.push('/builder')}
+          >
+            Plan a new workout
+          </Button>
+        </View>
+      )}
 
       <Rule weight="thick" />
 
-      {/* CTA */}
-      <View className="px-5 py-6">
-        <Button
-          variant="primary"
-          size="lg"
-          fullWidth
-          hapticOnPress="heavy"
-          onPress={() => {
-            haptic.heavy();
-          }}
-        >
-          Start session ▸
-        </Button>
-        <Body className="mt-3 text-center text-muted-fg dark:text-d-muted-fg">
-          Rest day yesterday · ready to load
-        </Body>
-      </View>
+      {/* Week summary (visible once any history exists) */}
+      {history.length > 0 && (
+        <>
+          <View className="px-5 py-6">
+            <Heading2 className="mb-4">This week</Heading2>
+            <View className="flex-row gap-4">
+              <View className="flex-1">
+                <StatBlock
+                  label="Sessions"
+                  value={String(summary.sessionsThisWeek)}
+                  size="l"
+                />
+              </View>
+              <View className="flex-1">
+                <StatBlock
+                  label={`Volume (${weightUnit})`}
+                  value={summary.volumeThisWeek.toLocaleString()}
+                  size="l"
+                />
+              </View>
+            </View>
+          </View>
+
+          <Rule />
+
+          {/* Recent sessions feed */}
+          <View className="px-5 py-6">
+            <View className="flex-row items-baseline justify-between mb-3">
+              <Heading2>Recent</Heading2>
+              <NumMono className="text-muted-fg dark:text-d-muted-fg">
+                {history.length}
+              </NumMono>
+            </View>
+            {history.slice(0, 5).map((s, i) => (
+              <ListItem
+                key={s.id}
+                index={String(i + 1).padStart(2, '0')}
+                title={s.workoutName}
+                badge={s.prCount > 0 ? <Badge variant="accent">{`${s.prCount} PR`}</Badge> : undefined}
+                meta={shortDate(s.startedAt)}
+                metaSecondary={`${Math.round(s.totalVolumeKg)} ${weightUnit}`}
+                noRule={i === Math.min(5, history.length) - 1}
+              />
+            ))}
+            {history.length === 0 && (
+              <Body className="text-muted-fg dark:text-d-muted-fg">
+                Sessions you complete will appear here.
+              </Body>
+            )}
+          </View>
+        </>
+      )}
     </Screen>
   );
+}
+
+function weekdayLabel(d: Date) {
+  return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getDay()];
+}
+
+function timeAgoShort(ts: number): string {
+  const diffMin = Math.round((Date.now() - ts) / 60000);
+  if (diffMin < 1) return 'just now';
+  if (diffMin < 60) return `${diffMin}m ago`;
+  const h = Math.floor(diffMin / 60);
+  const m = diffMin % 60;
+  if (h < 24) return `${h}h ${m}m ago`;
+  const d = Math.floor(h / 24);
+  return `${d}d ago`;
+}
+
+function shortDate(ts: number): string {
+  const d = new Date(ts);
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  return `${months[d.getMonth()]} ${d.getDate()}`;
 }
