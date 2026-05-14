@@ -6,6 +6,10 @@ module.exports = {
     './features/**/*.{js,jsx,ts,tsx}',
     './design/**/*.{js,jsx,ts,tsx}',
   ],
+  // NativeWind 4: 'class' lets us drive the scheme imperatively via
+  // nativewind.colorScheme.set('light' | 'dark'). 'media' (the default)
+  // would lock us to the system preference and throws when set() is called.
+  darkMode: 'class',
   presets: [require('nativewind/preset')],
   theme: {
     extend: {
