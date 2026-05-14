@@ -81,6 +81,7 @@ export default function RootLayout() {
                 <Stack.Screen name="(tabs)" />
                 <Stack.Screen name="library" options={{ animation: 'slide_from_right' }} />
                 <Stack.Screen name="builder" options={{ animation: 'slide_from_right' }} />
+                <Stack.Screen name="programs" options={{ animation: 'slide_from_right' }} />
                 <Stack.Screen name="session" options={{ animation: 'slide_from_right' }} />
               </Stack>
             </ToastProvider>

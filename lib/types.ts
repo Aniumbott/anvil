@@ -96,6 +96,42 @@ export const MUSCLE_LABELS: Record<MuscleGroup, string> = {
   neck: 'Neck',
 };
 
+// ─── Programs ─────────────────────────────────────────────────────────
+
+export type ProgramGoal = 'strength' | 'hypertrophy' | 'conditioning' | 'general';
+export type ProgramLevel = 'novice' | 'intermediate' | 'advanced';
+
+export type ProgramExercise = {
+  exerciseRef: string;
+  sets: number;
+  reps: number;
+  /** Human-readable load hint such as '75% 1RM', 'RPE 8', 'bodyweight'. */
+  loadHint?: string;
+  notes?: string;
+};
+
+export type ProgramWorkout = {
+  id: string;
+  /** Short, e.g. 'Push A', 'Day 1', 'Upper'. */
+  dayLabel: string;
+  /** Full, e.g. 'Push Day · chest, shoulders, triceps'. */
+  name: string;
+  exercises: ProgramExercise[];
+};
+
+export type Program = {
+  id: string;
+  name: string;
+  description: string;
+  author: string;
+  daysPerWeek: number;
+  level: ProgramLevel;
+  goals: ProgramGoal[];
+  /** Equipment needed across all workouts in the program. */
+  equipment: Equipment[];
+  workouts: ProgramWorkout[];
+};
+
 export const EQUIPMENT_LABELS: Record<Equipment, string> = {
   barbell: 'Barbell',
   dumbbells: 'Dumbbells',
