@@ -135,6 +135,9 @@ export default function TrainScreen() {
           >
             Plan a new workout
           </Button>
+          <Button variant="secondary" fullWidth onPress={() => router.push('/cardio' as never)}>
+            Log cardio
+          </Button>
         </View>
       )}
 
