@@ -98,12 +98,19 @@ export function Button({
     ghost: 'text-fg dark:text-d-fg',
   };
 
-  // Shadow color must CONTRAST against the button face — otherwise the offset
-  // is invisible and the button looks like it has a stray double-edge. Primary
-  // is ink-on-cream so its shadow uses the muted cream (surface-2); secondary
-  // and destructive sit on a light/red face so an ink shadow contrasts.
+  // Shadow color must CONTRAST against BOTH the page (where the 4×4 sliver
+  // shows through) AND the button face. For primary, the button is ink-on-
+  // cream (light) or cream-on-ink (dark) — a mid-grey (muted-fg) hits both
+  // contrast targets while staying monochromatic (no accent color spent
+  // on chrome).
+  //
+  //   Light primary:  ink button   + pencil-grey shadow (#6B6863) on cream page
+  //   Dark primary:   cream button + light-grey shadow (#8A8580) on ink page
+  //
+  // Secondary / destructive use ink shadow because their faces are cream / red
+  // — both contrast strongly with ink and the cream page barely needs help.
   const shadowClass: Record<Variant, string> = {
-    primary: 'bg-surface-2 dark:bg-d-surface-2',
+    primary: 'bg-muted-fg dark:bg-d-muted-fg',
     secondary: 'bg-fg dark:bg-d-fg',
     destructive: 'bg-fg dark:bg-d-fg',
     ghost: '',
