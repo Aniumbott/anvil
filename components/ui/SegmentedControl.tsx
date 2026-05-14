@@ -2,6 +2,7 @@ import React from 'react';
 import { Pressable, View } from 'react-native';
 import { Label } from './Text';
 import { cn } from '@/lib/utils';
+import { haptic } from '@/lib/haptics';
 
 export type SegmentedOption<T extends string> = {
   value: T;
@@ -49,7 +50,10 @@ export function SegmentedControl<T extends string>({
             accessibilityRole="radio"
             accessibilityState={{ selected: active }}
             accessibilityLabel={opt.label}
-            onPress={() => onChange(opt.value)}
+            onPress={() => {
+              if (!active) haptic.selection();
+              onChange(opt.value);
+            }}
             className={cn(
               'flex-1 h-12 items-center justify-center',
               active && 'bg-fg dark:bg-d-fg',

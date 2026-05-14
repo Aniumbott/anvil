@@ -2,6 +2,7 @@ import React, { useRef } from 'react';
 import { Pressable, type PressableProps, View, Animated, type AccessibilityRole } from 'react-native';
 import { Label } from './Text';
 import { cn } from '@/lib/utils';
+import { haptic } from '@/lib/haptics';
 import { durations } from '@/design/tokens';
 
 type Variant = 'primary' | 'secondary' | 'destructive' | 'ghost';
@@ -15,6 +16,8 @@ export type ButtonProps = Omit<PressableProps, 'children'> & {
   loading?: boolean;
   className?: string;
   accessibilityLabel?: string;
+  /** Override the default light haptic. Pass `null` to disable. */
+  hapticOnPress?: 'light' | 'medium' | 'heavy' | 'success' | 'error' | null;
 };
 
 /**
@@ -38,6 +41,8 @@ export function Button({
   disabled,
   className,
   accessibilityLabel,
+  hapticOnPress = 'light',
+  onPress,
   onPressIn,
   onPressOut,
   ...rest
@@ -62,6 +67,11 @@ export function Button({
     onPressOut?.(e);
   };
 
+  const handlePress: PressableProps['onPress'] = (e) => {
+    if (hapticOnPress) haptic[hapticOnPress]();
+    onPress?.(e);
+  };
+
   const offset = translate.interpolate({ inputRange: [0, 1], outputRange: [0, 4] });
 
   const sizeClass: Record<Size, string> = {
@@ -70,7 +80,6 @@ export function Button({
     lg: 'h-16 px-6',
   };
 
-  // Variant → surface + border. Primary INVERTS the page (ink bg on cream / cream bg on ink).
   const variantClass: Record<Variant, string> = {
     primary: 'bg-fg border-fg dark:bg-d-fg dark:border-d-fg',
     secondary: 'bg-transparent border-fg dark:border-d-fg',
@@ -78,7 +87,6 @@ export function Button({
     ghost: 'bg-transparent border-transparent',
   };
 
-  // Variant → label color (the inversion target)
   const labelColorClass: Record<Variant, string> = {
     primary: 'text-bg dark:text-d-bg',
     secondary: 'text-fg dark:text-d-fg',
@@ -90,7 +98,6 @@ export function Button({
 
   return (
     <View className={cn('relative', fullWidth && 'w-full', className)}>
-      {/* Hard offset shadow (no blur). Hidden when disabled or ghost. */}
       {showShadow && (
         <View
           aria-hidden
@@ -104,6 +111,7 @@ export function Button({
           accessibilityLabel={accessibilityLabel ?? children}
           accessibilityState={{ disabled: !!disabled, busy: !!loading }}
           disabled={disabled || loading}
+          onPress={handlePress}
           onPressIn={handlePressIn}
           onPressOut={handlePressOut}
           className={cn(

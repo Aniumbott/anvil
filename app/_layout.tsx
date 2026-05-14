@@ -22,6 +22,7 @@ import {
 } from '@expo-google-fonts/jetbrains-mono';
 
 import { ThemeProvider, useTheme } from '@/design/theme';
+import { ToastProvider } from '@/components/ui';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -41,8 +42,6 @@ function ThemedStatusBar() {
 }
 
 export default function RootLayout() {
-  // Each Google Fonts package exports its own `useFonts`. We call all three
-  // and gate on all-loaded so display/sans/mono come up together.
   const [archivoLoaded] = useArchivoBlack({ ArchivoBlack_400Regular });
   const [spaceGroteskLoaded] = useSpaceGrotesk({
     SpaceGrotesk_400Regular,
@@ -63,8 +62,6 @@ export default function RootLayout() {
     }
   }, [allFontsLoaded]);
 
-  // Don't paint anything until fonts are ready — otherwise the brutalist
-  // type renders in system fallback for a frame and the design collapses.
   if (!allFontsLoaded) return null;
 
   return (
@@ -73,15 +70,17 @@ export default function RootLayout() {
         <QueryClientProvider client={queryClient}>
           <ThemeProvider initialPreference="light">
             <ThemedStatusBar />
-            <Stack
-              screenOptions={{
-                headerShown: false,
-                contentStyle: { backgroundColor: '#F1EFE6' },
-                animation: 'fade',
-              }}
-            >
-              <Stack.Screen name="(tabs)" />
-            </Stack>
+            <ToastProvider>
+              <Stack
+                screenOptions={{
+                  headerShown: false,
+                  contentStyle: { backgroundColor: '#F1EFE6' },
+                  animation: 'fade',
+                }}
+              >
+                <Stack.Screen name="(tabs)" />
+              </Stack>
+            </ToastProvider>
           </ThemeProvider>
         </QueryClientProvider>
       </SafeAreaProvider>

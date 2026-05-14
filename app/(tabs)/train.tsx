@@ -8,29 +8,27 @@ import {
   BodySm,
   Label,
   NumMono,
-  NumXL,
-} from '@/components/ui/Text';
-import { Button } from '@/components/ui/Button';
-import { Badge } from '@/components/ui/Badge';
-import { Rule, TickScale } from '@/components/ui/Rule';
+  Button,
+  Badge,
+  Rule,
+  TickScale,
+  ListItem,
+  StatBlock,
+} from '@/components/ui';
+import { haptic } from '@/lib/haptics';
 
-/**
- * Train · Today screen.
- * Brutalist tool layout: thick top status bar, dominant volume KPI, dense
- * exercise list with mono columns, primary CTA at the bottom.
- */
+const EXERCISES = [
+  { idx: '01', name: 'Bench Press', sets: '4 × 6', load: '90 kg', pr: true },
+  { idx: '02', name: 'Overhead Press', sets: '3 × 8', load: '55 kg', pr: false },
+  { idx: '03', name: 'Incline DB', sets: '3 × 10', load: '28 kg', pr: false },
+  { idx: '04', name: 'Tricep Pushdown', sets: '3 × 12', load: '25 kg', pr: false },
+  { idx: '05', name: 'Lateral Raise', sets: '3 × 15', load: '10 kg', pr: false },
+];
+
 export default function TrainScreen() {
-  const exercises = [
-    { idx: '01', name: 'Bench Press', sets: '4 × 6', load: '90 kg', pr: true },
-    { idx: '02', name: 'Overhead Press', sets: '3 × 8', load: '55 kg' },
-    { idx: '03', name: 'Incline DB', sets: '3 × 10', load: '28 kg' },
-    { idx: '04', name: 'Tricep Pushdown', sets: '3 × 12', load: '25 kg' },
-    { idx: '05', name: 'Lateral Raise', sets: '3 × 15', load: '10 kg' },
-  ];
-
   return (
     <Screen>
-      {/* Top status bar — thick rules above and below, mono meta */}
+      {/* Top status bar */}
       <Rule weight="thick" />
       <View className="px-5 py-3 flex-row items-center justify-between">
         <Label className="text-muted-fg dark:text-d-muted-fg">Tue · W14 · D02</Label>
@@ -38,7 +36,7 @@ export default function TrainScreen() {
       </View>
       <Rule />
 
-      {/* Hero: big screen title + meta */}
+      {/* Hero */}
       <View className="px-5 pt-6 pb-4">
         <Caption>Today's session</Caption>
         <Heading2 className="mt-1 text-[40px] leading-[42px] tracking-tight font-display">
@@ -47,7 +45,7 @@ export default function TrainScreen() {
         <BodySm className="mt-2">5 exercises · 45 min · Block 02 / Phase A</BodySm>
       </View>
 
-      {/* Recovery scale — accent allowed here as filled ticks on a meter */}
+      {/* Recovery scale */}
       <View className="px-5 pb-5 flex-row items-end justify-between">
         <View className="flex-1">
           <Caption className="mb-1">Recovery</Caption>
@@ -58,52 +56,55 @@ export default function TrainScreen() {
 
       <Rule />
 
-      {/* Hero KPI — dominant number, centered, big enough to feel like a chalkboard.
-          Separated rows prevent any horizontal overflow. */}
+      {/* Hero KPI */}
       <View className="px-5 py-6">
-        <Caption className="mb-2">Target volume · today</Caption>
-        <View className="flex-row items-baseline">
-          <NumXL className="text-[80px] leading-[72px]">1,847</NumXL>
-          <NumMono className="ml-3 mb-1">kg</NumMono>
-        </View>
-        <View className="flex-row items-center mt-2 gap-2">
-          <Badge>+12% wk</Badge>
-          <BodySm>vs last week's push day</BodySm>
-        </View>
+        <StatBlock
+          label="Target volume · today"
+          value="1,847"
+          unit="kg"
+          delta="+12% wk"
+          context="vs last week's push day"
+        />
       </View>
 
       <Rule weight="thick" />
 
-      {/* Exercise list — dense, numbered, mono columns for instant scanning */}
+      {/* Exercise list */}
       <View className="px-5 py-4">
         <View className="flex-row items-baseline justify-between mb-3">
           <Heading2>Lifts</Heading2>
-          <Label className="text-muted-fg dark:text-d-muted-fg">5 total</Label>
+          <Label className="text-muted-fg dark:text-d-muted-fg">{EXERCISES.length} total</Label>
         </View>
 
-        {exercises.map((ex, i) => (
-          <View key={ex.idx}>
-            <View className="flex-row items-center py-3.5">
-              <NumMono className="text-muted-fg dark:text-d-muted-fg w-8">{ex.idx}</NumMono>
-              <View className="flex-1">
-                <Label>{ex.name}</Label>
-              </View>
-              {ex.pr ? <Badge variant="accent" className="mr-2">PR</Badge> : null}
-              <NumMono>{ex.sets}</NumMono>
-              <NumMono className="ml-3 text-muted-fg dark:text-d-muted-fg w-16 text-right">
-                {ex.load}
-              </NumMono>
-            </View>
-            {i < exercises.length - 1 && <Rule weight="hairline" />}
-          </View>
+        {EXERCISES.map((ex, i) => (
+          <ListItem
+            key={ex.idx}
+            index={ex.idx}
+            title={ex.name}
+            badge={ex.pr ? <Badge variant="accent">PR</Badge> : undefined}
+            meta={ex.sets}
+            metaSecondary={ex.load}
+            noRule={i === EXERCISES.length - 1}
+            onPress={() => {
+              /* Phase 1: open exercise detail */
+            }}
+          />
         ))}
       </View>
 
       <Rule weight="thick" />
 
-      {/* Primary CTA — inverted page (ink bg / cream text). The dominant action. */}
+      {/* CTA */}
       <View className="px-5 py-6">
-        <Button variant="primary" size="lg" fullWidth onPress={() => {}}>
+        <Button
+          variant="primary"
+          size="lg"
+          fullWidth
+          hapticOnPress="heavy"
+          onPress={() => {
+            haptic.heavy();
+          }}
+        >
           Start session ▸
         </Button>
         <Body className="mt-3 text-center text-muted-fg dark:text-d-muted-fg">

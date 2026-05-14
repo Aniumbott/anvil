@@ -1,18 +1,31 @@
 import React from 'react';
 import { View } from 'react-native';
+import { Heart } from 'lucide-react-native';
 import { Screen } from '@/components/layout/Screen';
-import { Caption, Display, BodySm } from '@/components/ui/Text';
+import { Caption, Display, BodySm, Rule, EmptyState } from '@/components/ui';
 
 export default function BodyScreen() {
   return (
     <Screen>
-      <View className="px-5 pt-6">
+      <Rule weight="thick" />
+      <View className="px-5 py-3">
         <Caption>Recovery · Mobility · Metrics</Caption>
-        <Display className="mt-1">Body.</Display>
-        <BodySm className="mt-2">
-          Daily check-in, bodyweight, sleep, soreness, mobility routines. Phase 4 fills this in.
-        </BodySm>
       </View>
+      <Rule />
+
+      <View className="px-5 pt-6 pb-4">
+        <Display>Body.</Display>
+        <BodySm className="mt-2">Daily check-in, bodyweight, sleep, soreness, mobility routines.</BodySm>
+      </View>
+
+      <Rule weight="thick" />
+
+      <EmptyState
+        icon={Heart}
+        title="No check-in today"
+        body="Spend 30 seconds on a daily check-in: bodyweight, sleep hours, readiness, and soreness on a body map."
+        action={{ label: 'Start check-in', onPress: () => {} }}
+      />
     </Screen>
   );
 }

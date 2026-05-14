@@ -1,18 +1,31 @@
 import React from 'react';
 import { View } from 'react-native';
+import { MessageSquare } from 'lucide-react-native';
 import { Screen } from '@/components/layout/Screen';
-import { Caption, Display, BodySm } from '@/components/ui/Text';
+import { Caption, Display, BodySm, Rule, EmptyState } from '@/components/ui';
 
 export default function CoachScreen() {
   return (
     <Screen>
-      <View className="px-5 pt-6">
+      <Rule weight="thick" />
+      <View className="px-5 py-3">
         <Caption>Gemini · Personalize · Recap</Caption>
-        <Display className="mt-1">Coach.</Display>
-        <BodySm className="mt-2">
-          AI program tuning, Q&A, weekly recaps. Phase 6 fills this in.
-        </BodySm>
       </View>
+      <Rule />
+
+      <View className="px-5 pt-6 pb-4">
+        <Display>Coach.</Display>
+        <BodySm className="mt-2">AI program tuning, exercise Q&A, weekly recaps.</BodySm>
+      </View>
+
+      <Rule weight="thick" />
+
+      <EmptyState
+        icon={MessageSquare}
+        title="Add your AI key"
+        body="Anvil uses your free Gemini AI Studio key for personalized program tuning and Q&A. Add it once and never enter it again."
+        action={{ label: 'Configure key', onPress: () => {} }}
+      />
     </Screen>
   );
 }

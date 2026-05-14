@@ -1,18 +1,31 @@
 import React from 'react';
 import { View } from 'react-native';
+import { LayoutGrid } from 'lucide-react-native';
 import { Screen } from '@/components/layout/Screen';
-import { Caption, Display, BodySm } from '@/components/ui/Text';
+import { Caption, Display, BodySm, Rule, EmptyState } from '@/components/ui';
 
 export default function PlanScreen() {
   return (
     <Screen>
-      <View className="px-5 pt-6">
-        <Caption>Programs & Library</Caption>
-        <Display className="mt-1">Plan.</Display>
-        <BodySm className="mt-2">
-          Templates, mesocycles, the exercise library. Phase 1 fills this in.
-        </BodySm>
+      <Rule weight="thick" />
+      <View className="px-5 py-3">
+        <Caption>Programs · Library</Caption>
       </View>
+      <Rule />
+
+      <View className="px-5 pt-6 pb-4">
+        <Display>Plan.</Display>
+        <BodySm className="mt-2">Templates, mesocycles, and the exercise library.</BodySm>
+      </View>
+
+      <Rule weight="thick" />
+
+      <EmptyState
+        icon={LayoutGrid}
+        title="No programs yet"
+        body="Pick a template like PPL or 5/3/1, or build a program from scratch. AI Coach can personalize starting weights from your history."
+        action={{ label: 'Browse templates', onPress: () => {} }}
+      />
     </Screen>
   );
 }
