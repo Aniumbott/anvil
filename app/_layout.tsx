@@ -44,7 +44,13 @@ export default function RootLayout() {
         <QueryClientProvider client={queryClient}>
           <ThemeProvider initialPreference="light">
             <ThemedStatusBar />
-            <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: '#F1EFE6' } }}>
+            <Stack
+              screenOptions={{
+                headerShown: false,
+                contentStyle: { backgroundColor: '#F1EFE6' },
+                animation: 'fade',
+              }}
+            >
               <Stack.Screen name="(tabs)" />
             </Stack>
           </ThemeProvider>

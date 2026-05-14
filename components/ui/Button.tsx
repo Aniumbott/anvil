@@ -1,10 +1,10 @@
 import React, { useRef } from 'react';
-import { Pressable, type PressableProps, View, Animated, AccessibilityRole } from 'react-native';
+import { Pressable, type PressableProps, View, Animated, type AccessibilityRole } from 'react-native';
 import { Label } from './Text';
 import { cn } from '@/lib/utils';
 import { durations } from '@/design/tokens';
 
-type Variant = 'primary' | 'accent' | 'secondary' | 'ghost' | 'destructive';
+type Variant = 'primary' | 'secondary' | 'destructive' | 'ghost';
 type Size = 'sm' | 'md' | 'lg';
 
 export type ButtonProps = Omit<PressableProps, 'children'> & {
@@ -18,11 +18,16 @@ export type ButtonProps = Omit<PressableProps, 'children'> & {
 };
 
 /**
- * Brutalist button.
- * - 2px solid border, 0 radius
- * - Hard offset shadow when resting
- * - On press: element translates +(4,4), shadow hides → "mechanical press"
- * - UPPERCASE label, letter-spacing 0.15em
+ * Brutalist button — INK / PAPER inversion model.
+ *
+ * - primary    = ink bg, paper text (the dominant CTA — pure black in light mode, cream in dark)
+ * - secondary  = paper bg, ink border, ink text (a clear but visually quieter alternative)
+ * - destructive= deep-red bg, paper text (rare, only for delete confirmations)
+ * - ghost      = transparent, ink text underlined on press
+ *
+ * NOTE: there is intentionally NO "accent" variant. The accent color is reserved
+ * for status moments (PR badge, RPE meter, warnings) — not buttons. This keeps
+ * the interface monochromatic and tool-like.
  */
 export function Button({
   children,
@@ -65,27 +70,28 @@ export function Button({
     lg: 'h-16 px-6',
   };
 
+  // Variant → surface + border. Primary INVERTS the page (ink bg on cream / cream bg on ink).
   const variantClass: Record<Variant, string> = {
     primary: 'bg-fg border-fg dark:bg-d-fg dark:border-d-fg',
-    accent: 'bg-accent border-accent dark:bg-d-accent dark:border-d-accent',
-    secondary:
-      'bg-transparent border-fg dark:border-d-fg',
-    ghost: 'bg-transparent border-transparent',
+    secondary: 'bg-transparent border-fg dark:border-d-fg',
     destructive: 'bg-destructive border-destructive dark:bg-d-destructive dark:border-d-destructive',
+    ghost: 'bg-transparent border-transparent',
   };
 
+  // Variant → label color (the inversion target)
   const labelColorClass: Record<Variant, string> = {
     primary: 'text-bg dark:text-d-bg',
-    accent: 'text-accent-fg dark:text-d-accent-fg',
     secondary: 'text-fg dark:text-d-fg',
+    destructive: 'text-bg dark:text-d-bg',
     ghost: 'text-fg dark:text-d-fg',
-    destructive: 'text-accent-fg',
   };
+
+  const showShadow = !disabled && variant !== 'ghost';
 
   return (
     <View className={cn('relative', fullWidth && 'w-full', className)}>
-      {/* Shadow underlay (hard offset, no blur) */}
-      {!disabled && variant !== 'ghost' && (
+      {/* Hard offset shadow (no blur). Hidden when disabled or ghost. */}
+      {showShadow && (
         <View
           aria-hidden
           className="absolute inset-0 bg-fg dark:bg-d-fg"

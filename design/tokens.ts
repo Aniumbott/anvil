@@ -1,34 +1,55 @@
 /**
  * Anvil design tokens — single TS source of truth.
+ *
+ * Visual direction: BRUTALIST PAPER · MONOCHROME INK
+ * - 90% of the UI is just paper + ink (cream/black in light, black/cream in dark)
+ * - Primary CTA is the inverted page: ink bg + paper text
+ * - The accent color appears ONLY in narrow status moments (PR badge, RPE meter,
+ *   deload warning, live indicator). Never as a button background.
+ * - Hard 2px borders define every surface. Radius is 0 everywhere except round pills.
+ *
  * Mirrors `design-system/anvil/MASTER.md`. Tailwind config mirrors these in tailwind.config.js.
  */
 
 export const palette = {
   light: {
-    bg: '#F1EFE6',
-    surface: '#FFFFFF',
-    surface2: '#E8E5D7',
-    fg: '#09090B',
-    mutedFg: '#57534E',
-    accent: '#FF4F1A',
-    accentFg: '#FFFFFF',
-    success: '#16A34A',
-    warning: '#EAB308',
-    destructive: '#DC2626',
-    border: '#09090B',
+    // Paper canvas
+    bg: '#F1EFE6',        // cream paper
+    surface: '#FBF9F1',   // slightly lighter, for cards on cream
+    surface2: '#E3DFD0',  // darker cream for muted/divider washes
+
+    // Ink
+    fg: '#0A0A0A',        // ink black
+    mutedFg: '#6B6863',   // pencil grey (warm)
+
+    // Accent — used ONLY for status badges, meters, live dot. Never CTAs.
+    accent: '#B23A1F',    // deep brick (industrial, restrained)
+    accentFg: '#F1EFE6',
+
+    // Semantic (also rare — restrained tones)
+    success: '#15803D',
+    warning: '#B45309',
+    destructive: '#991B1B',
+
+    border: '#0A0A0A',    // hard ink borders
   },
   dark: {
-    bg: '#09090B',
-    surface: '#18181B',
-    surface2: '#27272A',
-    fg: '#FAFAFA',
-    mutedFg: '#A1A1AA',
-    accent: '#DFE104',
-    accentFg: '#000000',
-    success: '#84CC16',
-    warning: '#F59E0B',
-    destructive: '#EF4444',
-    border: '#3F3F46',
+    // Inverted paper — same idea, ink and paper swap
+    bg: '#0A0A0A',        // ink black canvas
+    surface: '#161616',
+    surface2: '#1F1F1F',
+
+    fg: '#F1EFE6',        // cream ink (warmer than pure white, fits paper aesthetic)
+    mutedFg: '#8A8580',
+
+    accent: '#D67250',    // lighter brick (visibility on black)
+    accentFg: '#0A0A0A',
+
+    success: '#65A30D',
+    warning: '#D97706',
+    destructive: '#DC2626',
+
+    border: '#F1EFE6',
   },
 } as const;
 
@@ -57,41 +78,13 @@ export const borders = {
   thick: 4,
 } as const;
 
-export const shadows = {
-  none: {
-    shadowColor: 'transparent',
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0,
-    shadowRadius: 0,
-    elevation: 0,
-  },
-  /**
-   * Hard offset (mechanical) shadow — no blur. Used to give buttons & cards
-   * a "ready to be pressed" affordance. On press, hide shadow and translate
-   * the element by the offset to simulate the press.
-   */
-  press: (themedFg: string) => ({
-    shadowColor: themedFg,
-    shadowOffset: { width: 4, height: 4 },
-    shadowOpacity: 1,
-    shadowRadius: 0,
-    elevation: 0,
-  }),
-  deep: (themedFg: string) => ({
-    shadowColor: themedFg,
-    shadowOffset: { width: 8, height: 8 },
-    shadowOpacity: 1,
-    shadowRadius: 0,
-    elevation: 0,
-  }),
-} as const;
-
 export const durations = {
-  pressFeedback: 100,
-  sheetIn: 200,
-  sheetOut: 140,
-  numberTick: 180,
-  pageTransition: 220,
+  // Brutalist motion: minimal, instant, no fades
+  pressFeedback: 80,
+  sheetIn: 160,
+  sheetOut: 120,
+  numberTick: 140,
+  pageTransition: 180,
 } as const;
 
 export const fonts = {

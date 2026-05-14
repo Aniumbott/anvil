@@ -27,7 +27,9 @@ export default function TabsLayout() {
           textTransform: 'uppercase',
           marginTop: 2,
         },
-        tabBarActiveTintColor: colors.accent,
+        // Active = full ink (the page voice). Inactive = pencil grey.
+        // No accent color anywhere in navigation — keeps the tool feel.
+        tabBarActiveTintColor: colors.fg,
         tabBarInactiveTintColor: colors.mutedFg,
       }}
     >

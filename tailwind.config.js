@@ -10,31 +10,31 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        // Light (default) — Brutalist Performance, cream paper
-        bg: '#F1EFE6',
-        surface: '#FFFFFF',
-        'surface-2': '#E8E5D7',
-        fg: '#09090B',
-        'muted-fg': '#57534E',
-        accent: '#FF4F1A',
-        'accent-fg': '#FFFFFF',
-        success: '#16A34A',
-        warning: '#EAB308',
-        destructive: '#DC2626',
-        border: '#09090B',
+        // ─── Light (Paper · default) ─────────────────────────────────
+        bg: '#F1EFE6',         // cream paper
+        surface: '#FBF9F1',    // card on cream
+        'surface-2': '#E3DFD0',
+        fg: '#0A0A0A',         // ink black
+        'muted-fg': '#6B6863', // pencil grey
+        accent: '#B23A1F',     // deep brick — STATUS-ONLY (PR/meter/warning)
+        'accent-fg': '#F1EFE6',
+        success: '#15803D',
+        warning: '#B45309',
+        destructive: '#991B1B',
+        border: '#0A0A0A',
 
-        // Dark — Kinetic Brutalism, rich black + acid yellow
-        'd-bg': '#09090B',
-        'd-surface': '#18181B',
-        'd-surface-2': '#27272A',
-        'd-fg': '#FAFAFA',
-        'd-muted-fg': '#A1A1AA',
-        'd-accent': '#DFE104',
-        'd-accent-fg': '#000000',
-        'd-success': '#84CC16',
-        'd-warning': '#F59E0B',
-        'd-destructive': '#EF4444',
-        'd-border': '#3F3F46',
+        // ─── Dark (Inverted Paper) ───────────────────────────────────
+        'd-bg': '#0A0A0A',
+        'd-surface': '#161616',
+        'd-surface-2': '#1F1F1F',
+        'd-fg': '#F1EFE6',     // cream ink (warmer than pure white)
+        'd-muted-fg': '#8A8580',
+        'd-accent': '#D67250',
+        'd-accent-fg': '#0A0A0A',
+        'd-success': '#65A30D',
+        'd-warning': '#D97706',
+        'd-destructive': '#DC2626',
+        'd-border': '#F1EFE6',
       },
       fontFamily: {
         display: ['ArchivoBlack_400Regular'],
@@ -46,7 +46,6 @@ module.exports = {
         'mono-bold': ['JetBrainsMono_700Bold'],
       },
       fontSize: {
-        // [size, { lineHeight, letterSpacing }]
         'display-xl': ['64px', { lineHeight: '58px', letterSpacing: '-2.5px' }],
         'display-l': ['48px', { lineHeight: '44px', letterSpacing: '-1.5px' }],
         'heading-1': ['28px', { lineHeight: '30px', letterSpacing: '-0.5px' }],
