@@ -86,6 +86,8 @@ export default function RootLayout() {
                 <Stack.Screen name="body" options={{ animation: 'slide_from_right' }} />
                 <Stack.Screen name="cardio" options={{ animation: 'slide_from_right' }} />
                 <Stack.Screen name="coach" options={{ animation: 'slide_from_right' }} />
+                <Stack.Screen name="analytics" options={{ animation: 'slide_from_right' }} />
+                <Stack.Screen name="export" options={{ animation: 'slide_from_right' }} />
               </Stack>
             </ToastProvider>
           </ThemeProvider>

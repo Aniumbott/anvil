@@ -132,11 +132,22 @@ export default function YouScreen() {
       <View className="px-5 py-6">
         <Heading2 className="mb-3">Data</Heading2>
         <View className="gap-3">
-          <Button variant="secondary" fullWidth onPress={() => {}}>
+          <Button
+            variant="secondary"
+            fullWidth
+            onPress={() => router.push('/export' as never)}
+          >
             Export data
           </Button>
-          <Button variant="secondary" fullWidth onPress={() => {}}>
-            Health Connect
+          <Button
+            variant="secondary"
+            fullWidth
+            onPress={() => router.push('/analytics' as never)}
+          >
+            Analytics
+          </Button>
+          <Button variant="secondary" fullWidth disabled onPress={() => {}}>
+            Health Connect (Phase 8)
           </Button>
         </View>
       </View>
