@@ -80,9 +80,13 @@ export function Button({
     lg: 'h-16 px-6',
   };
 
+  // NOTE: secondary uses bg-bg (the page color) rather than bg-transparent so
+  // the offset black shadow doesn't bleed through the button face. A
+  // transparent secondary with the shadow visible underneath produced
+  // black-text-on-black-shadow invisibility — visually solid but missing labels.
   const variantClass: Record<Variant, string> = {
     primary: 'bg-fg border-fg dark:bg-d-fg dark:border-d-fg',
-    secondary: 'bg-transparent border-fg dark:border-d-fg',
+    secondary: 'bg-bg border-fg dark:bg-d-bg dark:border-d-fg',
     destructive: 'bg-destructive border-destructive dark:bg-d-destructive dark:border-d-destructive',
     ghost: 'bg-transparent border-transparent',
   };
