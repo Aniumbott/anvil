@@ -1,9 +1,14 @@
 import React from 'react';
 import { Tabs } from 'expo-router';
-import { Dumbbell, CalendarDays, Activity, Sparkles, User } from 'lucide-react-native';
 import { Platform } from 'react-native';
 import { useTheme } from '@/design/theme';
-import { brutalistIconProps } from '@/design/iconProps';
+import {
+  DumbbellBrut,
+  CalendarBrut,
+  BodyBrut,
+  SparkBrut,
+  UserBrut,
+} from '@/components/ui/icons/BrutalistIcons';
 
 export default function TabsLayout() {
   const { colors } = useTheme();
@@ -36,45 +41,35 @@ export default function TabsLayout() {
         name="train"
         options={{
           title: 'Train',
-          tabBarIcon: ({ color, size }) => (
-            <Dumbbell color={color} size={size} {...brutalistIconProps} />
-          ),
+          tabBarIcon: ({ color, size }) => <DumbbellBrut color={color} size={size} strokeWidth={2.5} />,
         }}
       />
       <Tabs.Screen
         name="plan"
         options={{
           title: 'Plan',
-          tabBarIcon: ({ color, size }) => (
-            <CalendarDays color={color} size={size} {...brutalistIconProps} />
-          ),
+          tabBarIcon: ({ color, size }) => <CalendarBrut color={color} size={size} strokeWidth={2.5} />,
         }}
       />
       <Tabs.Screen
         name="body"
         options={{
           title: 'Body',
-          tabBarIcon: ({ color, size }) => (
-            <Activity color={color} size={size} {...brutalistIconProps} />
-          ),
+          tabBarIcon: ({ color, size }) => <BodyBrut color={color} size={size} strokeWidth={2.5} />,
         }}
       />
       <Tabs.Screen
         name="coach"
         options={{
           title: 'Coach',
-          tabBarIcon: ({ color, size }) => (
-            <Sparkles color={color} size={size} {...brutalistIconProps} />
-          ),
+          tabBarIcon: ({ color, size }) => <SparkBrut color={color} size={size} strokeWidth={2.5} />,
         }}
       />
       <Tabs.Screen
         name="you"
         options={{
           title: 'You',
-          tabBarIcon: ({ color, size }) => (
-            <User color={color} size={size} {...brutalistIconProps} />
-          ),
+          tabBarIcon: ({ color, size }) => <UserBrut color={color} size={size} strokeWidth={2.5} />,
         }}
       />
     </Tabs>

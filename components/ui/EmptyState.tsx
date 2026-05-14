@@ -1,14 +1,20 @@
 import React from 'react';
 import { View } from 'react-native';
-import { type LucideIcon } from 'lucide-react-native';
-import { Icon } from './Icon';
 import { Heading2, Body } from './Text';
 import { Button } from './Button';
 import { cn } from '@/lib/utils';
+import { useColors } from '@/design/theme';
+
+/** Any brutalist SVG icon component. Pass one of the *Brut icons. */
+export type BrutIconComponent = React.ComponentType<{
+  size?: number;
+  color?: string;
+  strokeWidth?: number;
+}>;
 
 export type EmptyStateProps = {
-  /** Glyph from Lucide — rendered at 48dp with brutalist square caps. */
-  icon: LucideIcon;
+  /** A hand-drawn brutalist icon component from `icons/BrutalistIcons`. */
+  icon: BrutIconComponent;
   title: string;
   body: string;
   /** Primary CTA — string label + handler. */
@@ -17,10 +23,10 @@ export type EmptyStateProps = {
 };
 
 /**
- * Brutalist empty state — used when a list, screen, or surface has no content yet.
+ * Brutalist empty state.
  *
  *     ┌────┐
- *     │ ☷  │   <- 48dp icon inside a 2px-bordered square
+ *     │ ☷  │   <- 36dp icon inside an 80dp 2px-bordered square
  *     └────┘
  *
  *   No programs yet
@@ -30,11 +36,12 @@ export type EmptyStateProps = {
  *
  *   [ BROWSE TEMPLATES ▸ ]
  */
-export function EmptyState({ icon: iconCmp, title, body, action, className }: EmptyStateProps) {
+export function EmptyState({ icon: IconCmp, title, body, action, className }: EmptyStateProps) {
+  const colors = useColors();
   return (
     <View className={cn('items-center px-8 py-12', className)}>
       <View className="w-20 h-20 border-2 border-fg dark:border-d-fg items-center justify-center mb-6">
-        <Icon icon={iconCmp} size={36} weight="bold" />
+        <IconCmp size={36} color={colors.fg} strokeWidth={2.5} />
       </View>
       <Heading2 className="text-center mb-2">{title}</Heading2>
       <Body className="text-center text-muted-fg dark:text-d-muted-fg max-w-[280px]">

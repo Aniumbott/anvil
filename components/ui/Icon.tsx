@@ -1,35 +1,48 @@
 import React from 'react';
 import { type LucideIcon } from 'lucide-react-native';
 import { brutalistIconProps, brutalistIconPropsBold } from '@/design/iconProps';
+import { useColors } from '@/design/theme';
 
 export type IconProps = {
-  /** Any Lucide icon component, e.g. `Dumbbell`. */
+  /** Any Lucide icon component, e.g. `Settings`. */
   icon: LucideIcon;
   size?: number;
-  /** Hex/rgb. Default `currentColor` so it inherits from parent text. */
+  /** Hex/rgb override. If not set, falls back to the current theme's `fg`. */
   color?: string;
   /** `standard` (stroke 2.5) or `bold` (stroke 3). */
   weight?: 'standard' | 'bold';
-  /** Optional NativeWind class for color-via-utility. */
+  /** Optional NativeWind class for additional styling (NOT color — color goes via prop). */
   className?: string;
 };
 
 /**
- * Anvil's icon wrapper. Forces square line-caps and miter joins so the
- * geometry matches our 2px hard-edged borders. Use this everywhere instead
- * of importing Lucide icons directly.
+ * Anvil's icon wrapper for Lucide icons.
  *
- * Examples:
- *   <Icon icon={Dumbbell} size={24} />
- *   <Icon icon={Settings} weight="bold" />
- *   <Icon icon={Activity} className="text-accent" />
+ * - Forces square line-caps and miter joins (no rounded line endpoints).
+ * - Defaults color to the theme foreground — React Native has no CSS color
+ *   inheritance, so omitting `color` would otherwise render the icon as
+ *   `currentColor` and produce an invisible element.
+ *
+ * NOTE: Lucide icons have rounded geometries drawn INTO the SVG paths
+ * (e.g. rounded rectangles on the Dumbbell, smooth curves on Activity).
+ * No stroke prop can change that. For places that absolutely need pure
+ * geometric brutalism — like the tab bar — use the hand-drawn icons in
+ * `./icons/BrutalistIcons.tsx` instead.
  */
-export function Icon({ icon: LucideIconComponent, size = 20, color, weight = 'standard', className }: IconProps) {
+export function Icon({
+  icon: LucideIconComponent,
+  size = 20,
+  color,
+  weight = 'standard',
+  className,
+}: IconProps) {
+  const colors = useColors();
+  const finalColor = color ?? colors.fg;
   const props = weight === 'bold' ? brutalistIconPropsBold : brutalistIconProps;
   return (
     <LucideIconComponent
       size={size}
-      color={color}
+      color={finalColor}
       className={className}
       {...props}
     />

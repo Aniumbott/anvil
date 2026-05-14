@@ -1,8 +1,8 @@
 import React from 'react';
 import { View } from 'react-native';
-import { LayoutGrid } from 'lucide-react-native';
 import { Screen } from '@/components/layout/Screen';
 import { Caption, Display, BodySm, Rule, EmptyState } from '@/components/ui';
+import { GridBrut } from '@/components/ui/icons/BrutalistIcons';
 
 export default function PlanScreen() {
   return (
@@ -21,7 +21,7 @@ export default function PlanScreen() {
       <Rule weight="thick" />
 
       <EmptyState
-        icon={LayoutGrid}
+        icon={GridBrut}
         title="No programs yet"
         body="Pick a template like PPL or 5/3/1, or build a program from scratch. AI Coach can personalize starting weights from your history."
         action={{ label: 'Browse templates', onPress: () => {} }}

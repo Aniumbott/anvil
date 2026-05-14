@@ -7,12 +7,12 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { X } from 'lucide-react-native';
 import { Heading2 } from './Text';
-import { Icon } from './Icon';
+import { CloseBrut } from './icons/BrutalistIcons';
 import { cn } from '@/lib/utils';
 import { haptic } from '@/lib/haptics';
 import { durations } from '@/design/tokens';
+import { useColors } from '@/design/theme';
 
 export type BottomSheetProps = {
   visible: boolean;
@@ -23,12 +23,6 @@ export type BottomSheetProps = {
   maxHeightFraction?: number;
 };
 
-/**
- * Brutalist bottom sheet. Full-bleed surface that slides up from the bottom,
- * with a 2px top border and an X close button. Hard edges, no rounded corners.
- *
- * Used for: workout-builder steps, exercise swap picker, numeric keypad, etc.
- */
 export function BottomSheet({
   visible,
   onClose,
@@ -40,6 +34,7 @@ export function BottomSheet({
   const overlay = useRef(new Animated.Value(0)).current;
   const screenH = Dimensions.get('window').height;
   const targetH = screenH * maxHeightFraction;
+  const colors = useColors();
 
   useEffect(() => {
     if (visible) {
@@ -84,7 +79,6 @@ export function BottomSheet({
       onRequestClose={onClose}
       accessibilityViewIsModal
     >
-      {/* Scrim — taps dismiss */}
       <Animated.View
         pointerEvents={visible ? 'auto' : 'none'}
         className="absolute inset-0"
@@ -96,6 +90,7 @@ export function BottomSheet({
         <Pressable
           className="flex-1"
           accessibilityLabel="Close sheet"
+          android_ripple={{ color: 'transparent' }}
           onPress={() => {
             haptic.light();
             onClose();
@@ -121,9 +116,10 @@ export function BottomSheet({
               }}
               accessibilityLabel="Close"
               accessibilityRole="button"
+              android_ripple={{ color: 'transparent' }}
               className="p-1"
             >
-              <Icon icon={X} size={24} />
+              <CloseBrut size={24} color={colors.fg} strokeWidth={2.5} />
             </Pressable>
           </View>
           <View className="flex-1 px-5 py-4">{children}</View>

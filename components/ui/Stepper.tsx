@@ -1,10 +1,10 @@
 import React from 'react';
 import { Pressable, View } from 'react-native';
-import { Minus, Plus } from 'lucide-react-native';
 import { NumL, Label } from './Text';
-import { Icon } from './Icon';
+import { MinusBrut, PlusBrut } from './icons/BrutalistIcons';
 import { cn } from '@/lib/utils';
 import { haptic } from '@/lib/haptics';
+import { useColors } from '@/design/theme';
 
 export type StepperProps = {
   label?: string;
@@ -31,7 +31,7 @@ export type StepperProps = {
  * - 2px ink borders, hard edges, 0 radius
  * - Each tap: light haptic + onChange(value ± step)
  * - Long-press on the central readout: optional callback (open keypad sheet)
- * - Min/max clamp the value silently
+ * - Android ripple disabled — our active-bg flash is the press feedback
  */
 export function Stepper({
   label,
@@ -45,8 +45,9 @@ export function Stepper({
   disabled,
   className,
 }: StepperProps) {
-  const clamp = (v: number) => Math.max(min, Math.min(max, v));
+  const colors = useColors();
 
+  const clamp = (v: number) => Math.max(min, Math.min(max, v));
   const dec = () => {
     if (disabled) return;
     haptic.light();
@@ -72,13 +73,15 @@ export function Stepper({
           accessibilityLabel={`decrease ${label ?? 'value'} by ${step}`}
           disabled={disabled}
           onPress={dec}
+          android_ripple={{ color: 'transparent' }}
           className="w-16 items-center justify-center border-r-2 border-fg dark:border-d-border active:bg-fg dark:active:bg-d-fg"
         >
-          <Icon icon={Minus} size={24} />
+          <MinusBrut size={24} color={colors.fg} strokeWidth={2.5} />
         </Pressable>
         <Pressable
           accessibilityRole="text"
           accessibilityLabel={`${label ?? 'value'} ${value}${unit ? ' ' + unit : ''}`}
+          android_ripple={{ color: 'transparent' }}
           onLongPress={() => {
             if (onLongPressValue) {
               haptic.medium();
@@ -97,9 +100,10 @@ export function Stepper({
           accessibilityLabel={`increase ${label ?? 'value'} by ${step}`}
           disabled={disabled}
           onPress={inc}
+          android_ripple={{ color: 'transparent' }}
           className="w-16 items-center justify-center border-l-2 border-fg dark:border-d-border active:bg-fg dark:active:bg-d-fg"
         >
-          <Icon icon={Plus} size={24} />
+          <PlusBrut size={24} color={colors.fg} strokeWidth={2.5} />
         </Pressable>
       </View>
     </View>
@@ -107,7 +111,6 @@ export function Stepper({
 }
 
 function formatValue(v: number): string {
-  // Show integer or up to 1 decimal place (matches lifting plate increments)
   if (Number.isInteger(v)) return String(v);
   return v.toFixed(1);
 }
