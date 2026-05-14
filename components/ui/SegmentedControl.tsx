@@ -54,7 +54,7 @@ export function SegmentedControl<T extends string>({
               if (!active) haptic.selection();
               onChange(opt.value);
             }}
-            android_ripple={{ color: 'transparent' }}
+            android_ripple={null}
             className={cn(
               'flex-1 h-12 items-center justify-center',
               active && 'bg-fg dark:bg-d-fg',

@@ -90,7 +90,7 @@ export function BottomSheet({
         <Pressable
           className="flex-1"
           accessibilityLabel="Close sheet"
-          android_ripple={{ color: 'transparent' }}
+          android_ripple={null}
           onPress={() => {
             haptic.light();
             onClose();
@@ -116,7 +116,7 @@ export function BottomSheet({
               }}
               accessibilityLabel="Close"
               accessibilityRole="button"
-              android_ripple={{ color: 'transparent' }}
+              android_ripple={null}
               className="p-1"
             >
               <CloseBrut size={24} color={colors.fg} strokeWidth={2.5} />

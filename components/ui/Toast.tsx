@@ -137,7 +137,7 @@ function ToastView({ toast, onDismiss }: { toast: Toast; onDismiss: () => void }
     >
       <Pressable
         onPress={onDismiss}
-        android_ripple={{ color: 'transparent' }}
+        android_ripple={null}
         className={cn(
           'bg-surface dark:bg-d-surface border-2 p-4 flex-row items-start gap-3',
           borderByKind[toast.kind],

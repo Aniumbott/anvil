@@ -47,7 +47,7 @@ export function ListItem({
         accessibilityLabel={`${title}${meta ? ', ' + meta : ''}${metaSecondary ? ', ' + metaSecondary : ''}`}
         onPress={handlePress}
         disabled={!onPress}
-        android_ripple={{ color: 'transparent' }}
+        android_ripple={null}
         className="flex-row items-center py-3.5 active:bg-surface-2 dark:active:bg-d-surface-2"
       >
         {index ? (

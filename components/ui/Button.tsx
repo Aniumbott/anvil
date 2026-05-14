@@ -114,7 +114,7 @@ export function Button({
           onPress={handlePress}
           onPressIn={handlePressIn}
           onPressOut={handlePressOut}
-          android_ripple={{ color: 'transparent' }}
+          android_ripple={null}
           className={cn(
             'items-center justify-center border-2 active:opacity-100',
             sizeClass[size],

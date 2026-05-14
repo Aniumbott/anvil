@@ -73,7 +73,7 @@ export function Stepper({
           accessibilityLabel={`decrease ${label ?? 'value'} by ${step}`}
           disabled={disabled}
           onPress={dec}
-          android_ripple={{ color: 'transparent' }}
+          android_ripple={null}
           className="w-16 items-center justify-center border-r-2 border-fg dark:border-d-border active:bg-fg dark:active:bg-d-fg"
         >
           <MinusBrut size={24} color={colors.fg} strokeWidth={2.5} />
@@ -81,7 +81,7 @@ export function Stepper({
         <Pressable
           accessibilityRole="text"
           accessibilityLabel={`${label ?? 'value'} ${value}${unit ? ' ' + unit : ''}`}
-          android_ripple={{ color: 'transparent' }}
+          android_ripple={null}
           onLongPress={() => {
             if (onLongPressValue) {
               haptic.medium();
@@ -100,7 +100,7 @@ export function Stepper({
           accessibilityLabel={`increase ${label ?? 'value'} by ${step}`}
           disabled={disabled}
           onPress={inc}
-          android_ripple={{ color: 'transparent' }}
+          android_ripple={null}
           className="w-16 items-center justify-center border-l-2 border-fg dark:border-d-border active:bg-fg dark:active:bg-d-fg"
         >
           <PlusBrut size={24} color={colors.fg} strokeWidth={2.5} />
