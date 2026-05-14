@@ -1,6 +1,5 @@
 import React from 'react';
 import { Text as RNText, type TextProps as RNTextProps } from 'react-native';
-import { type TypeScale } from '@/design/tokens';
 import { cn } from '@/lib/utils';
 
 type AnvilTextProps = RNTextProps & {
@@ -8,8 +7,14 @@ type AnvilTextProps = RNTextProps & {
 };
 
 /**
- * Brutalist type scale wrappers. Each renders the right font + size + spacing
- * for its role. UPPERCASE labels and captions are enforced automatically.
+ * Brutalist type-scale wrappers.
+ *
+ * Each wrapper sets font + size only. Default color is the theme foreground
+ * (text-fg / dark:text-d-fg), but ANY className the caller passes can override
+ * thanks to tailwind-merge in cn() (last-wins for conflicting utilities).
+ *
+ * This avoids the old class-collision bug where wrappers' baseColor was
+ * clobbering Button's intended label color (cream on ink).
  */
 
 const baseColor = 'text-fg dark:text-d-fg';
@@ -17,11 +22,7 @@ const baseColor = 'text-fg dark:text-d-fg';
 export const Display = ({ className, ...rest }: AnvilTextProps) => (
   <RNText
     accessibilityRole="header"
-    className={cn(
-      'font-display text-display-l tracking-tighter',
-      baseColor,
-      className,
-    )}
+    className={cn('font-display text-display-l tracking-tighter', baseColor, className)}
     {...rest}
   />
 );
@@ -29,11 +30,7 @@ export const Display = ({ className, ...rest }: AnvilTextProps) => (
 export const DisplayXL = ({ className, ...rest }: AnvilTextProps) => (
   <RNText
     accessibilityRole="header"
-    className={cn(
-      'font-display text-display-xl tracking-tighter',
-      baseColor,
-      className,
-    )}
+    className={cn('font-display text-display-xl tracking-tighter', baseColor, className)}
     {...rest}
   />
 );
@@ -59,14 +56,18 @@ export const Body = ({ className, ...rest }: AnvilTextProps) => (
 );
 
 export const BodySm = ({ className, ...rest }: AnvilTextProps) => (
-  <RNText className={cn('font-sans text-body-sm text-muted-fg dark:text-d-muted-fg', className)} {...rest} />
+  <RNText
+    className={cn('font-sans text-body-sm text-muted-fg dark:text-d-muted-fg', className)}
+    {...rest}
+  />
 );
 
-/**
- * UPPERCASE label — for buttons, badges, eyebrows.
- */
+/** UPPERCASE label — buttons, badges, eyebrows. */
 export const Label = ({ children, className, ...rest }: AnvilTextProps) => (
-  <RNText className={cn('font-sans-bold text-label uppercase', baseColor, className)} {...rest}>
+  <RNText
+    className={cn('font-sans-bold text-label uppercase', baseColor, className)}
+    {...rest}
+  >
     {typeof children === 'string' ? children.toUpperCase() : children}
   </RNText>
 );
@@ -83,9 +84,7 @@ export const Caption = ({ children, className, ...rest }: AnvilTextProps) => (
   </RNText>
 );
 
-/**
- * Big display numerals — Archivo Black, tight tracking.
- */
+/** Big display numerals — Archivo Black, tight tracking. */
 export const NumXL = ({ className, ...rest }: AnvilTextProps) => (
   <RNText
     className={cn('font-display text-num-xl tracking-tighter', baseColor, className)}
@@ -102,19 +101,16 @@ export const NumL = ({ className, ...rest }: AnvilTextProps) => (
   />
 );
 
-/**
- * Tabular mono — for set / rep / weight rows in lists.
- */
+/** Tabular mono — set/rep/weight rows in lists. */
 export const NumMono = ({ className, ...rest }: AnvilTextProps) => (
   <RNText
     className={cn('font-mono-medium text-num-mono', baseColor, className)}
-    style={{ fontVariant: ['tabular-nums'] }}
+    style={[{ fontVariant: ['tabular-nums'] }, (rest as { style?: object }).style]}
     accessibilityRole="text"
     {...rest}
   />
 );
 
-/** Convenience map keyed by scale */
 export const Text = {
   DisplayXL,
   Display,
@@ -128,5 +124,3 @@ export const Text = {
   NumL,
   NumMono,
 } satisfies Record<string, React.FC<AnvilTextProps>>;
-
-export type { TypeScale };

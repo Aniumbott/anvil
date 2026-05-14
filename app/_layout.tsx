@@ -1,14 +1,27 @@
 import '../global.css';
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { useFonts } from 'expo-font';
-import { ThemeProvider, useTheme } from '@/design/theme';
 import * as SplashScreen from 'expo-splash-screen';
-import { useEffect } from 'react';
+
+import { useFonts as useArchivoBlack, ArchivoBlack_400Regular } from '@expo-google-fonts/archivo-black';
+import {
+  useFonts as useSpaceGrotesk,
+  SpaceGrotesk_400Regular,
+  SpaceGrotesk_500Medium,
+  SpaceGrotesk_700Bold,
+} from '@expo-google-fonts/space-grotesk';
+import {
+  useFonts as useJetBrainsMono,
+  JetBrainsMono_400Regular,
+  JetBrainsMono_500Medium,
+  JetBrainsMono_700Bold,
+} from '@expo-google-fonts/jetbrains-mono';
+
+import { ThemeProvider, useTheme } from '@/design/theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -28,15 +41,31 @@ function ThemedStatusBar() {
 }
 
 export default function RootLayout() {
-  // Fonts load asynchronously; we don't ship them yet (Phase 1 adds expo-font assets).
-  // Until then, system fallback fonts render at the right sizes.
-  const [fontsLoaded] = useFonts({});
+  // Each Google Fonts package exports its own `useFonts`. We call all three
+  // and gate on all-loaded so display/sans/mono come up together.
+  const [archivoLoaded] = useArchivoBlack({ ArchivoBlack_400Regular });
+  const [spaceGroteskLoaded] = useSpaceGrotesk({
+    SpaceGrotesk_400Regular,
+    SpaceGrotesk_500Medium,
+    SpaceGrotesk_700Bold,
+  });
+  const [jetbrainsLoaded] = useJetBrainsMono({
+    JetBrainsMono_400Regular,
+    JetBrainsMono_500Medium,
+    JetBrainsMono_700Bold,
+  });
+
+  const allFontsLoaded = archivoLoaded && spaceGroteskLoaded && jetbrainsLoaded;
 
   useEffect(() => {
-    if (fontsLoaded) {
+    if (allFontsLoaded) {
       SplashScreen.hideAsync().catch(() => {});
     }
-  }, [fontsLoaded]);
+  }, [allFontsLoaded]);
+
+  // Don't paint anything until fonts are ready — otherwise the brutalist
+  // type renders in system fallback for a frame and the design collapses.
+  if (!allFontsLoaded) return null;
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
