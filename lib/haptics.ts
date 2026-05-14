@@ -1,49 +1,43 @@
 import * as Haptics from 'expo-haptics';
 import { Platform } from 'react-native';
+import { useSettings } from './settings';
 
 /**
- * Centralized haptic feedback. No-ops on web. Failures swallowed so a missing
- * Taptic engine never crashes a press handler.
+ * Centralized haptic feedback.
  *
- * Usage:
- *   import { haptic } from '@/lib/haptics';
- *   onPress={() => { haptic.light(); doThing(); }}
+ * - No-ops on web (no native engine).
+ * - No-ops when the user has disabled haptics in Settings → You → Haptics.
+ * - Failures are swallowed so a missing Taptic engine never crashes a press
+ *   handler.
  *
- * Conventions:
- *   light    — every Pressable / tab tap / segmented control change
- *   medium   — destructive confirmations, sheet dismiss with unsaved data
- *   heavy    — explicit power-action (start session, log set)
- *   success  — PR detected, session complete, weekly recap landed
- *   warning  — deload prompt, soreness above threshold
- *   error    — failed save, AI rate-limit hit, validation fail
+ * Read the enabled flag via useSettings.getState() to keep this file usable
+ * from non-React code (event handlers, plain functions).
  */
+
+const noPlatformSupport = Platform.OS === 'web';
+const isEnabled = () => useSettings.getState().hapticsEnabled;
+
+function safeImpact(style: Haptics.ImpactFeedbackStyle) {
+  if (noPlatformSupport || !isEnabled()) return;
+  Haptics.impactAsync(style).catch(() => {});
+}
+
+function safeNotify(type: Haptics.NotificationFeedbackType) {
+  if (noPlatformSupport || !isEnabled()) return;
+  Haptics.notificationAsync(type).catch(() => {});
+}
+
+function safeSelection() {
+  if (noPlatformSupport || !isEnabled()) return;
+  Haptics.selectionAsync().catch(() => {});
+}
+
 export const haptic = {
-  light: () => {
-    if (Platform.OS === 'web') return;
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
-  },
-  medium: () => {
-    if (Platform.OS === 'web') return;
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
-  },
-  heavy: () => {
-    if (Platform.OS === 'web') return;
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy).catch(() => {});
-  },
-  success: () => {
-    if (Platform.OS === 'web') return;
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
-  },
-  warning: () => {
-    if (Platform.OS === 'web') return;
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(() => {});
-  },
-  error: () => {
-    if (Platform.OS === 'web') return;
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(() => {});
-  },
-  selection: () => {
-    if (Platform.OS === 'web') return;
-    Haptics.selectionAsync().catch(() => {});
-  },
+  light: () => safeImpact(Haptics.ImpactFeedbackStyle.Light),
+  medium: () => safeImpact(Haptics.ImpactFeedbackStyle.Medium),
+  heavy: () => safeImpact(Haptics.ImpactFeedbackStyle.Heavy),
+  success: () => safeNotify(Haptics.NotificationFeedbackType.Success),
+  warning: () => safeNotify(Haptics.NotificationFeedbackType.Warning),
+  error: () => safeNotify(Haptics.NotificationFeedbackType.Error),
+  selection: safeSelection,
 };

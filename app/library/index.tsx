@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { View, FlatList, Pressable } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter, useLocalSearchParams } from 'expo-router';
 import { Screen } from '@/components/layout/Screen';
 import {
   Caption,
@@ -20,6 +20,7 @@ import { searchExercises } from '@/lib/exerciseDb';
 import { EQUIPMENT_LABELS, type Equipment, MUSCLE_LABELS } from '@/lib/types';
 import { haptic } from '@/lib/haptics';
 import { useColors } from '@/design/theme';
+import { useWorkoutBuilder } from '@/lib/store/workout';
 
 const EQUIPMENT_OPTIONS: ReadonlyArray<{ value: Equipment | 'any'; label: string }> = [
   { value: 'any', label: 'All' },
@@ -30,9 +31,21 @@ const EQUIPMENT_OPTIONS: ReadonlyArray<{ value: Equipment | 'any'; label: string
 
 export default function LibraryScreen() {
   const router = useRouter();
+  const params = useLocalSearchParams<{ selectFor?: string }>();
   const colors = useColors();
   const [q, setQ] = useState('');
   const [equipment, setEquipment] = useState<Equipment | 'any'>('any');
+
+  // When called from the workout builder, the screen flips into a selection
+  // mode: tapping a row adds it to the draft and pops back. Otherwise tapping
+  // pushes to the detail view.
+  const selectMode = params.selectFor === 'builder';
+  const addExercise = useWorkoutBuilder((s) => s.addExercise);
+  const draftExercises = useWorkoutBuilder((s) => s.draft?.exercises ?? []);
+  const alreadyAdded = useMemo(
+    () => new Set(draftExercises.map((e) => e.exerciseRef)),
+    [draftExercises],
+  );
 
   const results = useMemo(
     () => searchExercises({ q: q || undefined, equipment }),
@@ -41,10 +54,9 @@ export default function LibraryScreen() {
 
   return (
     <Screen scroll={false}>
-      {/* Top status bar — matches the rest of the app */}
       <Rule weight="thick" />
       <View className="px-5 py-3 flex-row items-center justify-between">
-        <Caption>Exercise library</Caption>
+        <Caption>{selectMode ? 'Pick exercise' : 'Exercise library'}</Caption>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Close"
@@ -60,15 +72,14 @@ export default function LibraryScreen() {
       </View>
       <Rule />
 
-      {/* Hero */}
       <View className="px-5 pt-6 pb-3">
-        <Display>Library.</Display>
+        <Display>{selectMode ? 'Pick.' : 'Library.'}</Display>
         <BodySm className="mt-2">
-          {results.length} {results.length === 1 ? 'exercise' : 'exercises'} · search or filter to narrow.
+          {results.length} {results.length === 1 ? 'exercise' : 'exercises'}
+          {selectMode ? ' · tap to add to your workout' : ' · search or filter to narrow'}.
         </BodySm>
       </View>
 
-      {/* Search input */}
       <View className="px-5 pb-3">
         <Input
           value={q}
@@ -79,7 +90,6 @@ export default function LibraryScreen() {
         />
       </View>
 
-      {/* Equipment filter */}
       <View className="px-5 pb-4">
         <Label className="mb-2 text-muted-fg dark:text-d-muted-fg">Equipment</Label>
         <SegmentedControl
@@ -92,12 +102,11 @@ export default function LibraryScreen() {
 
       <Rule />
 
-      {/* Results */}
       {results.length === 0 ? (
         <View className="px-5 py-12 items-center">
           <Heading2 className="mb-2">No matches</Heading2>
           <BodySm className="text-center">
-            Try clearing the search or switching equipment to "All".
+            Try clearing the search or switching equipment to &quot;All&quot;.
           </BodySm>
         </View>
       ) : (
@@ -105,29 +114,43 @@ export default function LibraryScreen() {
           data={results}
           keyExtractor={(ex) => ex.id}
           contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 32 }}
-          ItemSeparatorComponent={null}
-          renderItem={({ item, index }) => (
-            <ListItem
-              index={String(index + 1).padStart(2, '0')}
-              title={item.name}
-              badge={
-                <Badge>
-                  {item.equipment[0]
-                    ? EQUIPMENT_LABELS[item.equipment[0]]
-                    : ''}
-                </Badge>
-              }
-              meta={MUSCLE_LABELS[item.primaryMuscles[0]!]}
-              noRule={index === results.length - 1}
-              onPress={() => router.push(`/library/${item.id}`)}
-            />
-          )}
+          renderItem={({ item, index }) => {
+            const isAdded = alreadyAdded.has(item.id);
+            return (
+              <ListItem
+                index={String(index + 1).padStart(2, '0')}
+                title={item.name}
+                badge={
+                  selectMode && isAdded ? (
+                    <Badge variant="success">Added</Badge>
+                  ) : (
+                    <Badge>
+                      {item.equipment[0] ? EQUIPMENT_LABELS[item.equipment[0]] : ''}
+                    </Badge>
+                  )
+                }
+                meta={MUSCLE_LABELS[item.primaryMuscles[0]!]}
+                noRule={index === results.length - 1}
+                onPress={() => {
+                  if (selectMode) {
+                    if (!isAdded) {
+                      haptic.success();
+                      addExercise(item.id);
+                    } else {
+                      haptic.light();
+                    }
+                    router.back();
+                  } else {
+                    router.push(`/library/${item.id}`);
+                  }
+                }}
+              />
+            );
+          }}
           ListHeaderComponent={
             <View className="flex-row items-baseline justify-between py-3">
               <Heading2>Results</Heading2>
-              <NumMono className="text-muted-fg dark:text-d-muted-fg">
-                {results.length}
-              </NumMono>
+              <NumMono className="text-muted-fg dark:text-d-muted-fg">{results.length}</NumMono>
             </View>
           }
         />
