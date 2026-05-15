@@ -31,12 +31,26 @@ import {
   MUSCLE_LABELS,
 } from '@/lib/types';
 import { musclesByEquipment, searchExercises } from '@/lib/exerciseDb';
-import { EQUIPMENT_INFO } from '@/data/equipmentInfo';
+import { EQUIPMENT_INFO, type Spec } from '@/data/equipmentInfo';
 import { useProfile } from '@/lib/store/profile';
+import { useSettings } from '@/lib/settings';
+import { formatWeight } from '@/lib/units';
+import type { WeightUnit } from '@/lib/settings';
 
 function isEquipment(s: string | undefined): s is Equipment {
   if (!s) return false;
   return s in EQUIPMENT_LABELS;
+}
+
+function renderSpecValue(spec: Spec, weightUnit: WeightUnit): string {
+  if ('kg' in spec) {
+    return formatWeight(spec.kg, weightUnit);
+  }
+  if ('minKg' in spec) {
+    const lo = formatWeight(spec.minKg, weightUnit, { withUnit: false });
+    return `${lo} - ${formatWeight(spec.maxKg, weightUnit)}`;
+  }
+  return spec.value;
 }
 
 function buildBodyMapData(
@@ -65,6 +79,7 @@ export default function EquipmentDetailScreen() {
   const colors = useColors();
   const profileGender = useProfile((s) => s.profile.gender);
 
+  const weightUnit = useSettings((s) => s.units.weight);
   const eq: Equipment | undefined = isEquipment(slug) ? slug : undefined;
 
   const results = useMemo(
@@ -159,7 +174,9 @@ export default function EquipmentDetailScreen() {
                   <Caption className="text-muted-fg dark:text-d-muted-fg mb-1">
                     {spec.label.toUpperCase()}
                   </Caption>
-                  <NumMono className="text-base">{spec.value}</NumMono>
+                  <NumMono className="text-base">
+                    {renderSpecValue(spec, weightUnit)}
+                  </NumMono>
                 </View>
               ))}
             </View>

@@ -12,8 +12,8 @@ export const FREE_WEIGHT_INFO: Partial<Record<Equipment, EquipmentInfo>> = {
     description:
       'The standard tool of strength training. A men\'s Olympic bar is 20 kg / 45 lb and 2.2 m long, with 50 mm rotating sleeves that fit Olympic plates. Bars vary by stiffness (power bars vs Olympic weightlifting bars) and knurl aggressiveness.',
     specs: [
-      { label: 'Men\'s bar', value: '20 kg · 45 lb' },
-      { label: 'Women\'s bar', value: '15 kg · 33 lb' },
+      { label: 'Men\'s bar', kg: 20 },
+      { label: 'Women\'s bar', kg: 15 },
       { label: 'Length', value: '2.2 m / 7.2 ft' },
       { label: 'Sleeve diameter', value: '50 mm' },
     ],
@@ -47,8 +47,8 @@ export const FREE_WEIGHT_INFO: Partial<Record<Equipment, EquipmentInfo>> = {
     description:
       'The most versatile tool in the gym. Each hand moves independently, exposing strength asymmetries and freeing the wrist to rotate naturally. Available as fixed-weight pairs (1-200 lb) or adjustable handles where plates load on.',
     specs: [
-      { label: 'Common range', value: '1 - 200 lb · 0.5 - 90 kg' },
-      { label: 'Increments', value: '2.5 / 5 lb · 1 / 2.5 kg' },
+      { label: 'Common range', minKg: 0.5, maxKg: 90 },
+      { label: 'Increments', value: '1 / 2.5 kg · 2.5 / 5 lb' },
       { label: 'Grip', value: '32 - 35 mm' },
       { label: 'Types', value: 'Hex · round · adjustable' },
     ],
@@ -82,7 +82,7 @@ export const FREE_WEIGHT_INFO: Partial<Record<Equipment, EquipmentInfo>> = {
       'A 1.2 m bar with two zigzag bends near the grips, letting wrists supinate at ~30-45° instead of full supination. Easier on the wrists and elbows during curls and skullcrushers. Typically 5-9 kg / 12-20 lb empty.',
     specs: [
       { label: 'Length', value: '~1.2 m / 47 in' },
-      { label: 'Weight (empty)', value: '5 - 9 kg · 12 - 20 lb' },
+      { label: 'Weight (empty)', minKg: 5, maxKg: 9 },
       { label: 'Grip angles', value: '~30° and ~45°' },
       { label: 'Sleeve', value: 'Olympic or standard' },
     ],
@@ -111,7 +111,7 @@ export const FREE_WEIGHT_INFO: Partial<Record<Equipment, EquipmentInfo>> = {
     description:
       'Also called the hex bar. The hexagonal frame surrounds the lifter so the load sits at the body\'s center of mass rather than in front, reducing lumbar shear vs a conventional deadlift. Often has high and low handles (a "flip" frame).',
     specs: [
-      { label: 'Weight (empty)', value: '20 - 34 kg · 45 - 75 lb' },
+      { label: 'Weight (empty)', minKg: 20, maxKg: 34 },
       { label: 'Frame width', value: '~63 cm / 25 in inner' },
       { label: 'Handle types', value: 'Low · high (flip frame)' },
       { label: 'Grip', value: 'Neutral, parallel' },
@@ -143,8 +143,8 @@ export const FREE_WEIGHT_INFO: Partial<Record<Equipment, EquipmentInfo>> = {
     description:
       'A Russian implement designed to be swung, snatched, and pressed ballistically. The offset center of mass below the handle creates rotational challenges that dumbbells don\'t. Hardstyle competition bells (red 16 kg, blue 24 kg, green 32 kg) share identical external dimensions.',
     specs: [
-      { label: 'Pood (Russian)', value: '~16 kg / 35 lb' },
-      { label: 'Common range', value: '4 - 48 kg · 9 - 105 lb' },
+      { label: 'Pood (Russian)', kg: 16 },
+      { label: 'Common range', minKg: 4, maxKg: 48 },
       { label: 'Increments', value: '4 kg / 8 lb typical' },
       { label: 'Grip', value: '35 mm handle' },
     ],

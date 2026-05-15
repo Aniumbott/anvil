@@ -235,7 +235,7 @@ export const BODYWEIGHT_INFO: Partial<Record<Equipment, EquipmentInfo>> = {
     description:
       'Rubber or leather sphere, typically 4-30 lb. Distinct from a slam ball — most medicine balls bounce or have a slight rebound, making them suited for partner work and wall throws. Used in rotational athleticism, plyometric upper-body work, and core training.',
     specs: [
-      { label: 'Weight range', value: '4 - 30 lb · 2 - 14 kg' },
+      { label: 'Weight range', minKg: 2, maxKg: 14 },
       { label: 'Diameter', value: '~25 - 35 cm' },
       { label: 'Material', value: 'Rubber · leather · vinyl' },
       { label: 'Bounce', value: 'Slight (vs slam ball)' },
@@ -266,7 +266,7 @@ export const BODYWEIGHT_INFO: Partial<Record<Equipment, EquipmentInfo>> = {
     description:
       'Sand- or gel-filled rubber ball, 5-50 lb. Unlike a medicine ball, a slam ball is designed for full-force slams into concrete or rubber. No bounce, no rebound — the energy is absorbed. Used for power conditioning, full-body finishers, and explosive training.',
     specs: [
-      { label: 'Weight range', value: '5 - 50 lb · 2 - 23 kg' },
+      { label: 'Weight range', minKg: 2, maxKg: 23 },
       { label: 'Diameter', value: '23 - 35 cm' },
       { label: 'Fill', value: 'Sand · gel · iron shot' },
       { label: 'Bounce', value: 'None (designed dead)' },

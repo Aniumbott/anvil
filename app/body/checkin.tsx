@@ -19,6 +19,7 @@ import {
 import { CloseBrut } from '@/components/ui/icons/BrutalistIcons';
 import { useBody, isoDate, type SorenessLevel } from '@/lib/store/body';
 import { useSettings } from '@/lib/settings';
+import { kgToLb, lbToKg } from '@/lib/units';
 import { useColors } from '@/design/theme';
 import { haptic } from '@/lib/haptics';
 
@@ -143,11 +144,18 @@ export default function CheckinScreen() {
           {logWeight && (
             <Stepper
               label={`Weight (${weightUnit})`}
-              value={bodyweightKg}
-              onChange={setBodyweightKg}
-              step={0.1}
-              min={20}
-              max={300}
+              value={
+                weightUnit === 'lb'
+                  ? Math.round(kgToLb(bodyweightKg) * 10) / 10
+                  : bodyweightKg
+              }
+              onChange={(v) =>
+                setBodyweightKg(weightUnit === 'lb' ? lbToKg(v) : v)
+              }
+              step={weightUnit === 'lb' ? 0.2 : 0.1}
+              min={weightUnit === 'lb' ? 44 : 20}
+              max={weightUnit === 'lb' ? 660 : 300}
+              unit={weightUnit}
             />
           )}
         </View>

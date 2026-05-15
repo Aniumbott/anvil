@@ -17,6 +17,7 @@ import {
 import { CloseBrut } from '@/components/ui/icons/BrutalistIcons';
 import { CARDIO_SPORT_LABELS, useCardio, type CardioSport } from '@/lib/store/cardio';
 import { useSettings } from '@/lib/settings';
+import { miToKm } from '@/lib/units';
 import { useColors } from '@/design/theme';
 import { haptic } from '@/lib/haptics';
 
@@ -47,7 +48,7 @@ export default function CardioNewScreen() {
 
   const distanceMeters = logDistance
     ? distanceUnit === 'mi'
-      ? distance * 1609.34
+      ? miToKm(distance) * 1000
       : distance * 1000
     : undefined;
 

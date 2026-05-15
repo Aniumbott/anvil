@@ -21,6 +21,7 @@ import { useSession } from '@/lib/store/session';
 import { useBody } from '@/lib/store/body';
 import { useProfile } from '@/lib/store/profile';
 import { useSettings } from '@/lib/settings';
+import { formatWeight, kgToLb } from '@/lib/units';
 import { useColors } from '@/design/theme';
 import { haptic } from '@/lib/haptics';
 import { getExercise } from '@/lib/exerciseDb';
@@ -83,17 +84,21 @@ export default function ExerciseDashboardScreen() {
     [history, id],
   );
 
-  // Estimated 1RM data series (one point per session)
+  // Estimated 1RM data series (one point per session), converted to the
+  // user's preferred weight unit so the chart matches the y-label.
   const oneRmSeries = useMemo(
     () =>
       topSets
-        .map((t) => ({
-          x: t.sessionDate,
-          y: estimated1RM(t.set),
-          label: monthDay(t.sessionDate),
-        }))
+        .map((t) => {
+          const oneRmKg = estimated1RM(t.set);
+          return {
+            x: t.sessionDate,
+            y: weightUnit === 'lb' ? Math.round(kgToLb(oneRmKg) * 10) / 10 : oneRmKg,
+            label: monthDay(t.sessionDate),
+          };
+        })
         .filter((p) => p.y > 0),
-    [topSets],
+    [topSets, weightUnit],
   );
 
   // Strength-standards comparison (if available)
@@ -199,9 +204,9 @@ export default function ExerciseDashboardScreen() {
               <View className="px-5 py-6">
                 <StatBlock
                   label="Best estimated 1RM"
-                  value={String(best1RM.value)}
+                  value={formatWeight(best1RM.value, weightUnit, { withUnit: false })}
                   unit={weightUnit}
-                  delta={`${best1RM.set.reps} × ${best1RM.set.weightKg}`}
+                  delta={`${best1RM.set.reps} × ${formatWeight(best1RM.set.weightKg, weightUnit)}`}
                   context={`on ${monthDay(best1RM.achievedAt)}`}
                 />
               </View>
@@ -267,7 +272,7 @@ export default function ExerciseDashboardScreen() {
                   <View key={pr.reps} className="flex-row items-baseline py-2">
                     <Badge className="mr-3">{`${pr.reps}RM`}</Badge>
                     <NumMono className="flex-1">
-                      {`${pr.weightKg} ${weightUnit}`}
+                      {formatWeight(pr.weightKg, weightUnit)}
                     </NumMono>
                     <NumMono className="text-muted-fg dark:text-d-muted-fg">
                       {monthDay(pr.achievedAt)}

@@ -47,7 +47,7 @@ export const MACHINE_INFO: Partial<Record<Equipment, EquipmentInfo>> = {
     specs: [
       { label: 'Angle', value: '~45°' },
       { label: 'Load', value: 'Plate-loaded' },
-      { label: 'Empty sled', value: '~40 - 80 lb' },
+      { label: 'Empty sled', minKg: 18, maxKg: 36 },
       { label: 'Feet placement', value: 'Low = quad · high = glute' },
     ],
     setupCues: [
@@ -76,7 +76,7 @@ export const MACHINE_INFO: Partial<Record<Equipment, EquipmentInfo>> = {
       'The seated/reclined position removes spinal loading, so very heavy training loads are possible. A 45° sled (most common) has the user reclined and pushing up-and-out. Horizontal cable-stack variants exist but train differently.',
     specs: [
       { label: 'Angle', value: '45° (sled) · 0° (cable)' },
-      { label: 'Empty sled', value: '~70 - 100 lb' },
+      { label: 'Empty sled', minKg: 32, maxKg: 45 },
       { label: 'Increment', value: 'Plate-loaded' },
       { label: 'Foot position', value: 'High/low/wide/narrow biases' },
     ],

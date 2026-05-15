@@ -24,6 +24,7 @@ import { getExercise } from '@/lib/exerciseDb';
 import { EQUIPMENT_LABELS, MUSCLE_LABELS } from '@/lib/types';
 import { useColors } from '@/design/theme';
 import { useSettings } from '@/lib/settings';
+import { formatWeight } from '@/lib/units';
 import { haptic } from '@/lib/haptics';
 
 export default function WorkoutBuilderScreen() {
@@ -147,7 +148,7 @@ export default function WorkoutBuilderScreen() {
                       <Caption className="mb-1">Load</Caption>
                       <NumMono>
                         {dex.sets[0]?.weightKg
-                          ? `${dex.sets[0].weightKg} ${weightUnit}`
+                          ? formatWeight(dex.sets[0].weightKg, weightUnit)
                           : '—'}
                       </NumMono>
                     </View>

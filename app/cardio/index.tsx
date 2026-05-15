@@ -19,6 +19,7 @@ import {
 import { CloseBrut, PulseBrut } from '@/components/ui/icons/BrutalistIcons';
 import { CARDIO_SPORT_LABELS, useCardio } from '@/lib/store/cardio';
 import { useSettings } from '@/lib/settings';
+import { formatDistance } from '@/lib/units';
 import { useColors } from '@/design/theme';
 import { haptic } from '@/lib/haptics';
 
@@ -96,7 +97,7 @@ export default function CardioListScreen() {
               <View className="mt-4 pt-4 border-t-2 border-fg/30 dark:border-d-fg/30">
                 <StatBlock
                   label={`Distance (${distanceUnit})`}
-                  value={formatDistance(summary.distanceThisWeek, distanceUnit)}
+                  value={formatDistance(summary.distanceThisWeek, distanceUnit, { withUnit: false })}
                   unit={distanceUnit}
                   size="l"
                 />
@@ -163,13 +164,6 @@ export default function CardioListScreen() {
       </View>
     </Screen>
   );
-}
-
-function formatDistance(meters: number, unit: 'km' | 'mi'): string {
-  if (unit === 'mi') {
-    return (meters / 1609.34).toFixed(2);
-  }
-  return (meters / 1000).toFixed(2);
 }
 
 function shortDate(ts: number): string {

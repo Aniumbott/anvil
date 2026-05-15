@@ -24,6 +24,7 @@ import { useSession } from '@/lib/store/session';
 import { getExercise } from '@/lib/exerciseDb';
 import { useColors } from '@/design/theme';
 import { useSettings } from '@/lib/settings';
+import { formatWeight, kgToLb, lbToKg } from '@/lib/units';
 import { haptic } from '@/lib/haptics';
 import { MUSCLE_LABELS, EQUIPMENT_LABELS } from '@/lib/types';
 import { SwapExerciseSheet } from '@/components/SwapExerciseSheet';
@@ -218,13 +219,16 @@ export default function ActiveSessionScreen() {
             </Caption>
             {plannedSet ? (
               <NumMono className="text-muted-fg dark:text-d-muted-fg">
-                {`planned ${plannedSet.reps} × ${plannedSet.weightKg || '—'}`}
-                {plannedSet.weightKg ? ` ${weightUnit}` : ''}
+                {plannedSet.weightKg
+                  ? `planned ${plannedSet.reps} × ${formatWeight(plannedSet.weightKg, weightUnit)}`
+                  : `planned ${plannedSet.reps} × —`}
               </NumMono>
             ) : null}
           </View>
           <View className="flex-row items-baseline">
-            <NumXL className="text-[80px] leading-[72px]">{formatWeight(weightKg)}</NumXL>
+            <NumXL className="text-[80px] leading-[72px]">
+              {formatWeight(weightKg, weightUnit, { withUnit: false })}
+            </NumXL>
             <NumMono className="ml-3 mb-1">{weightUnit}</NumMono>
           </View>
           <View className="flex-row items-baseline mt-1">
@@ -246,7 +250,7 @@ export default function ActiveSessionScreen() {
                   {String(i + 1).padStart(2, '0')}
                 </NumMono>
                 <NumMono className="flex-1">
-                  {`${s.reps} × ${formatWeight(s.weightKg)} ${weightUnit}`}
+                  {`${s.reps} × ${formatWeight(s.weightKg, weightUnit)}`}
                 </NumMono>
                 {s.rpe !== undefined && (
                   <NumMono className="text-muted-fg dark:text-d-muted-fg mr-2">
@@ -274,7 +278,7 @@ export default function ActiveSessionScreen() {
                   {formatDate(h.sessionDate)}
                 </NumMono>
                 <NumMono className="flex-1">
-                  {`${h.reps} × ${formatWeight(h.weightKg)} ${weightUnit}`}
+                  {`${h.reps} × ${formatWeight(h.weightKg, weightUnit)}`}
                 </NumMono>
                 {h.isPr && <Badge variant="accent">PR</Badge>}
               </View>
@@ -289,11 +293,18 @@ export default function ActiveSessionScreen() {
         <View className="px-5 py-5 gap-5">
           <Stepper
             label={`Weight (${weightUnit})`}
-            value={weightKg}
-            onChange={setWeightKg}
-            step={2.5}
+            value={
+              weightUnit === 'lb'
+                ? Math.round(kgToLb(weightKg) * 2) / 2
+                : weightKg
+            }
+            onChange={(v) =>
+              setWeightKg(weightUnit === 'lb' ? lbToKg(v) : v)
+            }
+            step={weightUnit === 'lb' ? 5 : 2.5}
             min={0}
-            max={1000}
+            max={weightUnit === 'lb' ? 2000 : 1000}
+            unit={weightUnit}
           />
 
           <Stepper
@@ -435,11 +446,6 @@ function NoActiveSession({ onClose }: { onClose: () => void }) {
       </View>
     </Screen>
   );
-}
-
-function formatWeight(w: number): string {
-  if (Number.isInteger(w)) return String(w);
-  return w.toFixed(1);
 }
 
 function formatMs(ms: number): string {

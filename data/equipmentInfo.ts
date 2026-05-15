@@ -19,13 +19,29 @@ import { BODYWEIGHT_INFO } from './equipmentInfoBodyweight';
  *   - equipmentInfoBodyweight.ts (cables, bodyweight, accessories, other)
  */
 
+/**
+ * A spec row in the equipment hero strip.
+ *
+ * Three shapes:
+ *   - text-only: `{ label, value }` — descriptive (length, angles, types, etc.)
+ *   - single weight: `{ label, kg }` — formatted with user's preferred unit
+ *   - weight range: `{ label, minKg, maxKg }` — formatted as a range
+ *
+ * Length values stay as text since they typically include both units already
+ * (e.g. "~63 cm / 25 in inner") and aren't tied to the kg/lb preference.
+ */
+export type Spec =
+  | { label: string; value: string }
+  | { label: string; kg: number }
+  | { label: string; minKg: number; maxKg: number };
+
 export type EquipmentInfo = {
   /** One-sentence "what it is", under ~60 chars. */
   oneLiner: string;
   /** 2-3 sentence overview. */
   description: string;
   /** Tabular stats shown in the hero strip. */
-  specs: { label: string; value: string }[];
+  specs: Spec[];
   /** Setup and form cues. 3-5 short bullets. */
   setupCues: string[];
   /** Safety notes. 2-3 short bullets. */

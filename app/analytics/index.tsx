@@ -17,6 +17,7 @@ import { CloseBrut } from '@/components/ui/icons/BrutalistIcons';
 import { CalendarHeatmap, BarChart } from '@/components/data';
 import { useSession } from '@/lib/store/session';
 import { useSettings } from '@/lib/settings';
+import { formatWeight, kgToLb } from '@/lib/units';
 import { useColors } from '@/design/theme';
 import {
   derivePrs,
@@ -114,7 +115,7 @@ export default function AnalyticsScreen() {
             <BarChart
               bars={weekly.map((w) => ({
                 label: w.weekLabel,
-                value: w.volumeKg,
+                value: weightUnit === 'lb' ? kgToLb(w.volumeKg) : w.volumeKg,
                 meta: weightUnit,
               }))}
             />
@@ -130,7 +131,7 @@ export default function AnalyticsScreen() {
                 <BarChart
                   bars={muscleVol.map((m) => ({
                     label: MUSCLE_LABELS[m.muscle],
-                    value: m.volumeKg,
+                    value: weightUnit === 'lb' ? kgToLb(m.volumeKg) : m.volumeKg,
                     meta: weightUnit,
                   }))}
                 />
@@ -207,7 +208,7 @@ export default function AnalyticsScreen() {
                         <Badge variant="accent">{`${pr.reps}RM`}</Badge>
                       </View>
                       <View className="flex-row items-baseline justify-between mt-2 pt-2 border-t-2 border-fg/30 dark:border-d-fg/30">
-                        <NumMono>{`${pr.weightKg} ${weightUnit} × ${pr.reps}`}</NumMono>
+                        <NumMono>{`${formatWeight(pr.weightKg, weightUnit)} × ${pr.reps}`}</NumMono>
                         <NumMono className="text-muted-fg dark:text-d-muted-fg">
                           {shortDate(pr.achievedAt)}
                         </NumMono>

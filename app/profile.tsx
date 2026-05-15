@@ -20,6 +20,8 @@ import { CloseBrut } from '@/components/ui/icons/BrutalistIcons';
 import { useColors } from '@/design/theme';
 import { haptic } from '@/lib/haptics';
 import { useProfile, ageFromDob, type Gender } from '@/lib/store/profile';
+import { useSettings } from '@/lib/settings';
+import { formatHeight } from '@/lib/units';
 
 const GENDER_OPTIONS: ReadonlyArray<{ value: Gender; label: string }> = [
   { value: 'male', label: 'M' },
@@ -34,6 +36,7 @@ export default function ProfileScreen() {
   const toast = useToast();
   const stored = useProfile((s) => s.profile);
   const setProfile = useProfile((s) => s.setProfile);
+  const weightUnit = useSettings((s) => s.units.weight);
 
   const [displayName, setDisplayName] = useState(stored.displayName ?? '');
   const [dob, setDob] = useState(stored.dob ?? '');
@@ -187,14 +190,25 @@ export default function ProfileScreen() {
             </Pressable>
           </View>
           {logHeight && (
-            <Stepper
-              value={heightCm}
-              onChange={setHeightCm}
-              step={1}
-              min={100}
-              max={250}
-              unit="cm"
-            />
+            weightUnit === 'lb' ? (
+              <Stepper
+                value={Math.round(heightCm / 2.54)}
+                onChange={(inches) => setHeightCm(Math.round(inches * 2.54))}
+                step={1}
+                min={40}
+                max={96}
+                unit="in"
+              />
+            ) : (
+              <Stepper
+                value={heightCm}
+                onChange={setHeightCm}
+                step={1}
+                min={100}
+                max={250}
+                unit="cm"
+              />
+            )
           )}
         </View>
 
@@ -281,7 +295,7 @@ export default function ProfileScreen() {
           <View className="flex-row gap-2 flex-wrap">
             {gender && <Badge>{gender.toUpperCase()}</Badge>}
             {computedAge !== undefined && <Badge>{`${computedAge} yrs`}</Badge>}
-            {logHeight && <Badge>{`${heightCm} cm`}</Badge>}
+            {logHeight && <Badge>{formatHeight(heightCm, weightUnit)}</Badge>}
             {logTrainingYears && <Badge>{`${trainingYears} yrs lifting`}</Badge>}
           </View>
           <Button
