@@ -14,6 +14,7 @@ This document is the snapshot of what shipped during the **2026-05-14 → 2026-0
 | 5 — Cardio | ✅ | Manual log (sport, duration, distance, HR, notes), brutalist interval timer (rounds × work × rest) auto-saving |
 | 6 — AI Coach | ✅ | Gemini key setup + validation, threaded chat with streaming, model picker, persisted threads |
 | 7 — Analytics + export | ✅ | 12-week SVG calendar heatmap, weekly volume bar chart, volume-by-muscle, full PR list, JSON data export |
+| Firebase | ✅ | Anonymous Auth + single-doc Firestore cloud backup (`users/{uid}/cloud/backup`). No Cloud Storage (Spark free tier no longer includes it). |
 | 8 — Health Connect | ⏸ Deferred | Requires moving from Expo Go to EAS Dev Build; user-side decision |
 | 9 — Audit + finalize | ✅ | README rewrite, LICENSE (MIT), this file, final typecheck + bundle, git history clean |
 
@@ -25,6 +26,8 @@ This document is the snapshot of what shipped during the **2026-05-14 → 2026-0
 - `lib/store/coach.ts` — AI chat threads + messages (Zustand persisted)
 - `lib/analytics.ts` — PR derivation, daily/weekly volume, muscle aggregation, exercise progression
 - `lib/export.ts` — single JSON blob from every store, schema-versioned
+- `lib/auth.ts` — Firebase anonymous auth + useAuth hook
+- `lib/sync.ts` — single-doc cloud backup + restore (backupToCloud / fetchBackupMeta / restoreFromCloud)
 - `components/data/CalendarHeatmap.tsx` — 7×N SVG grid via react-native-svg
 - `components/data/BarChart.tsx` — horizontal brutalist bars
 - `components/ui/RpePicker.tsx` — 9-cell RPE selector (6.0–10.0 in 0.5)
@@ -34,6 +37,7 @@ This document is the snapshot of what shipped during the **2026-05-14 → 2026-0
 ## Routes added
 
 ```
+/account                · Firebase sign-in + cloud backup/restore
 /programs               · template list
 /programs/[id]          · program detail + 'Start this workout ▸'
 /body/checkin           · 30-second daily check-in
@@ -60,10 +64,18 @@ This document is the snapshot of what shipped during the **2026-05-14 → 2026-0
 
 ## What's left for you
 
-1. **Configure Firebase** if you want cloud backup (optional for solo offline use). Follow `docs/SETUP.md`.
-2. **Get a Gemini AI Studio key** and paste it into **You → Configure AI key**.
-3. **Build the Android APK** via `eas build --platform android --profile preview` when you want to install on your phone.
-4. **Push to GitHub** when ready — `.gitignore` and `LICENSE` are in place; just `git remote add origin` and `git push -u origin main`.
+1. **Build the Android APK** via `eas build --platform android --profile preview` when you want to install on your phone.
+2. **Push to GitHub** — `.gitignore` and `LICENSE` (MIT) are in place; `v1.0.0` is tagged. Just:
+   ```
+   gh repo create anvil --private --source=. --remote=origin --push
+   git push --tags
+   ```
+   or
+   ```
+   git remote add origin git@github.com:YOUR_USER/anvil.git
+   git push -u origin main --tags
+   ```
+3. **(Optional) Health Connect** — Phase 8. Migrate from Expo Go to an EAS Dev Build and wire `react-native-health-connect`. Steps in `ROADMAP.md`.
 
 ## Verified
 
