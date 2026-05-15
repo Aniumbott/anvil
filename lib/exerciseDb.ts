@@ -1,12 +1,14 @@
 import { EXERCISES } from '@/data/exercises';
-import { BULK_EXERCISES } from '@/data/exercises-bulk';
+import { CURATED_EXERCISES } from '@/data/exercises-curated';
 import type { Exercise, Equipment, MuscleGroup } from '@/lib/types';
+import { EQUIPMENT_CATEGORY, type EquipmentCategory } from '@/lib/types';
 
 /**
  * Query layer over the union of:
- *   - the 30 hand-curated exercises in data/exercises.ts (preferred when ids collide)
- *   - the 796 bulk-seeded exercises in data/exercises-bulk.ts (from
- *     yuhonas/free-exercise-db, Public Domain)
+ *   - 30 hand-curated exercises in data/exercises.ts (canonical when ids collide)
+ *   - ~80 curated exercises in data/exercises-curated.ts (filtered from
+ *     free-exercise-db by widely-known name whitelist + re-tagged with
+ *     specific equipment slugs via name heuristics)
  *
  * Phase 4 (Firestore) will swap the source for cloud-synced docs without
  * changing the public API.
@@ -15,13 +17,13 @@ import type { Exercise, Equipment, MuscleGroup } from '@/lib/types';
 const ALL: Exercise[] = (() => {
   const seen = new Set<string>();
   const out: Exercise[] = [];
-  // Curated first — they own their ids if there's a collision.
+  // Hand-curated wins on collision.
   for (const e of EXERCISES) {
     if (seen.has(e.id)) continue;
     seen.add(e.id);
     out.push(e);
   }
-  for (const e of BULK_EXERCISES) {
+  for (const e of CURATED_EXERCISES) {
     if (seen.has(e.id)) continue;
     seen.add(e.id);
     out.push(e);
@@ -44,7 +46,7 @@ export type ExerciseFilter = {
   equipment?: Equipment | 'any';
   /** Restrict to exercises that train one of these muscle groups (primary OR secondary). */
   muscle?: MuscleGroup;
-  /** Limit returned results (default 200 — keeps the list scrollable on first load). */
+  /** Limit returned results (default 200). */
   limit?: number;
 };
 
@@ -72,9 +74,44 @@ export function searchExercises(filter: ExerciseFilter = {}): Exercise[] {
   return out;
 }
 
-/** Distinct equipment slugs that appear in the library. */
+/** Distinct equipment slugs that have at least one exercise. */
 export function availableEquipment(): Equipment[] {
   const set = new Set<Equipment>();
   ALL.forEach((ex) => ex.equipment.forEach((eq) => set.add(eq)));
   return Array.from(set);
+}
+
+/** Count of exercises per equipment slug. Used by the equipment library grid. */
+export function exerciseCountByEquipment(): Record<Equipment, number> {
+  const counts = {} as Record<Equipment, number>;
+  for (const ex of ALL) {
+    for (const eq of ex.equipment) {
+      counts[eq] = (counts[eq] ?? 0) + 1;
+    }
+  }
+  return counts;
+}
+
+/** Group equipment slugs by category, including only those that have exercises. */
+export function equipmentGroupedByCategory(): Record<EquipmentCategory, Equipment[]> {
+  const counts = exerciseCountByEquipment();
+  const groups: Record<EquipmentCategory, Equipment[]> = {
+    'free-weight': [],
+    machine: [],
+    cable: [],
+    bodyweight: [],
+  };
+  for (const eq of Object.keys(counts) as Equipment[]) {
+    const cat = EQUIPMENT_CATEGORY[eq];
+    if (cat) groups[cat].push(eq);
+  }
+  // Sort each group by exercise count desc, then alphabetically
+  for (const cat of Object.keys(groups) as EquipmentCategory[]) {
+    groups[cat].sort((a, b) => {
+      const dc = (counts[b] ?? 0) - (counts[a] ?? 0);
+      if (dc !== 0) return dc;
+      return a.localeCompare(b);
+    });
+  }
+  return groups;
 }

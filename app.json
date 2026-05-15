@@ -4,10 +4,12 @@
     "slug": "anvil",
     "version": "0.1.0",
     "orientation": "portrait",
+    "icon": "./assets/anvil_logo.png",
     "scheme": "anvil",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "splash": {
+      "image": "./assets/anvil_logo.png",
       "resizeMode": "contain",
       "backgroundColor": "#F1EFE6"
     },
@@ -16,11 +18,13 @@
       "package": "app.anvil",
       "edgeToEdgeEnabled": true,
       "adaptiveIcon": {
+        "foregroundImage": "./assets/anvil_logo.png",
         "backgroundColor": "#F1EFE6"
       }
     },
     "web": {
       "bundler": "metro",
+      "favicon": "./assets/anvil_logo.png",
       "name": "Anvil",
       "shortName": "Anvil",
       "themeColor": "#09090B",

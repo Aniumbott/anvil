@@ -30,18 +30,43 @@ export type MuscleGroup =
   | 'neck';
 
 export type Equipment =
+  // Free weights
   | 'barbell'
   | 'dumbbells'
-  | 'machines'
-  | 'cables'
-  | 'bodyweight'
-  | 'bands'
-  | 'kettlebells'
-  | 'pull-up-bar'
-  | 'medicine-ball'
-  | 'foam-roller'
   | 'ez-bar'
+  | 'trap-bar'
+  | 'kettlebells'
+  | 'plates'
+  // Plate-loaded / pin-loaded machines
+  | 'smith-machine'
+  | 'hack-squat'
+  | 'leg-press'
+  | 'leg-extension'
+  | 'leg-curl'
+  | 'pec-deck'
+  | 'lat-pulldown'
+  | 'seated-row-machine'
+  | 'chest-press-machine'
+  | 'shoulder-press-machine'
+  | 'preacher-bench'
+  | 'ghr-bench'
+  | 'back-extension-bench'
+  | 'calf-raise-machine'
+  | 'machines'
+  // Cables
+  | 'cables'
+  // Bodyweight + accessories
+  | 'bodyweight'
+  | 'pull-up-bar'
+  | 'dip-bar'
+  | 'bench'
+  | 'bands'
+  | 'suspension-trainer'
+  | 'medicine-ball'
+  | 'slam-ball'
+  | 'foam-roller'
   | 'exercise-ball'
+  | 'plyo-box'
   | 'other';
 
 export type ExerciseCategory =
@@ -136,19 +161,91 @@ export type Program = {
 };
 
 export const EQUIPMENT_LABELS: Record<Equipment, string> = {
+  // Free weights
   barbell: 'Barbell',
   dumbbells: 'Dumbbells',
-  machines: 'Machine',
-  cables: 'Cable',
-  bodyweight: 'Bodyweight',
-  bands: 'Bands',
-  kettlebells: 'Kettlebells',
-  'pull-up-bar': 'Pull-up bar',
-  'medicine-ball': 'Med ball',
-  'foam-roller': 'Foam roller',
   'ez-bar': 'EZ bar',
+  'trap-bar': 'Trap bar',
+  kettlebells: 'Kettlebell',
+  plates: 'Plate',
+  // Machines
+  'smith-machine': 'Smith machine',
+  'hack-squat': 'Hack squat',
+  'leg-press': 'Leg press',
+  'leg-extension': 'Leg extension',
+  'leg-curl': 'Leg curl',
+  'pec-deck': 'Pec deck',
+  'lat-pulldown': 'Lat pulldown',
+  'seated-row-machine': 'Seated row machine',
+  'chest-press-machine': 'Chest press machine',
+  'shoulder-press-machine': 'Shoulder press machine',
+  'preacher-bench': 'Preacher bench',
+  'ghr-bench': 'GHR bench',
+  'back-extension-bench': 'Back extension',
+  'calf-raise-machine': 'Calf raise machine',
+  machines: 'Other machine',
+  // Cables
+  cables: 'Cable',
+  // Bodyweight + accessories
+  bodyweight: 'Bodyweight',
+  'pull-up-bar': 'Pull-up bar',
+  'dip-bar': 'Dip bar',
+  bench: 'Bench',
+  bands: 'Bands',
+  'suspension-trainer': 'Suspension trainer',
+  'medicine-ball': 'Med ball',
+  'slam-ball': 'Slam ball',
+  'foam-roller': 'Foam roller',
   'exercise-ball': 'Exercise ball',
+  'plyo-box': 'Plyo box',
   other: 'Other',
+};
+
+/** Grouping for the equipment library grid. */
+export type EquipmentCategory = 'free-weight' | 'machine' | 'cable' | 'bodyweight';
+
+export const EQUIPMENT_CATEGORY: Record<Equipment, EquipmentCategory> = {
+  barbell: 'free-weight',
+  dumbbells: 'free-weight',
+  'ez-bar': 'free-weight',
+  'trap-bar': 'free-weight',
+  kettlebells: 'free-weight',
+  plates: 'free-weight',
+  'smith-machine': 'machine',
+  'hack-squat': 'machine',
+  'leg-press': 'machine',
+  'leg-extension': 'machine',
+  'leg-curl': 'machine',
+  'pec-deck': 'machine',
+  'lat-pulldown': 'machine',
+  'seated-row-machine': 'machine',
+  'chest-press-machine': 'machine',
+  'shoulder-press-machine': 'machine',
+  'preacher-bench': 'machine',
+  'ghr-bench': 'machine',
+  'back-extension-bench': 'machine',
+  'calf-raise-machine': 'machine',
+  machines: 'machine',
+  cables: 'cable',
+  bodyweight: 'bodyweight',
+  'pull-up-bar': 'bodyweight',
+  'dip-bar': 'bodyweight',
+  bench: 'bodyweight',
+  bands: 'bodyweight',
+  'suspension-trainer': 'bodyweight',
+  'medicine-ball': 'bodyweight',
+  'slam-ball': 'bodyweight',
+  'foam-roller': 'bodyweight',
+  'exercise-ball': 'bodyweight',
+  'plyo-box': 'bodyweight',
+  other: 'bodyweight',
+};
+
+export const EQUIPMENT_CATEGORY_LABELS: Record<EquipmentCategory, string> = {
+  'free-weight': 'Free weights',
+  machine: 'Machines',
+  cable: 'Cables',
+  bodyweight: 'Bodyweight / accessories',
 };
 
 /**

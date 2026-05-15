@@ -84,9 +84,27 @@ export default function LibraryScreen() {
         <Display>{selectMode ? 'Pick.' : 'Library.'}</Display>
         <BodySm className="mt-2">
           {results.length} {results.length === 1 ? 'exercise' : 'exercises'}
-          {selectMode ? ' · tap to add to your workout' : ' · search or filter to narrow'}.
+          {selectMode ? ' · tap to add to your workout' : ' · search or browse by equipment'}.
         </BodySm>
       </View>
+
+      {!selectMode && (
+        <View className="px-5 pb-3">
+          <Pressable
+            onPress={() => {
+              haptic.light();
+              router.push('/library/equipment' as never);
+            }}
+            android_ripple={null}
+            accessibilityRole="button"
+            accessibilityLabel="Browse by equipment"
+            className="border-2 border-fg dark:border-d-fg bg-bg dark:bg-d-bg px-4 h-12 flex-row items-center justify-between"
+          >
+            <Label>Browse by equipment</Label>
+            <Label>▸</Label>
+          </Pressable>
+        </View>
+      )}
 
       <View className="px-5 pb-3">
         <Input
@@ -99,7 +117,7 @@ export default function LibraryScreen() {
       </View>
 
       <View className="px-5 pb-4">
-        <Label className="mb-2 text-muted-fg dark:text-d-muted-fg">Equipment</Label>
+        <Label className="mb-2 text-muted-fg dark:text-d-muted-fg">Equipment quick filter</Label>
         <SegmentedControl
           options={EQUIPMENT_OPTIONS}
           value={equipment}
