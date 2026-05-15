@@ -176,6 +176,22 @@ export default function YouScreen() {
 
       <Rule />
 
+      {/* Tools */}
+      <View className="px-5 py-6">
+        <Heading2 className="mb-3">Tools</Heading2>
+        <View className="gap-3">
+          <Button
+            variant="primary"
+            fullWidth
+            onPress={() => router.push('/tools' as never)}
+          >
+            Calculators & timers
+          </Button>
+        </View>
+      </View>
+
+      <Rule />
+
       {/* Data */}
       <View className="px-5 py-6">
         <Heading2 className="mb-3">Data</Heading2>

@@ -89,7 +89,7 @@ export default function LibraryScreen() {
       </View>
 
       {!selectMode && (
-        <View className="px-5 pb-3">
+        <View className="px-5 pb-3 gap-2">
           <Pressable
             onPress={() => {
               haptic.light();
@@ -102,6 +102,19 @@ export default function LibraryScreen() {
           >
             <Label>Browse by equipment</Label>
             <Label>▸</Label>
+          </Pressable>
+          <Pressable
+            onPress={() => {
+              haptic.light();
+              router.push('/library/custom-new' as never);
+            }}
+            android_ripple={null}
+            accessibilityRole="button"
+            accessibilityLabel="Add custom exercise"
+            className="border-2 border-fg dark:border-d-fg bg-bg dark:bg-d-bg px-4 h-12 flex-row items-center justify-between"
+          >
+            <Label>Add custom exercise</Label>
+            <Label>+</Label>
           </Pressable>
         </View>
       )}

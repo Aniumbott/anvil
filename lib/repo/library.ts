@@ -12,6 +12,7 @@ import { PROGRAMS as BUNDLED_PROGRAMS } from '@/data/programs';
 import { EXERCISES as BUNDLED_HAND } from '@/data/exercises';
 import { CURATED_EXERCISES as BUNDLED_CURATED } from '@/data/exercises-curated';
 import { useLibrary, isLibraryStale } from '@/lib/store/library';
+import { useCustomExercises } from '@/lib/store/customExercises';
 import { getFirestoreInstance, isFirebaseConfigured } from '@/lib/firebase';
 
 /**
@@ -61,8 +62,12 @@ export function getAllEquipmentInfo(): Record<Equipment, EquipmentInfo> {
 
 export function getAllExercises(): Exercise[] {
   const overrides = useLibrary.getState().exercises;
-  if (overrides.length === 0) return BUNDLED_EXERCISES;
-  return overrides;
+  const customs = useCustomExercises.getState().exercises;
+  const base = overrides.length === 0 ? BUNDLED_EXERCISES : overrides;
+  if (customs.length === 0) return base;
+  // Customs override any colliding id (user's customization wins).
+  const customIds = new Set(customs.map((c) => c.id));
+  return [...customs, ...base.filter((e) => !customIds.has(e.id))];
 }
 
 export function getAllPrograms(): Program[] {
@@ -101,8 +106,11 @@ export function useEquipmentInfo(slug: Equipment | undefined): EquipmentInfo | u
 
 export function useAllExercises(): Exercise[] {
   const overrides = useLibrary((s) => s.exercises);
-  if (overrides.length === 0) return BUNDLED_EXERCISES;
-  return overrides;
+  const customs = useCustomExercises((s) => s.exercises);
+  const base = overrides.length === 0 ? BUNDLED_EXERCISES : overrides;
+  if (customs.length === 0) return base;
+  const customIds = new Set(customs.map((c) => c.id));
+  return [...customs, ...base.filter((e) => !customIds.has(e.id))];
 }
 
 export function useAllPrograms(): Program[] {
