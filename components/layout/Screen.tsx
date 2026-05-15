@@ -7,39 +7,37 @@ type ScreenProps = ViewProps & {
   className?: string;
   scroll?: boolean;
   edges?: ('top' | 'bottom' | 'left' | 'right')[];
-  /** Override the responsive max width on wide screens. Default 'lg' (32rem). */
-  maxWidth?: 'md' | 'lg' | 'xl' | '2xl' | 'none';
+  /** Override the responsive max-width ramp on wide screens. */
+  maxWidth?: 'compact' | 'wide' | 'full';
 };
 
 /**
  * Brutalist screen container. Wraps children in SafeAreaView + optional ScrollView.
  *
- * Responsive: on screens ≥ 768 px (tablet / web desktop) the content is
- * constrained to a phone-portrait-sized column centered horizontally. On
- * mobile (< 768 px) the layout is unchanged.
+ * Responsive ramp (default 'wide'):
+ *   < 768 px  : full width (mobile)
+ *   ≥ 768 px  : max-w-2xl (~672 px) — tablet portrait
+ *   ≥ 1024 px : max-w-4xl (~896 px) — desktop
+ *   ≥ 1280 px : max-w-5xl (~1024 px) — large desktop
  *
- * Pass `maxWidth="none"` to opt out (e.g. for analytics dashboards that
- * benefit from wide canvases).
+ * Pass `maxWidth="compact"` for narrow forms (preserve old ~512 px column).
+ * Pass `maxWidth="full"` to opt out entirely.
  */
 export function Screen({
   children,
   className,
   scroll = true,
   edges = ['top', 'left', 'right'],
-  maxWidth = 'lg',
+  maxWidth = 'wide',
   ...rest
 }: ScreenProps) {
   const Container = scroll ? ScrollView : View;
   const maxWidthClass =
-    maxWidth === 'none'
+    maxWidth === 'full'
       ? ''
-      : maxWidth === 'md'
-        ? 'md:max-w-md md:mx-auto md:w-full'
-        : maxWidth === 'lg'
-          ? 'md:max-w-lg md:mx-auto md:w-full'
-          : maxWidth === 'xl'
-            ? 'md:max-w-xl md:mx-auto md:w-full'
-            : 'md:max-w-2xl md:mx-auto md:w-full';
+      : maxWidth === 'compact'
+        ? 'md:max-w-lg md:mx-auto md:w-full'
+        : 'md:max-w-2xl md:mx-auto md:w-full lg:max-w-4xl xl:max-w-5xl';
 
   return (
     <SafeAreaView

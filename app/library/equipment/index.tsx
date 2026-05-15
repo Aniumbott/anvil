@@ -108,7 +108,7 @@ function EquipmentTile({ equipment, count }: { equipment: Equipment; count: numb
       android_ripple={null}
       accessibilityRole="button"
       accessibilityLabel={`${EQUIPMENT_LABELS[equipment]} · ${count} exercises`}
-      style={{ width: '48.5%' }}
+      className="w-[48.5%] lg:w-[32.5%] xl:w-[24%]"
     >
       <Card variant="default" className="p-3">
         <View className="flex-row items-baseline justify-between">

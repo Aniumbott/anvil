@@ -20,10 +20,22 @@ import { useLibrary } from '@/lib/store/library';
 import { syncLibrary } from '@/lib/repo/library';
 import { isFirebaseConfigured } from '@/lib/firebase';
 import { useProfile } from '@/lib/store/profile';
+import { useOnboarding } from '@/lib/store/onboarding';
+import { haptic } from '@/lib/haptics';
 
 const HAPTIC_OPTIONS: ReadonlyArray<{ value: 'on' | 'off'; label: string }> = [
   { value: 'on', label: 'On' },
   { value: 'off', label: 'Off' },
+];
+
+const WEIGHT_OPTIONS: ReadonlyArray<{ value: WeightUnit; label: string }> = [
+  { value: 'kg', label: 'KG' },
+  { value: 'lb', label: 'LB' },
+];
+
+const DISTANCE_OPTIONS: ReadonlyArray<{ value: DistanceUnit; label: string }> = [
+  { value: 'km', label: 'KM' },
+  { value: 'mi', label: 'MI' },
 ];
 
 function formatSyncedAt(ts: number): string {
@@ -37,16 +49,6 @@ function formatSyncedAt(ts: number): string {
   return `${days}d ago`;
 }
 
-const WEIGHT_OPTIONS: ReadonlyArray<{ value: WeightUnit; label: string }> = [
-  { value: 'kg', label: 'KG' },
-  { value: 'lb', label: 'LB' },
-];
-
-const DISTANCE_OPTIONS: ReadonlyArray<{ value: DistanceUnit; label: string }> = [
-  { value: 'km', label: 'KM' },
-  { value: 'mi', label: 'MI' },
-];
-
 export default function YouScreen() {
   const router = useRouter();
   const { preference, setPreference } = useTheme();
@@ -59,6 +61,7 @@ export default function YouScreen() {
   const librarySyncedAt = useLibrary((s) => s.syncedAt);
   const librarySyncStatus = useLibrary((s) => s.status);
   const profile = useProfile((s) => s.profile);
+  const resetOnboarding = useOnboarding((s) => s.reset);
 
   const profileFields: { key: string; filled: boolean; label: string }[] = [
     { key: 'displayName', filled: Boolean(profile.displayName), label: 'name' },
@@ -85,6 +88,19 @@ export default function YouScreen() {
     }
   };
 
+  const onRerunOnboarding = () => {
+    if (
+      typeof window !== 'undefined' &&
+      typeof window.confirm === 'function' &&
+      !window.confirm('Run onboarding again? Your existing data stays. You can re-generate a starter program.')
+    ) {
+      return;
+    }
+    haptic.medium();
+    resetOnboarding();
+    router.replace('/onboarding' as never);
+  };
+
   return (
     <Screen>
       <Rule weight="thick" />
@@ -100,8 +116,12 @@ export default function YouScreen() {
 
       <Rule weight="thick" />
 
-      {/* Theme */}
-      <View className="px-5 py-6">
+      {/* ─── DISPLAY ─── */}
+      <View className="px-5 py-4">
+        <Caption className="text-muted-fg dark:text-d-muted-fg">DISPLAY</Caption>
+      </View>
+
+      <View className="px-5 pb-6">
         <Heading2 className="mb-1">Theme</Heading2>
         <Body className="text-muted-fg dark:text-d-muted-fg mb-4">
           {preference === 'system'
@@ -120,7 +140,6 @@ export default function YouScreen() {
 
       <Rule />
 
-      {/* Haptics */}
       <View className="px-5 py-6">
         <Heading2 className="mb-1">Haptics</Heading2>
         <Body className="text-muted-fg dark:text-d-muted-fg mb-4">
@@ -136,10 +155,8 @@ export default function YouScreen() {
 
       <Rule />
 
-      {/* Units */}
       <View className="px-5 py-6">
         <Heading2 className="mb-3">Units</Heading2>
-
         <Body className="text-muted-fg dark:text-d-muted-fg mb-2">Weight</Body>
         <SegmentedControl
           options={WEIGHT_OPTIONS}
@@ -147,7 +164,6 @@ export default function YouScreen() {
           onChange={setWeightUnit}
           accessibilityLabel="Weight unit"
         />
-
         <Body className="text-muted-fg dark:text-d-muted-fg mb-2 mt-5">Distance</Body>
         <SegmentedControl
           options={DISTANCE_OPTIONS}
@@ -159,8 +175,12 @@ export default function YouScreen() {
 
       <Rule weight="thick" />
 
-      {/* Profile */}
-      <View className="px-5 py-6">
+      {/* ─── PROFILE ─── */}
+      <View className="px-5 py-4">
+        <Caption className="text-muted-fg dark:text-d-muted-fg">PROFILE</Caption>
+      </View>
+
+      <View className="px-5 pb-6">
         <View className="flex-row items-baseline justify-between mb-3">
           <Heading2>Profile</Heading2>
           <Badge variant={profilePercent === 100 ? 'success' : 'default'}>
@@ -190,11 +210,14 @@ export default function YouScreen() {
         </View>
       </View>
 
-      <Rule />
+      <Rule weight="thick" />
 
-      {/* Account */}
-      <View className="px-5 py-6">
-        <Heading2 className="mb-3">Account</Heading2>
+      {/* ─── ACCOUNT & COACH ─── */}
+      <View className="px-5 py-4">
+        <Caption className="text-muted-fg dark:text-d-muted-fg">ACCOUNT & COACH</Caption>
+      </View>
+
+      <View className="px-5 pb-6">
         <View className="gap-3">
           <Button
             variant="primary"
@@ -209,27 +232,14 @@ export default function YouScreen() {
         </View>
       </View>
 
-      <Rule />
+      <Rule weight="thick" />
 
-      {/* Tools */}
-      <View className="px-5 py-6">
-        <Heading2 className="mb-3">Tools</Heading2>
-        <View className="gap-3">
-          <Button
-            variant="primary"
-            fullWidth
-            onPress={() => router.push('/tools' as never)}
-          >
-            Calculators & timers
-          </Button>
-        </View>
+      {/* ─── DATA ─── */}
+      <View className="px-5 py-4">
+        <Caption className="text-muted-fg dark:text-d-muted-fg">DATA</Caption>
       </View>
 
-      <Rule />
-
-      {/* Data */}
-      <View className="px-5 py-6">
-        <Heading2 className="mb-3">Data</Heading2>
+      <View className="px-5 pb-6">
         <View className="gap-3">
           <Button
             variant="secondary"
@@ -253,7 +263,6 @@ export default function YouScreen() {
 
       <Rule />
 
-      {/* Library sync */}
       <View className="px-5 py-6">
         <Heading2 className="mb-1">Library sync</Heading2>
         <Body className="text-muted-fg dark:text-d-muted-fg mb-4">
@@ -270,6 +279,24 @@ export default function YouScreen() {
           onPress={onSyncLibrary}
         >
           {librarySyncStatus === 'syncing' ? 'Syncing…' : 'Sync library now'}
+        </Button>
+      </View>
+
+      <Rule weight="thick" />
+
+      {/* ─── RESET ─── */}
+      <View className="px-5 py-4">
+        <Caption className="text-muted-fg dark:text-d-muted-fg">RESET</Caption>
+      </View>
+
+      <View className="px-5 pb-6">
+        <Heading2 className="mb-1">Re-run onboarding</Heading2>
+        <Body className="text-muted-fg dark:text-d-muted-fg mb-4">
+          Walk through the setup wizard again. Your sessions, custom exercises,
+          and saved programs stay intact.
+        </Body>
+        <Button variant="secondary" fullWidth onPress={onRerunOnboarding}>
+          Run onboarding again
         </Button>
       </View>
     </Screen>
