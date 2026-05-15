@@ -30,10 +30,10 @@ Should complete in 2-3 minutes. The `.npmrc` sets `legacy-peer-deps=true` so tra
 2. **Add project** → name it `anvil-app` (or anything; update `.firebaserc` if different).
 3. **Disable Google Analytics** (we don't need it; saves complexity).
 4. Once project exists:
-   - **Build → Authentication → Get started** → enable **Google** provider.
+   - **Build → Authentication → Get started** → enable **Anonymous** provider. (Google provider optional — Anvil uses anonymous auth for cloud backup.)
    - **Build → Firestore Database → Create database** → **Production mode** → pick a region (e.g. `nam5` or your nearest).
-   - **Build → Storage → Get started** → defaults are fine.
-   - **Build → App Check → Get started** → register Web app with reCAPTCHA v3 and Android app with Play Integrity.
+   - **Build → App Check → Get started** *(optional)* → register Web app with reCAPTCHA v3 and Android app with Play Integrity.
+   - **Skip Storage.** Anvil does not use Cloud Storage — the Spark free tier no longer includes it, and the full backup payload fits in a single Firestore document.
 5. **Project settings (gear icon) → General → Your apps**:
    - **Web app:** add an app named `Anvil Web`. Copy the config object.
    - **Android app:** add `app.anvil` as package name. Skip SHA-1 for now (only needed for native Google Sign-in later).
@@ -52,7 +52,7 @@ Open `.env.local` and paste values from the Firebase web app config:
 EXPO_PUBLIC_FIREBASE_API_KEY=AIza...
 EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN=anvil-app.firebaseapp.com
 EXPO_PUBLIC_FIREBASE_PROJECT_ID=anvil-app
-EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET=anvil-app.firebasestorage.app
+EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET=anvil-app.firebasestorage.app  # included in Firebase SDK config but never used by Anvil
 EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=...
 EXPO_PUBLIC_FIREBASE_APP_ID=1:...
 EXPO_PUBLIC_FIREBASE_APPCHECK_RECAPTCHA_SITE_KEY=<reCAPTCHA site key>

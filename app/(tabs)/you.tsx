@@ -117,8 +117,12 @@ export default function YouScreen() {
       <View className="px-5 py-6">
         <Heading2 className="mb-3">Account</Heading2>
         <View className="gap-3">
-          <Button variant="primary" fullWidth onPress={() => {}}>
-            Sign in with Google
+          <Button
+            variant="primary"
+            fullWidth
+            onPress={() => router.push('/account' as never)}
+          >
+            Cloud account + backup
           </Button>
           <Button variant="secondary" fullWidth onPress={() => router.push('/coach/key' as never)}>
             Configure AI key

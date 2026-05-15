@@ -1,0 +1,325 @@
+import React, { useCallback, useEffect, useState } from 'react';
+import { View, Pressable, ScrollView } from 'react-native';
+import { useRouter } from 'expo-router';
+import { Screen } from '@/components/layout/Screen';
+import {
+  Badge,
+  Body,
+  BodySm,
+  Button,
+  Caption,
+  Card,
+  Display,
+  Heading2,
+  Label,
+  NumMono,
+  Rule,
+  useToast,
+} from '@/components/ui';
+import { CloseBrut } from '@/components/ui/icons/BrutalistIcons';
+import { useColors } from '@/design/theme';
+import { haptic } from '@/lib/haptics';
+import { signInAnon, signOut, useAuth } from '@/lib/auth';
+import {
+  backupToCloud,
+  fetchBackupMeta,
+  restoreFromCloud,
+  type CloudBackupMeta,
+  NotSignedInError,
+} from '@/lib/sync';
+
+export default function AccountScreen() {
+  const router = useRouter();
+  const colors = useColors();
+  const toast = useToast();
+  const { user, configured } = useAuth();
+
+  const [meta, setMeta] = useState<CloudBackupMeta | null | undefined>(undefined);
+  const [signingIn, setSigningIn] = useState(false);
+  const [working, setWorking] = useState(false);
+
+  const refreshMeta = useCallback(async () => {
+    if (!user) {
+      setMeta(null);
+      return;
+    }
+    try {
+      const m = await fetchBackupMeta();
+      setMeta(m);
+    } catch {
+      setMeta(null);
+    }
+  }, [user]);
+
+  useEffect(() => {
+    void refreshMeta();
+  }, [refreshMeta]);
+
+  const onSignIn = async () => {
+    setSigningIn(true);
+    try {
+      haptic.light();
+      await signInAnon();
+      toast.show({ kind: 'success', message: 'Signed in anonymously.' });
+    } catch (e) {
+      haptic.error();
+      toast.show({
+        kind: 'error',
+        message: e instanceof Error ? e.message : 'Sign-in failed.',
+      });
+    } finally {
+      setSigningIn(false);
+    }
+  };
+
+  const onSignOut = async () => {
+    try {
+      haptic.medium();
+      await signOut();
+      setMeta(null);
+      toast.show({ kind: 'info', message: 'Signed out.' });
+    } catch (e) {
+      haptic.error();
+      toast.show({
+        kind: 'error',
+        message: e instanceof Error ? e.message : 'Sign-out failed.',
+      });
+    }
+  };
+
+  const onBackup = async () => {
+    setWorking(true);
+    try {
+      const m = await backupToCloud();
+      setMeta(m);
+      haptic.success();
+      toast.show({
+        kind: 'success',
+        message: `Backed up ${m.sessionsCount} sessions, ${m.checkinsCount} check-ins.`,
+      });
+    } catch (e) {
+      haptic.error();
+      const msg =
+        e instanceof NotSignedInError
+          ? 'Sign in before backing up.'
+          : e instanceof Error
+            ? e.message
+            : 'Backup failed.';
+      toast.show({ kind: 'error', message: msg });
+    } finally {
+      setWorking(false);
+    }
+  };
+
+  const onRestore = async () => {
+    setWorking(true);
+    try {
+      await restoreFromCloud();
+      haptic.success();
+      toast.show({ kind: 'success', message: 'Restored from cloud.' });
+    } catch (e) {
+      haptic.error();
+      toast.show({
+        kind: 'error',
+        message: e instanceof Error ? e.message : 'Restore failed.',
+      });
+    } finally {
+      setWorking(false);
+    }
+  };
+
+  if (!configured) {
+    return (
+      <Screen>
+        <Rule weight="thick" />
+        <View className="px-5 py-3 flex-row items-center justify-between">
+          <Caption>Account · cloud</Caption>
+          <Pressable
+            onPress={() => router.back()}
+            android_ripple={null}
+            accessibilityLabel="Close"
+            className="p-1"
+          >
+            <CloseBrut size={22} color={colors.fg} strokeWidth={2.5} />
+          </Pressable>
+        </View>
+        <Rule />
+        <View className="px-5 pt-6 pb-4">
+          <Display>Account.</Display>
+          <BodySm className="mt-2">
+            Firebase isn't configured. Add EXPO_PUBLIC_FIREBASE_* values to .env.local and
+            restart Expo. The rest of Anvil works locally without it.
+          </BodySm>
+        </View>
+        <Rule weight="thick" />
+        <View className="px-5 py-6">
+          <Button variant="primary" fullWidth onPress={() => router.back()}>
+            Back to settings
+          </Button>
+        </View>
+      </Screen>
+    );
+  }
+
+  return (
+    <Screen scroll={false}>
+      <Rule weight="thick" />
+      <View className="px-5 py-3 flex-row items-center justify-between">
+        <Caption>Account · cloud</Caption>
+        <Pressable
+          onPress={() => {
+            haptic.light();
+            router.back();
+          }}
+          android_ripple={null}
+          accessibilityLabel="Close"
+          className="p-1"
+        >
+          <CloseBrut size={22} color={colors.fg} strokeWidth={2.5} />
+        </Pressable>
+      </View>
+      <Rule />
+
+      <ScrollView contentContainerStyle={{ paddingBottom: 32 }} showsVerticalScrollIndicator={false}>
+        <View className="px-5 pt-6 pb-4">
+          <Display>Account.</Display>
+          <BodySm className="mt-2">
+            Anonymous sign-in gives you a stable UID for cloud backups. No email or phone
+            number required.
+          </BodySm>
+        </View>
+
+        <Rule weight="thick" />
+
+        {/* Auth status */}
+        <View className="px-5 py-6">
+          <View className="flex-row items-baseline justify-between mb-2">
+            <Heading2>Status</Heading2>
+            {user === undefined ? (
+              <Badge>Loading</Badge>
+            ) : user ? (
+              <Badge variant="success">Signed in</Badge>
+            ) : (
+              <Badge>Signed out</Badge>
+            )}
+          </View>
+          {user && (
+            <Card variant="default" className="p-3 mt-2">
+              <View className="flex-row items-baseline justify-between">
+                <Caption>UID</Caption>
+                <NumMono numberOfLines={1} className="max-w-[200px]">
+                  {user.uid}
+                </NumMono>
+              </View>
+            </Card>
+          )}
+        </View>
+
+        <Rule />
+
+        {/* Sign in / out */}
+        <View className="px-5 py-6 gap-3">
+          {user ? (
+            <Button
+              variant="secondary"
+              fullWidth
+              hapticOnPress="medium"
+              onPress={onSignOut}
+            >
+              Sign out
+            </Button>
+          ) : (
+            <Button
+              variant="primary"
+              size="lg"
+              fullWidth
+              hapticOnPress={null}
+              loading={signingIn}
+              disabled={signingIn}
+              onPress={onSignIn}
+            >
+              {signingIn ? 'Signing in…' : 'Sign in anonymously'}
+            </Button>
+          )}
+        </View>
+
+        {user && (
+          <>
+            <Rule />
+
+            {/* Backup */}
+            <View className="px-5 py-6">
+              <Heading2 className="mb-3">Cloud backup</Heading2>
+              {meta ? (
+                <Card variant="default" className="p-4">
+                  <View className="flex-row items-baseline justify-between">
+                    <Label>Last backup</Label>
+                    <NumMono>
+                      {meta.uploadedAt ? formatDate(meta.uploadedAt) : '—'}
+                    </NumMono>
+                  </View>
+                  <View className="flex-row items-baseline justify-between mt-2">
+                    <Label>Sessions</Label>
+                    <NumMono>{meta.sessionsCount}</NumMono>
+                  </View>
+                  <View className="flex-row items-baseline justify-between mt-2">
+                    <Label>Check-ins</Label>
+                    <NumMono>{meta.checkinsCount}</NumMono>
+                  </View>
+                  <View className="flex-row items-baseline justify-between mt-2">
+                    <Label>Size</Label>
+                    <NumMono>{formatBytes(meta.byteSize)}</NumMono>
+                  </View>
+                </Card>
+              ) : meta === null ? (
+                <Body className="text-muted-fg dark:text-d-muted-fg">
+                  No backup yet. Tap Backup now to upload current state.
+                </Body>
+              ) : (
+                <Body className="text-muted-fg dark:text-d-muted-fg">Loading…</Body>
+              )}
+
+              <View className="mt-4 gap-3">
+                <Button
+                  variant="primary"
+                  fullWidth
+                  hapticOnPress={null}
+                  loading={working}
+                  disabled={working}
+                  onPress={onBackup}
+                >
+                  {working ? 'Working…' : meta ? 'Back up again' : 'Backup now'}
+                </Button>
+                <Button
+                  variant="secondary"
+                  fullWidth
+                  hapticOnPress={null}
+                  loading={working}
+                  disabled={working || !meta}
+                  onPress={onRestore}
+                >
+                  Restore from cloud
+                </Button>
+                <BodySm className="text-muted-fg dark:text-d-muted-fg">
+                  Restore overwrites every local store with the latest cloud snapshot. Make a
+                  fresh backup first if your local data is newer.
+                </BodySm>
+              </View>
+            </View>
+          </>
+        )}
+      </ScrollView>
+    </Screen>
+  );
+}
+
+function formatBytes(b: number): string {
+  if (b < 1024) return `${b} B`;
+  if (b < 1024 * 1024) return `${(b / 1024).toFixed(1)} KB`;
+  return `${(b / 1024 / 1024).toFixed(2)} MB`;
+}
+
+function formatDate(d: Date): string {
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  return `${months[d.getMonth()]} ${d.getDate()} · ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+}

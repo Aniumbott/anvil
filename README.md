@@ -60,6 +60,7 @@ Full tokens, principles, anti-patterns, and per-component specs live in **`desig
 | Forms | React Hook Form + Zod |
 | Fonts | `@expo-google-fonts/*` (Archivo Black, Space Grotesk, JetBrains Mono) |
 | AI | `@google/genai` (Gemini 2.5 Flash-Lite default, Flash optional) — called client-side with user's AI Studio key |
+| Cloud (optional) | Firebase Auth anonymous + Firestore single-doc backup. No Cloud Storage — not on Spark free tier. |
 | Health data | Manual entry (v1) → Health Connect on Android (deferred) |
 | Charts | Custom SVG via `react-native-svg` (CalendarHeatmap + BarChart) |
 | Icons | Hand-drawn brutalist SVG (tab bar + UI primitives) + Lucide where geometric purity matters less |
