@@ -92,6 +92,31 @@ export function exerciseCountByEquipment(): Record<Equipment, number> {
   return counts;
 }
 
+/**
+ * Aggregate the muscle groups trained by all exercises that use a given
+ * equipment slug. A muscle that appears as primary in any exercise wins over
+ * a secondary classification elsewhere — this is how the equipment detail
+ * page colours its body-highlighter.
+ */
+export function musclesByEquipment(eq: Equipment): {
+  primary: MuscleGroup[];
+  secondary: MuscleGroup[];
+} {
+  const primary = new Set<MuscleGroup>();
+  const secondary = new Set<MuscleGroup>();
+  for (const ex of ALL) {
+    if (!ex.equipment.includes(eq)) continue;
+    for (const m of ex.primaryMuscles) primary.add(m);
+    for (const m of ex.secondaryMuscles) secondary.add(m);
+  }
+  // De-dup: any primary takes priority over the same secondary slug.
+  for (const m of primary) secondary.delete(m);
+  return {
+    primary: Array.from(primary),
+    secondary: Array.from(secondary),
+  };
+}
+
 /** Group equipment slugs by category, including only those that have exercises. */
 export function equipmentGroupedByCategory(): Record<EquipmentCategory, Equipment[]> {
   const counts = exerciseCountByEquipment();
