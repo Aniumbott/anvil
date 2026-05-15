@@ -135,9 +135,13 @@ export default function EquipmentDetailScreen() {
         contentContainerStyle={{ paddingBottom: 32 }}
         ListHeaderComponent={
           <>
-            {/* Hero illustration */}
-            <View className="items-center justify-center px-5 py-8 bg-surface-2 dark:bg-d-surface-2">
-              <EquipmentIllustration slug={eq} size={240} tint={colors.fg} />
+            {/* Hero illustration — white background in both themes so the
+                fixed-color black PNG illustrations always read correctly. */}
+            <View
+              className="items-center justify-center px-5 py-8"
+              style={{ backgroundColor: '#FFFFFF' }}
+            >
+              <EquipmentIllustration slug={eq} size={240} />
             </View>
             <Rule weight="thick" />
 

@@ -16,10 +16,6 @@ import type { Equipment } from '@/lib/types';
 type Props = {
   slug: Equipment;
   size?: number;
-  /** Optional tint applied to the image. Useful for dark mode if your PNGs
-   *  are transparent black-on-transparent — tinting recolors the black to
-   *  the foreground color. */
-  tint?: string;
 };
 
 // Metro's require.context. Expo SDK 50+ supports it. Picks up every .png
@@ -40,18 +36,14 @@ const ASSETS: Record<string, number> = (() => {
   return out;
 })();
 
-export function EquipmentIllustration({ slug, size = 220, tint }: Props) {
+export function EquipmentIllustration({ slug, size = 220 }: Props) {
   const source = ASSETS[slug];
 
   if (source) {
     return (
       <Image
         source={source}
-        style={[
-          styles.image,
-          { width: size, height: size },
-          tint ? { tintColor: tint } : null,
-        ]}
+        style={{ width: size, height: size }}
         resizeMode="contain"
         accessibilityLabel={slug}
       />
@@ -59,20 +51,11 @@ export function EquipmentIllustration({ slug, size = 220, tint }: Props) {
   }
 
   // Placeholder — keeps the hero box at a consistent height while the
-  // image set is being completed. Subtle so it doesn't compete with the
-  // equipment name shown below it.
-  return (
-    <View
-      style={[
-        styles.placeholder,
-        { width: size, height: size },
-      ]}
-    />
-  );
+  // image set is being completed.
+  return <View style={[styles.placeholder, { width: size, height: size }]} />;
 }
 
 const styles = StyleSheet.create({
-  image: {},
   placeholder: {
     opacity: 0,
   },
