@@ -26,6 +26,7 @@ import { useColors } from '@/design/theme';
 import { useSettings } from '@/lib/settings';
 import { haptic } from '@/lib/haptics';
 import { MUSCLE_LABELS, EQUIPMENT_LABELS } from '@/lib/types';
+import { SwapExerciseSheet } from '@/components/SwapExerciseSheet';
 
 export default function ActiveSessionScreen() {
   const router = useRouter();
@@ -39,6 +40,9 @@ export default function ActiveSessionScreen() {
   const completeSession = useSession((s) => s.complete);
   const abandonSession = useSession((s) => s.abandon);
   const stopRest = useSession((s) => s.stopRest);
+  const swapCurrentExercise = useSession((s) => s.swapCurrentExercise);
+
+  const [swapOpen, setSwapOpen] = useState(false);
 
   const currentExercise = active?.plannedExercises[active.currentExerciseIndex];
   const exerciseDef = currentExercise
@@ -187,6 +191,20 @@ export default function ActiveSessionScreen() {
             {exerciseDef?.equipment[0] && (
               <Badge>{EQUIPMENT_LABELS[exerciseDef.equipment[0]]}</Badge>
             )}
+          </View>
+          <View className="mt-4">
+            <Pressable
+              onPress={() => {
+                haptic.light();
+                setSwapOpen(true);
+              }}
+              android_ripple={null}
+              accessibilityRole="button"
+              accessibilityLabel="Swap this exercise with AI Coach"
+              className="px-3 py-2 border-2 border-fg dark:border-d-fg self-start"
+            >
+              <Label>Swap with Coach ↻</Label>
+            </Pressable>
           </View>
         </View>
 
@@ -379,6 +397,14 @@ export default function ActiveSessionScreen() {
           )}
         </View>
       </ScrollView>
+
+      <SwapExerciseSheet
+        visible={swapOpen}
+        fromExerciseRef={currentExercise.exerciseRef}
+        equipment={exerciseDef?.equipment ?? []}
+        onClose={() => setSwapOpen(false)}
+        onSwap={(newRef) => swapCurrentExercise(newRef)}
+      />
     </Screen>
   );
 }

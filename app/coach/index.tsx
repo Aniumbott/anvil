@@ -86,6 +86,22 @@ export default function CoachListScreen() {
       ) : (
         <>
           <View className="px-5 py-6 gap-3">
+            <Button
+              variant="primary"
+              size="lg"
+              fullWidth
+              hapticOnPress="heavy"
+              onPress={() => router.push('/coach/design' as never)}
+            >
+              Design a program ▸
+            </Button>
+            <Button
+              variant="secondary"
+              fullWidth
+              onPress={() => router.push('/coach/recap' as never)}
+            >
+              Weekly recap
+            </Button>
             <Button variant="primary" size="lg" fullWidth hapticOnPress="heavy" onPress={startNew}>
               New conversation
             </Button>

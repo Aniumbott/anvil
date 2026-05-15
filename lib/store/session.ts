@@ -87,6 +87,9 @@ export type SessionState = {
   goToExercise: (exerciseIndex: number) => void;
   goToSet: (exerciseIndex: number, setIndex: number) => void;
 
+  /** Swap the current exercise's exerciseRef. Preserves the planned set scheme. */
+  swapCurrentExercise: (newExerciseRef: string) => void;
+
   // Rest timer
   startRest: (seconds?: number) => void;
   stopRest: () => void;
@@ -290,6 +293,36 @@ export const useSession = create<SessionState>()(
             ...a,
             currentExerciseIndex: exerciseIndex,
             currentSetIndex: setIndex,
+          },
+        });
+      },
+
+      swapCurrentExercise: (newExerciseRef) => {
+        const a = get().active;
+        if (!a) return;
+        const idx = a.currentExerciseIndex;
+        const planned = a.plannedExercises[idx];
+        const logged = a.loggedExercises[idx];
+        if (!planned || !logged) return;
+        if (planned.exerciseRef === newExerciseRef) return;
+        // Replace the exerciseRef on both the plan and the logged exercise.
+        // Set scheme is preserved. Sets logged before the swap stay attributed
+        // to the original exercise — we don't merge or rewrite history.
+        const updatedPlanned = a.plannedExercises.map((p, i) =>
+          i === idx ? { ...p, exerciseRef: newExerciseRef } : p,
+        );
+        const updatedLogged = a.loggedExercises.map((e, i) =>
+          i === idx
+            ? { ...e, exerciseRef: newExerciseRef, sets: [], completed: false }
+            : e,
+        );
+        set({
+          active: {
+            ...a,
+            plannedExercises: updatedPlanned,
+            loggedExercises: updatedLogged,
+            currentSetIndex: 0,
+            restEndsAt: null,
           },
         });
       },

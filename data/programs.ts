@@ -1,9 +1,9 @@
 import type { Program } from '@/lib/types';
+import { usePrograms } from '@/lib/store/programs';
 
 /**
  * Six baked-in training programs. Each uses exercise refs from the seed
- * library in `data/exercises.ts`. Phase 6 (AI Coach) will personalize
- * loadHint values from the user's history.
+ * library in `data/exercises.ts`.
  *
  * Sources are classic programming references (Wendler 5/3/1, Reddit r/Fitness
  * BWF, Mark Rippetoe SS, Greyskull LP). Adaptations are minimal; the
@@ -283,8 +283,15 @@ export const PROGRAMS: Program[] = [
   },
 ];
 
-export function getProgram(id: string) {
-  return PROGRAMS.find((p) => p.id === id);
+/**
+ * Look up a program by id from EITHER the built-in templates above OR the
+ * user's saved programs (AI-generated, custom). Built-in wins on collision
+ * — they're the canonical source.
+ */
+export function getProgram(id: string): Program | undefined {
+  const builtin = PROGRAMS.find((p) => p.id === id);
+  if (builtin) return builtin;
+  return usePrograms.getState().savedPrograms.find((p) => p.id === id);
 }
 
 export function getWorkout(programId: string, workoutId: string) {
