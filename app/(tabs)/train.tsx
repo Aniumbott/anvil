@@ -21,8 +21,12 @@ import {
 import { GridBrut } from '@/components/ui/icons/BrutalistIcons';
 import { useSession } from '@/lib/store/session';
 import { useSettings } from '@/lib/settings';
+import { getAllExercises } from '@/lib/repo/library';
 import { getExercise } from '@/lib/exerciseDb';
 import { haptic } from '@/lib/haptics';
+import { weeklyMuscleSetsHistory } from '@/lib/analytics/exercise';
+import { VOLUME_LANDMARKS } from '@/lib/analytics/standards';
+import { MUSCLE_LABELS, type MuscleGroup } from '@/lib/types';
 
 export default function TrainScreen() {
   const router = useRouter();
@@ -40,6 +44,29 @@ export default function TrainScreen() {
       volumeThisWeek: Math.round(volume),
       lastSession: history[0],
     };
+  }, [history]);
+
+  // Detect muscles that have exceeded RP MRV for 3 consecutive weeks —
+  // surfaces a deload suggestion when present.
+  const overtrainedMuscles = useMemo<MuscleGroup[]>(() => {
+    if (history.length < 8) return []; // not enough data
+    const all = getAllExercises();
+    const primary: Record<string, string[]> = {};
+    const secondary: Record<string, string[]> = {};
+    for (const ex of all) {
+      primary[ex.id] = ex.primaryMuscles;
+      secondary[ex.id] = ex.secondaryMuscles;
+    }
+    const weeks = weeklyMuscleSetsHistory(history, primary, secondary, 3);
+    if (weeks.length < 3) return [];
+    const result: MuscleGroup[] = [];
+    for (const muscle of Object.keys(VOLUME_LANDMARKS) as MuscleGroup[]) {
+      const landmark = VOLUME_LANDMARKS[muscle];
+      if (!landmark) continue;
+      const exceeded = weeks.every((w) => (w[muscle] ?? 0) > landmark.mrv);
+      if (exceeded) result.push(muscle);
+    }
+    return result;
   }, [history]);
 
   return (
@@ -65,6 +92,42 @@ export default function TrainScreen() {
       </View>
 
       <Rule weight="thick" />
+
+      {/* Deload suggestion — fires when MRV exceeded 3 weeks running */}
+      {overtrainedMuscles.length > 0 && !active && (
+        <>
+          <View className="px-5 py-5">
+            <Pressable
+              onPress={() => {
+                haptic.light();
+                router.push('/coach/plateau' as never);
+              }}
+              android_ripple={null}
+              accessibilityRole="button"
+              accessibilityLabel="Open plateau check for deload guidance"
+            >
+              <Card variant="default" className="p-4">
+                <View className="flex-row items-baseline justify-between mb-1">
+                  <Caption className="text-accent">CONSIDER A DELOAD</Caption>
+                  <Label>▸</Label>
+                </View>
+                <BodySm className="mb-2">
+                  {`Weekly sets for ${overtrainedMuscles
+                    .slice(0, 3)
+                    .map((m) => MUSCLE_LABELS[m])
+                    .join(', ')}${
+                    overtrainedMuscles.length > 3 ? ` + ${overtrainedMuscles.length - 3} more` : ''
+                  } have been over RP's max recoverable volume for 3 weeks running.`}
+                </BodySm>
+                <Caption className="text-muted-fg dark:text-d-muted-fg">
+                  Tap to open the Plateau check for a tailored prescription.
+                </Caption>
+              </Card>
+            </Pressable>
+          </View>
+          <Rule />
+        </>
+      )}
 
       {/* Active session — surface a clear resume affordance */}
       {active ? (

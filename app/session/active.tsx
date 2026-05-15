@@ -18,6 +18,7 @@ import {
   Stepper,
   TickScale,
   RpePicker,
+  PrFlash,
 } from '@/components/ui';
 import { CloseBrut } from '@/components/ui/icons/BrutalistIcons';
 import { useSession } from '@/lib/store/session';
@@ -57,6 +58,16 @@ export default function ActiveSessionScreen() {
   const [weightKg, setWeightKg] = useState<number>(plannedSet?.weightKg ?? 0);
   const [reps, setReps] = useState<number>(plannedSet?.reps ?? 8);
   const [rpe, setRpe] = useState<number | undefined>(undefined);
+  const [prFlashOn, setPrFlashOn] = useState<boolean>(false);
+
+  const handleLogSet = () => {
+    const isPr = logSet({ weightKg, reps, rpe });
+    if (isPr) {
+      setTimeout(() => haptic.success(), 80);
+      setPrFlashOn(true);
+    }
+    return isPr;
+  };
 
   // When the cursor moves to a new set, refresh local inputs to the new plan.
   useEffect(() => {
@@ -139,14 +150,12 @@ export default function ActiveSessionScreen() {
       ' ': (e) => {
         e.preventDefault();
         if (allComplete) return;
-        const isPr = logSet({ weightKg, reps, rpe });
-        if (isPr) setTimeout(() => haptic.success(), 80);
+        handleLogSet();
       },
       Enter: (e) => {
         e.preventDefault();
         if (allComplete) return;
-        const isPr = logSet({ weightKg, reps, rpe });
-        if (isPr) setTimeout(() => haptic.success(), 80);
+        handleLogSet();
       },
       s: () => {
         if (allComplete) return;
@@ -176,6 +185,7 @@ export default function ActiveSessionScreen() {
 
   return (
     <Screen scroll={false}>
+      <PrFlash visible={prFlashOn} onDone={() => setPrFlashOn(false)} />
       <Rule weight="thick" />
       <View className="px-5 py-3 flex-row items-center justify-between">
         <Caption>{active.workoutName}</Caption>
@@ -414,10 +424,7 @@ export default function ActiveSessionScreen() {
                 size="lg"
                 fullWidth
                 hapticOnPress="heavy"
-                onPress={() => {
-                  const isPr = logSet({ weightKg, reps, rpe });
-                  if (isPr) setTimeout(() => haptic.success(), 80);
-                }}
+                onPress={handleLogSet}
               >
                 Log set ▸
               </Button>

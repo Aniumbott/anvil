@@ -34,3 +34,4 @@ export {
   Text,
 } from './Text';
 export { ToastProvider, useToast, type Toast, type ToastKind } from './Toast';
+export { PrFlash } from './PrFlash';

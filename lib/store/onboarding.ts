@@ -31,6 +31,8 @@ export type OnboardingState = {
   completedAt: number | null;
   /** Persisted draft so a user can resume mid-flow. */
   draft: OnboardingDraft;
+  /** Flips true after AsyncStorage rehydrates. The index redirect waits on this. */
+  _hasHydrated: boolean;
 
   setDraft: (patch: Partial<OnboardingDraft>) => void;
   complete: () => void;
@@ -43,6 +45,7 @@ export const useOnboarding = create<OnboardingState>()(
       completed: false,
       completedAt: null,
       draft: { step: 0 },
+      _hasHydrated: false,
 
       setDraft: (patch) =>
         set((s) => ({ draft: { ...s.draft, ...patch } })),
@@ -64,6 +67,16 @@ export const useOnboarding = create<OnboardingState>()(
     {
       name: 'anvil.onboarding',
       storage: createJSONStorage(() => AsyncStorage),
+      partialize: (s) => ({
+        completed: s.completed,
+        completedAt: s.completedAt,
+        draft: s.draft,
+      }),
+      onRehydrateStorage: () => (state) => {
+        if (state) {
+          state._hasHydrated = true;
+        }
+      },
     },
   ),
 );

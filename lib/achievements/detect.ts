@@ -23,10 +23,15 @@ export function useAchievementDetection(): void {
   const customCount = useCustomExercises((s) => s.exercises.length);
   const { user: authUser } = useAuth();
   const unlocked = useAchievements((s) => s.unlocked);
+  const hasHydrated = useAchievements((s) => s._hasHydrated);
   const unlock = useAchievements((s) => s.unlock);
   const toast = useToast();
 
   useEffect(() => {
+    // Skip until persisted store has loaded — otherwise we'd unlock and
+    // toast every already-earned achievement on every cold start.
+    if (!hasHydrated) return;
+
     const ctx: AchievementContext = {
       sessions,
       customExerciseCount: customCount,
@@ -49,5 +54,5 @@ export function useAchievementDetection(): void {
         message: `Achievement: ${ach.title}`,
       });
     }
-  }, [sessions, body, profile, customCount, authUser, unlocked, unlock, toast]);
+  }, [hasHydrated, sessions, body, profile, customCount, authUser, unlocked, unlock, toast]);
 }

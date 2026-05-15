@@ -14,6 +14,8 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 export type AchievementsState = {
   /** Unlocked achievement id → unix-ms when first unlocked. */
   unlocked: Record<string, number>;
+  /** Flips true after AsyncStorage rehydrates. Detection logic waits on this. */
+  _hasHydrated: boolean;
 
   unlock: (id: string) => void;
   reset: () => void;
@@ -23,6 +25,7 @@ export const useAchievements = create<AchievementsState>()(
   persist(
     (set) => ({
       unlocked: {},
+      _hasHydrated: false,
       unlock: (id) =>
         set((s) => {
           if (s.unlocked[id] !== undefined) return s;
@@ -33,6 +36,12 @@ export const useAchievements = create<AchievementsState>()(
     {
       name: 'anvil.achievements',
       storage: createJSONStorage(() => AsyncStorage),
+      partialize: (s) => ({ unlocked: s.unlocked }),
+      onRehydrateStorage: () => (state) => {
+        if (state) {
+          state._hasHydrated = true;
+        }
+      },
     },
   ),
 );

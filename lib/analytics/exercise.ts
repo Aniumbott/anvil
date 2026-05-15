@@ -121,9 +121,46 @@ export function weeklyMuscleSets(
       }
     }
   }
-  // Round to nearest 0.5
   for (const k of Object.keys(totals)) {
     totals[k] = Math.round((totals[k] ?? 0) * 2) / 2;
   }
   return totals;
+}
+
+/**
+ * Returns per-muscle weekly set counts over the last `weeks` rolling
+ * 7-day windows, ordered from oldest → newest. Useful for trend / deload
+ * detection.
+ */
+export function weeklyMuscleSetsHistory(
+  history: CompletedSession[],
+  primaryByExercise: Record<string, string[]>,
+  secondaryByExercise: Record<string, string[]>,
+  weeks: number,
+): WeeklyMuscleSets[] {
+  const now = Date.now();
+  const out: WeeklyMuscleSets[] = [];
+  for (let i = weeks - 1; i >= 0; i -= 1) {
+    const end = now - i * 7 * 24 * 60 * 60 * 1000;
+    const start = end - 7 * 24 * 60 * 60 * 1000;
+    const totals: WeeklyMuscleSets = {};
+    for (const s of history) {
+      if (s.completedAt < start || s.completedAt >= end) continue;
+      for (const ex of s.loggedExercises) {
+        const setsCount = ex.sets.length;
+        if (setsCount === 0) continue;
+        for (const m of primaryByExercise[ex.exerciseRef] ?? []) {
+          totals[m] = (totals[m] ?? 0) + setsCount;
+        }
+        for (const m of secondaryByExercise[ex.exerciseRef] ?? []) {
+          totals[m] = (totals[m] ?? 0) + setsCount * 0.5;
+        }
+      }
+    }
+    for (const k of Object.keys(totals)) {
+      totals[k] = Math.round((totals[k] ?? 0) * 2) / 2;
+    }
+    out.push(totals);
+  }
+  return out;
 }
