@@ -1,27 +1,30 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { Platform } from 'react-native';
 import {
-  type User,
+  GoogleAuthProvider,
   onAuthStateChanged,
-  signInAnonymously,
+  signInWithCredential,
+  signInWithPopup,
   signOut as fbSignOut,
+  type User,
 } from 'firebase/auth';
+import * as Google from 'expo-auth-session/providers/google';
+import * as WebBrowser from 'expo-web-browser';
 import { getAuthInstance, isFirebaseConfigured } from '@/lib/firebase';
 
-/**
- * Anvil's auth model is intentionally minimal.
- *
- * On first sign-in we use anonymous auth — that gives us a stable UID for
- * Firestore scoping without asking the user to type anything. A later phase
- * can link the anonymous account to Google / email if multi-device sync is
- * actually used. For a solo dogfood the anon UID is more than enough.
- */
+// Required by expo-auth-session — finalizes the auth flow when the browser
+// redirect comes back. No-op if already invoked.
+WebBrowser.maybeCompleteAuthSession();
+
+const GOOGLE_WEB_CLIENT_ID = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID;
 
 export type AuthState = {
-  /** null = not signed in. undefined = state still loading. */
+  /** null = signed out. undefined = state still hydrating. */
   user: User | null | undefined;
   configured: boolean;
 };
 
+/** Subscribes to Firebase Auth state changes. Safe to call when Firebase isn't configured. */
 export function useAuth(): AuthState {
   const [user, setUser] = useState<User | null | undefined>(undefined);
 
@@ -43,10 +46,93 @@ export function useAuth(): AuthState {
   return { user, configured: isFirebaseConfigured() };
 }
 
-export async function signInAnon(): Promise<User> {
-  const auth = getAuthInstance();
-  const cred = await signInAnonymously(auth);
-  return cred.user;
+/**
+ * Google sign-in hook.
+ *
+ * - On web, uses Firebase's `signInWithPopup` (no env vars needed; Firebase
+ *   handles the OAuth domain).
+ * - On native (Android/iOS via Expo Go), uses `expo-auth-session/providers/google`
+ *   with the Firebase Web Client ID. The user grants Google in a browser, an
+ *   id_token comes back, we exchange it via Firebase's `signInWithCredential`.
+ *
+ * The Web Client ID lives at `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`. Get it from
+ * Firebase Console → Authentication → Sign-in method → Google → Web SDK
+ * configuration (or directly in Google Cloud Console → Credentials).
+ */
+export function useGoogleSignIn() {
+  const [request, response, promptAsync] = Google.useAuthRequest({
+    clientId: GOOGLE_WEB_CLIENT_ID,
+    iosClientId: GOOGLE_WEB_CLIENT_ID,
+    androidClientId: GOOGLE_WEB_CLIENT_ID,
+    webClientId: GOOGLE_WEB_CLIENT_ID,
+  });
+
+  const [signingIn, setSigningIn] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  // Handle the response from the OAuth browser flow (native only).
+  useEffect(() => {
+    if (!response) return;
+    if (response.type === 'success') {
+      const idToken = response.params['id_token'] ?? response.authentication?.idToken;
+      if (!idToken) {
+        setError('Google returned no id_token. Check that the Web Client ID is correct.');
+        setSigningIn(false);
+        return;
+      }
+      const auth = getAuthInstance();
+      const credential = GoogleAuthProvider.credential(idToken);
+      signInWithCredential(auth, credential)
+        .catch((e) =>
+          setError(e instanceof Error ? e.message : 'Firebase sign-in failed.'),
+        )
+        .finally(() => setSigningIn(false));
+    } else if (response.type === 'error') {
+      setError(response.error?.message ?? 'Google sign-in failed.');
+      setSigningIn(false);
+    } else if (response.type === 'cancel' || response.type === 'dismiss') {
+      setSigningIn(false);
+    }
+  }, [response]);
+
+  const signIn = useCallback(async () => {
+    setError(null);
+    setSigningIn(true);
+    try {
+      if (Platform.OS === 'web') {
+        // Web: skip the OAuth dance, use Firebase popup directly. Requires Google
+        // provider enabled in Firebase Auth.
+        const auth = getAuthInstance();
+        await signInWithPopup(auth, new GoogleAuthProvider());
+        setSigningIn(false);
+      } else {
+        // Native: prompt the OAuth browser flow. The useEffect above handles
+        // the response.
+        if (!GOOGLE_WEB_CLIENT_ID) {
+          setError(
+            'Set EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID in .env.local (Firebase Auth → Google → Web SDK config).',
+          );
+          setSigningIn(false);
+          return;
+        }
+        await promptAsync();
+        // setSigningIn(false) handled by the response useEffect
+      }
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Sign-in failed.');
+      setSigningIn(false);
+    }
+  }, [promptAsync]);
+
+  return {
+    signIn,
+    signingIn,
+    error,
+    /** True once the auth request is ready to be prompted (or always on web). */
+    ready: Platform.OS === 'web' || Boolean(request),
+    /** True when the Web Client ID is missing (Account screen surfaces this). */
+    missingClientId: Platform.OS !== 'web' && !GOOGLE_WEB_CLIENT_ID,
+  };
 }
 
 export async function signOut(): Promise<void> {

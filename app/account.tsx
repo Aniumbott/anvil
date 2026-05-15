@@ -19,7 +19,7 @@ import {
 import { CloseBrut } from '@/components/ui/icons/BrutalistIcons';
 import { useColors } from '@/design/theme';
 import { haptic } from '@/lib/haptics';
-import { signInAnon, signOut, useAuth } from '@/lib/auth';
+import { signOut, useAuth, useGoogleSignIn } from '@/lib/auth';
 import {
   backupToCloud,
   fetchBackupMeta,
@@ -33,9 +33,9 @@ export default function AccountScreen() {
   const colors = useColors();
   const toast = useToast();
   const { user, configured } = useAuth();
+  const { signIn, signingIn, error: signInError, ready, missingClientId } = useGoogleSignIn();
 
   const [meta, setMeta] = useState<CloudBackupMeta | null | undefined>(undefined);
-  const [signingIn, setSigningIn] = useState(false);
   const [working, setWorking] = useState(false);
 
   const refreshMeta = useCallback(async () => {
@@ -55,22 +55,13 @@ export default function AccountScreen() {
     void refreshMeta();
   }, [refreshMeta]);
 
-  const onSignIn = async () => {
-    setSigningIn(true);
-    try {
-      haptic.light();
-      await signInAnon();
-      toast.show({ kind: 'success', message: 'Signed in anonymously.' });
-    } catch (e) {
+  // Surface sign-in errors as toasts
+  useEffect(() => {
+    if (signInError) {
       haptic.error();
-      toast.show({
-        kind: 'error',
-        message: e instanceof Error ? e.message : 'Sign-in failed.',
-      });
-    } finally {
-      setSigningIn(false);
+      toast.show({ kind: 'error', message: signInError });
     }
-  };
+  }, [signInError, toast]);
 
   const onSignOut = async () => {
     try {
@@ -184,8 +175,7 @@ export default function AccountScreen() {
         <View className="px-5 pt-6 pb-4">
           <Display>Account.</Display>
           <BodySm className="mt-2">
-            Anonymous sign-in gives you a stable UID for cloud backups. No email or phone
-            number required.
+            Sign in with Google to enable cloud backup. Anvil works fully offline without an account.
           </BodySm>
         </View>
 
@@ -206,8 +196,22 @@ export default function AccountScreen() {
           {user && (
             <Card variant="default" className="p-3 mt-2">
               <View className="flex-row items-baseline justify-between">
+                <Caption>Email</Caption>
+                <NumMono numberOfLines={1} className="max-w-[220px]">
+                  {user.email ?? '(none)'}
+                </NumMono>
+              </View>
+              {user.displayName && (
+                <View className="flex-row items-baseline justify-between mt-2">
+                  <Caption>Name</Caption>
+                  <NumMono numberOfLines={1} className="max-w-[220px]">
+                    {user.displayName}
+                  </NumMono>
+                </View>
+              )}
+              <View className="flex-row items-baseline justify-between mt-2">
                 <Caption>UID</Caption>
-                <NumMono numberOfLines={1} className="max-w-[200px]">
+                <NumMono numberOfLines={1} className="max-w-[180px]">
                   {user.uid}
                 </NumMono>
               </View>
@@ -229,17 +233,26 @@ export default function AccountScreen() {
               Sign out
             </Button>
           ) : (
-            <Button
-              variant="primary"
-              size="lg"
-              fullWidth
-              hapticOnPress={null}
-              loading={signingIn}
-              disabled={signingIn}
-              onPress={onSignIn}
-            >
-              {signingIn ? 'Signing in…' : 'Sign in anonymously'}
-            </Button>
+            <>
+              <Button
+                variant="primary"
+                size="lg"
+                fullWidth
+                hapticOnPress={null}
+                loading={signingIn}
+                disabled={!ready || signingIn || missingClientId}
+                onPress={signIn}
+              >
+                {signingIn ? 'Signing in…' : 'Sign in with Google'}
+              </Button>
+              {missingClientId && (
+                <BodySm className="text-destructive dark:text-d-destructive">
+                  Native Google sign-in needs EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID in .env.local.
+                  Find it in Firebase Console → Authentication → Sign-in method → Google →
+                  Web SDK configuration. Web sign-in works without it.
+                </BodySm>
+              )}
+            </>
           )}
         </View>
 
