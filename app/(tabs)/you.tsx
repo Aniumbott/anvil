@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Screen } from '@/components/layout/Screen';
 import {
+  Badge,
   Caption,
   Display,
   BodySm,
@@ -11,13 +12,14 @@ import {
   Button,
   Rule,
   SegmentedControl,
+  useToast,
 } from '@/components/ui';
 import { useTheme, THEME_OPTIONS } from '@/design/theme';
 import { useSettings, type WeightUnit, type DistanceUnit } from '@/lib/settings';
 import { useLibrary } from '@/lib/store/library';
 import { syncLibrary } from '@/lib/repo/library';
 import { isFirebaseConfigured } from '@/lib/firebase';
-import { useToast } from '@/components/ui';
+import { useProfile } from '@/lib/store/profile';
 
 const HAPTIC_OPTIONS: ReadonlyArray<{ value: 'on' | 'off'; label: string }> = [
   { value: 'on', label: 'On' },
@@ -56,6 +58,22 @@ export default function YouScreen() {
   const setDistanceUnit = useSettings((s) => s.setDistanceUnit);
   const librarySyncedAt = useLibrary((s) => s.syncedAt);
   const librarySyncStatus = useLibrary((s) => s.status);
+  const profile = useProfile((s) => s.profile);
+
+  const profileFields: { key: string; filled: boolean; label: string }[] = [
+    { key: 'displayName', filled: Boolean(profile.displayName), label: 'name' },
+    { key: 'dob', filled: Boolean(profile.dob), label: 'date of birth' },
+    { key: 'gender', filled: Boolean(profile.gender), label: 'sex' },
+    { key: 'heightCm', filled: Boolean(profile.heightCm), label: 'height' },
+    {
+      key: 'trainingYears',
+      filled: profile.trainingYears !== undefined,
+      label: 'training years',
+    },
+  ];
+  const profileFilledCount = profileFields.filter((f) => f.filled).length;
+  const profilePercent = Math.round((profileFilledCount / profileFields.length) * 100);
+  const profileNextMissing = profileFields.find((f) => !f.filled);
 
   const onSyncLibrary = async () => {
     try {
@@ -143,7 +161,17 @@ export default function YouScreen() {
 
       {/* Profile */}
       <View className="px-5 py-6">
-        <Heading2 className="mb-3">Profile</Heading2>
+        <View className="flex-row items-baseline justify-between mb-3">
+          <Heading2>Profile</Heading2>
+          <Badge variant={profilePercent === 100 ? 'success' : 'default'}>
+            {`${profilePercent}% complete`}
+          </Badge>
+        </View>
+        {profilePercent < 100 && profileNextMissing && (
+          <BodySm className="mb-3 text-muted-fg dark:text-d-muted-fg">
+            {`Add your ${profileNextMissing.label} to unlock better Coach context and strength standards.`}
+          </BodySm>
+        )}
         <View className="gap-3">
           <Button
             variant="primary"
@@ -151,6 +179,13 @@ export default function YouScreen() {
             onPress={() => router.push('/profile' as never)}
           >
             Edit profile
+          </Button>
+          <Button
+            variant="secondary"
+            fullWidth
+            onPress={() => router.push('/achievements' as never)}
+          >
+            Achievements
           </Button>
         </View>
       </View>

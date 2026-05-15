@@ -24,6 +24,7 @@ import {
 import { ThemeProvider, useTheme } from '@/design/theme';
 import { ToastProvider } from '@/components/ui';
 import { syncLibraryInBackground } from '@/lib/repo/library';
+import { useAchievementDetection } from '@/lib/achievements/detect';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -40,6 +41,12 @@ const queryClient = new QueryClient({
 function ThemedStatusBar() {
   const { theme } = useTheme();
   return <StatusBar style={theme === 'dark' ? 'light' : 'dark'} />;
+}
+
+/** Mounted inside ToastProvider so the toast hook is available. */
+function AchievementWatcher() {
+  useAchievementDetection();
+  return null;
 }
 
 export default function RootLayout() {
@@ -79,6 +86,7 @@ export default function RootLayout() {
           <ThemeProvider initialPreference="light">
             <ThemedStatusBar />
             <ToastProvider>
+              <AchievementWatcher />
               <Stack
                 screenOptions={{
                   headerShown: false,

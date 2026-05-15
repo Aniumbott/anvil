@@ -154,3 +154,51 @@ export async function validateKey(candidateKey: string): Promise<boolean> {
 }
 
 export const hasGeminiKey = async (): Promise<boolean> => Boolean(await readKey());
+
+// ─── Onboarding key (built-in, restricted use) ────────────────────────
+
+/**
+ * A separate Gemini key bundled with the app, used ONLY for the onboarding
+ * agent so new users get a smooth first-run experience without having to
+ * supply their own key.
+ *
+ * - Pulled from EXPO_PUBLIC_ANVIL_ONBOARDING_KEY at build time.
+ * - Restrict the key in Google AI Studio to your app package + web origin,
+ *   and to Gemini Flash models only.
+ * - Wrapped with a per-device call cap (see `lib/store/onboardingUsage.ts`)
+ *   so a malicious user can't drain the quota.
+ */
+const ONBOARDING_API_KEY = process.env.EXPO_PUBLIC_ANVIL_ONBOARDING_KEY;
+
+let cachedOnboardingClient: GoogleGenAI | null = null;
+
+export class OnboardingKeyUnavailableError extends Error {
+  constructor() {
+    super('Onboarding AI is currently unavailable. You can finish setup manually.');
+    this.name = 'OnboardingKeyUnavailableError';
+  }
+}
+
+export function hasOnboardingKey(): boolean {
+  return Boolean(ONBOARDING_API_KEY);
+}
+
+function getOnboardingClient(): GoogleGenAI {
+  if (!ONBOARDING_API_KEY) throw new OnboardingKeyUnavailableError();
+  if (cachedOnboardingClient) return cachedOnboardingClient;
+  cachedOnboardingClient = new GoogleGenAI({ apiKey: ONBOARDING_API_KEY });
+  return cachedOnboardingClient;
+}
+
+/**
+ * One-shot generation using the onboarding key. Forces Flash (cheapest free)
+ * regardless of preference.
+ */
+export async function generateOnboarding(prompt: string): Promise<string> {
+  const ai = getOnboardingClient();
+  const response = await ai.models.generateContent({
+    model: 'gemini-2.5-flash-lite',
+    contents: prompt,
+  });
+  return response.text ?? '';
+}

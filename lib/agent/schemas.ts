@@ -113,3 +113,45 @@ export const EXERCISE_SWAP_JSON_SCHEMA = {
     },
   },
 } as const;
+
+// ─── Plateau breaker ──────────────────────────────────────────────────
+
+export const PlateauReportSchema = z.object({
+  /** Whether the model flagged any stall worth addressing. */
+  isPlateaued: z.boolean(),
+  /** Free-text explanation of what the data shows (1-3 sentences). */
+  analysis: z.string().max(600),
+  /** Specific lifts the user is stuck on (exerciseRef ids), if any. */
+  stalledExercises: z.array(z.string()).max(8),
+  /** Coach recommendation kind. */
+  recommendation: z.enum([
+    'continue',
+    'deload',
+    'variation-swap',
+    'volume-cut',
+    'volume-add',
+    'rest-week',
+  ]),
+  /** 2-4 concrete actions the user should take this week. */
+  actionPlan: z.array(z.string()).min(1).max(6),
+  /** Model's confidence in the diagnosis. */
+  confidence: z.enum(['high', 'medium', 'low']),
+});
+
+export type PlateauReport = z.infer<typeof PlateauReportSchema>;
+
+export const PLATEAU_REPORT_JSON_SCHEMA = {
+  type: 'object',
+  required: ['isPlateaued', 'analysis', 'stalledExercises', 'recommendation', 'actionPlan', 'confidence'],
+  properties: {
+    isPlateaued: { type: 'boolean' },
+    analysis: { type: 'string' },
+    stalledExercises: { type: 'array', items: { type: 'string' } },
+    recommendation: {
+      type: 'string',
+      enum: ['continue', 'deload', 'variation-swap', 'volume-cut', 'volume-add', 'rest-week'],
+    },
+    actionPlan: { type: 'array', items: { type: 'string' } },
+    confidence: { type: 'string', enum: ['high', 'medium', 'low'] },
+  },
+} as const;

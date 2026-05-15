@@ -26,6 +26,7 @@ import { useColors } from '@/design/theme';
 import { useSettings } from '@/lib/settings';
 import { formatWeight, kgToLb, lbToKg } from '@/lib/units';
 import { haptic } from '@/lib/haptics';
+import { useKeyboardShortcuts } from '@/lib/useKeyboardShortcuts';
 import { MUSCLE_LABELS, EQUIPMENT_LABELS } from '@/lib/types';
 import { SwapExerciseSheet } from '@/components/SwapExerciseSheet';
 
@@ -131,6 +132,47 @@ export default function ActiveSessionScreen() {
   const allComplete = active.loggedExercises.every((e) => e.completed);
   const currentLoggedSets =
     active.loggedExercises[active.currentExerciseIndex]?.sets ?? [];
+
+  // Web keyboard shortcuts for the most-used actions while training.
+  useKeyboardShortcuts(
+    {
+      ' ': (e) => {
+        e.preventDefault();
+        if (allComplete) return;
+        const isPr = logSet({ weightKg, reps, rpe });
+        if (isPr) setTimeout(() => haptic.success(), 80);
+      },
+      Enter: (e) => {
+        e.preventDefault();
+        if (allComplete) return;
+        const isPr = logSet({ weightKg, reps, rpe });
+        if (isPr) setTimeout(() => haptic.success(), 80);
+      },
+      s: () => {
+        if (allComplete) return;
+        skipSet();
+      },
+      ArrowUp: (e) => {
+        e.preventDefault();
+        setReps((r) => Math.min(r + 1, 50));
+      },
+      ArrowDown: (e) => {
+        e.preventDefault();
+        setReps((r) => Math.max(r - 1, 1));
+      },
+      ArrowRight: (e) => {
+        e.preventDefault();
+        const step = weightUnit === 'lb' ? lbToKg(5) : 2.5;
+        setWeightKg((w) => Math.min(w + step, 1000));
+      },
+      ArrowLeft: (e) => {
+        e.preventDefault();
+        const step = weightUnit === 'lb' ? lbToKg(5) : 2.5;
+        setWeightKg((w) => Math.max(w - step, 0));
+      },
+    },
+    !allComplete,
+  );
 
   return (
     <Screen scroll={false}>

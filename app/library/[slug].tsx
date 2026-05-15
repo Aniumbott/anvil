@@ -14,9 +14,11 @@ import {
   Rule,
   Badge,
   Button,
+  useToast,
 } from '@/components/ui';
 import { CloseBrut } from '@/components/ui/icons/BrutalistIcons';
 import { getExercise } from '@/lib/exerciseDb';
+import { useCustomExercises } from '@/lib/store/customExercises';
 import {
   MUSCLE_LABELS,
   EQUIPMENT_LABELS,
@@ -30,7 +32,10 @@ export default function ExerciseDetailScreen() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
   const router = useRouter();
   const colors = useColors();
+  const toast = useToast();
+  const removeCustom = useCustomExercises((s) => s.remove);
   const exercise = slug ? getExercise(slug) : undefined;
+  const isCustom = Boolean(exercise && exercise.id.startsWith('custom-'));
 
   if (!exercise) {
     return (
@@ -205,8 +210,47 @@ export default function ExerciseDetailScreen() {
 
       <Rule weight="thick" />
 
-      <View className="px-5 py-6">
-        <Button variant="primary" size="lg" fullWidth onPress={() => router.back()}>
+      <View className="px-5 py-6 gap-3">
+        {isCustom && (
+          <>
+            <Button
+              variant="primary"
+              size="lg"
+              fullWidth
+              onPress={() => {
+                haptic.light();
+                router.push((`/library/custom-new?editId=${exercise.id}` as never));
+              }}
+            >
+              Edit
+            </Button>
+            <Button
+              variant="secondary"
+              fullWidth
+              onPress={() => {
+                if (
+                  typeof window !== 'undefined' &&
+                  typeof window.confirm === 'function' &&
+                  !window.confirm(`Delete "${exercise.name}"? This cannot be undone.`)
+                ) {
+                  return;
+                }
+                haptic.warning();
+                removeCustom(exercise.id);
+                toast.show({ kind: 'success', message: 'Custom exercise deleted.' });
+                router.back();
+              }}
+            >
+              Delete
+            </Button>
+          </>
+        )}
+        <Button
+          variant={isCustom ? 'secondary' : 'primary'}
+          size="lg"
+          fullWidth
+          onPress={() => router.back()}
+        >
           Back to library
         </Button>
       </View>

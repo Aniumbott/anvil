@@ -11,7 +11,7 @@ export type AgentStatus = 'idle' | 'generating' | 'parsing' | 'success' | 'error
 
 export type AgentError =
   | { kind: 'missing-key' }
-  | { kind: 'rate-limit' }
+  | { kind: 'rate-limit'; details?: string }
   | { kind: 'validation'; details: string }
   | { kind: 'network'; details: string }
   | { kind: 'unknown'; details: string };
@@ -21,7 +21,7 @@ export function errorToMessage(e: AgentError): string {
     case 'missing-key':
       return 'Add your Gemini key in Coach → AI settings first.';
     case 'rate-limit':
-      return 'Gemini is rate-limited. Wait a minute and try again.';
+      return e.details ?? 'Gemini is rate-limited. Wait a minute and try again.';
     case 'validation':
       return `Coach returned an unexpected response. ${e.details}`;
     case 'network':

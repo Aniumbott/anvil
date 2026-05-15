@@ -69,6 +69,20 @@ export default function CoachScreen() {
           <Button
             variant="secondary"
             fullWidth
+            onPress={() => router.push('/coach/design' as never)}
+          >
+            Design a program
+          </Button>
+          <Button
+            variant="secondary"
+            fullWidth
+            onPress={() => router.push('/coach/plateau' as never)}
+          >
+            Plateau check
+          </Button>
+          <Button
+            variant="secondary"
+            fullWidth
             onPress={() => router.push('/coach/key' as never)}
           >
             AI settings

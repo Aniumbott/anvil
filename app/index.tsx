@@ -1,5 +1,7 @@
 import { Redirect } from 'expo-router';
+import { useOnboarding } from '@/lib/store/onboarding';
 
 export default function Index() {
-  return <Redirect href="/(tabs)/train" />;
+  const completed = useOnboarding((s) => s.completed);
+  return <Redirect href={completed ? '/(tabs)/train' : '/onboarding'} />;
 }
