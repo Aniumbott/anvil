@@ -19,7 +19,7 @@ import { GridBrut } from '@/components/ui/icons/BrutalistIcons';
 import { allExercises, getExercise } from '@/lib/exerciseDb';
 import { useWorkoutBuilder } from '@/lib/store/workout';
 import { usePrograms } from '@/lib/store/programs';
-import { getProgram } from '@/data/programs';
+import { getProgramById as getProgram } from '@/lib/repo/library';
 import { useColors } from '@/design/theme';
 import { haptic } from '@/lib/haptics';
 

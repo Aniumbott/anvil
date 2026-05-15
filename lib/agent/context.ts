@@ -3,7 +3,7 @@ import { useBody } from '@/lib/store/body';
 import { useSession } from '@/lib/store/session';
 import { useSettings } from '@/lib/settings';
 import { usePrograms } from '@/lib/store/programs';
-import { getProgram } from '@/data/programs';
+import { getProgramById as getProgram } from '@/lib/repo/library';
 import { derivePrs } from '@/lib/analytics';
 
 /**

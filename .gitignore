@@ -68,3 +68,7 @@ firestore-debug.log
 ui-debug.log
 .firebase/
 .runtimeconfig.json
+
+# Firebase service-account key for scripts/seed-firestore.mjs
+# NEVER commit this file.
+firebase-service-account.json

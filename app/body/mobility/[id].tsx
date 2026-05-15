@@ -17,7 +17,7 @@ import {
   TickScale,
 } from '@/components/ui';
 import { CloseBrut } from '@/components/ui/icons/BrutalistIcons';
-import { getMobilityRoutine } from '@/data/mobility';
+import { getMobilityRoutineById as getMobilityRoutine } from '@/lib/repo/library';
 import { useBody } from '@/lib/store/body';
 import { useColors } from '@/design/theme';
 import { haptic } from '@/lib/haptics';

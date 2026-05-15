@@ -14,11 +14,26 @@ import {
 } from '@/components/ui';
 import { useTheme, THEME_OPTIONS } from '@/design/theme';
 import { useSettings, type WeightUnit, type DistanceUnit } from '@/lib/settings';
+import { useLibrary } from '@/lib/store/library';
+import { syncLibrary } from '@/lib/repo/library';
+import { isFirebaseConfigured } from '@/lib/firebase';
+import { useToast } from '@/components/ui';
 
 const HAPTIC_OPTIONS: ReadonlyArray<{ value: 'on' | 'off'; label: string }> = [
   { value: 'on', label: 'On' },
   { value: 'off', label: 'Off' },
 ];
+
+function formatSyncedAt(ts: number): string {
+  const diff = Date.now() - ts;
+  const minutes = Math.floor(diff / 60000);
+  if (minutes < 1) return 'just now';
+  if (minutes < 60) return `${minutes}m ago`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours}h ago`;
+  const days = Math.floor(hours / 24);
+  return `${days}d ago`;
+}
 
 const WEIGHT_OPTIONS: ReadonlyArray<{ value: WeightUnit; label: string }> = [
   { value: 'kg', label: 'KG' },
@@ -33,11 +48,24 @@ const DISTANCE_OPTIONS: ReadonlyArray<{ value: DistanceUnit; label: string }> = 
 export default function YouScreen() {
   const router = useRouter();
   const { preference, setPreference } = useTheme();
+  const toast = useToast();
   const hapticsEnabled = useSettings((s) => s.hapticsEnabled);
   const setHapticsEnabled = useSettings((s) => s.setHapticsEnabled);
   const units = useSettings((s) => s.units);
   const setWeightUnit = useSettings((s) => s.setWeightUnit);
   const setDistanceUnit = useSettings((s) => s.setDistanceUnit);
+  const librarySyncedAt = useLibrary((s) => s.syncedAt);
+  const librarySyncStatus = useLibrary((s) => s.status);
+
+  const onSyncLibrary = async () => {
+    try {
+      await syncLibrary({ force: true });
+      toast.show({ kind: 'success', message: 'Library synced.' });
+    } catch (e) {
+      const message = e instanceof Error ? e.message : 'Sync failed.';
+      toast.show({ kind: 'error', message });
+    }
+  };
 
   return (
     <Screen>
@@ -170,6 +198,28 @@ export default function YouScreen() {
             Health Connect (Phase 8)
           </Button>
         </View>
+      </View>
+
+      <Rule />
+
+      {/* Library sync */}
+      <View className="px-5 py-6">
+        <Heading2 className="mb-1">Library sync</Heading2>
+        <Body className="text-muted-fg dark:text-d-muted-fg mb-4">
+          {!isFirebaseConfigured()
+            ? 'Firebase not configured. Library content is bundled.'
+            : librarySyncedAt === null
+              ? 'Never synced. Tap to fetch the latest library data from the cloud.'
+              : `Last synced ${formatSyncedAt(librarySyncedAt)}. Cached for offline use.`}
+        </Body>
+        <Button
+          variant="secondary"
+          fullWidth
+          disabled={!isFirebaseConfigured() || librarySyncStatus === 'syncing'}
+          onPress={onSyncLibrary}
+        >
+          {librarySyncStatus === 'syncing' ? 'Syncing…' : 'Sync library now'}
+        </Button>
       </View>
     </Screen>
   );

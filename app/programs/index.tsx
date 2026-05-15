@@ -16,7 +16,7 @@ import {
   Rule,
 } from '@/components/ui';
 import { CloseBrut } from '@/components/ui/icons/BrutalistIcons';
-import { PROGRAMS } from '@/data/programs';
+import { useAllPrograms } from '@/lib/repo/library';
 import { usePrograms } from '@/lib/store/programs';
 import { useColors } from '@/design/theme';
 import { haptic } from '@/lib/haptics';
@@ -26,6 +26,7 @@ export default function ProgramsListScreen() {
   const colors = useColors();
   const activeProgramId = usePrograms((s) => s.activeProgramId);
   const savedPrograms = usePrograms((s) => s.savedPrograms);
+  const PROGRAMS = useAllPrograms();
 
   return (
     <Screen>

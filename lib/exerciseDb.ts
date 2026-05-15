@@ -1,42 +1,22 @@
-import { EXERCISES } from '@/data/exercises';
-import { CURATED_EXERCISES } from '@/data/exercises-curated';
 import type { Exercise, Equipment, MuscleGroup } from '@/lib/types';
 import { EQUIPMENT_CATEGORY, type EquipmentCategory } from '@/lib/types';
+import { getAllExercises } from '@/lib/repo/library';
 
 /**
- * Query layer over the union of:
- *   - 30 hand-curated exercises in data/exercises.ts (canonical when ids collide)
- *   - ~80 curated exercises in data/exercises-curated.ts (filtered from
- *     free-exercise-db by widely-known name whitelist + re-tagged with
- *     specific equipment slugs via name heuristics)
+ * Query layer over the active exercise dataset.
  *
- * Phase 4 (Firestore) will swap the source for cloud-synced docs without
- * changing the public API.
+ * The underlying source — bundled JSON for offline use, Firestore overlay
+ * when synced — is resolved by `getAllExercises()` in `lib/repo/library.ts`.
+ * Every call here pulls a fresh reference, so as soon as a sync completes,
+ * subsequent queries return the new data.
  */
 
-const ALL: Exercise[] = (() => {
-  const seen = new Set<string>();
-  const out: Exercise[] = [];
-  // Hand-curated wins on collision.
-  for (const e of EXERCISES) {
-    if (seen.has(e.id)) continue;
-    seen.add(e.id);
-    out.push(e);
-  }
-  for (const e of CURATED_EXERCISES) {
-    if (seen.has(e.id)) continue;
-    seen.add(e.id);
-    out.push(e);
-  }
-  return out;
-})();
-
 export function getExercise(id: string): Exercise | undefined {
-  return ALL.find((e) => e.id === id);
+  return getAllExercises().find((e) => e.id === id);
 }
 
 export function allExercises(): readonly Exercise[] {
-  return ALL;
+  return getAllExercises();
 }
 
 export type ExerciseFilter = {
@@ -54,9 +34,10 @@ export function searchExercises(filter: ExerciseFilter = {}): Exercise[] {
   const q = filter.q?.trim().toLowerCase();
   const equip = filter.equipment === 'any' ? undefined : filter.equipment;
   const limit = filter.limit ?? 200;
+  const source = getAllExercises();
 
   const out: Exercise[] = [];
-  for (const ex of ALL) {
+  for (const ex of source) {
     if (q) {
       const haystack = [ex.name, ...ex.aliases].join(' ').toLowerCase();
       if (!haystack.includes(q)) continue;
@@ -77,14 +58,14 @@ export function searchExercises(filter: ExerciseFilter = {}): Exercise[] {
 /** Distinct equipment slugs that have at least one exercise. */
 export function availableEquipment(): Equipment[] {
   const set = new Set<Equipment>();
-  ALL.forEach((ex) => ex.equipment.forEach((eq) => set.add(eq)));
+  getAllExercises().forEach((ex) => ex.equipment.forEach((eq) => set.add(eq)));
   return Array.from(set);
 }
 
 /** Count of exercises per equipment slug. Used by the equipment library grid. */
 export function exerciseCountByEquipment(): Record<Equipment, number> {
   const counts = {} as Record<Equipment, number>;
-  for (const ex of ALL) {
+  for (const ex of getAllExercises()) {
     for (const eq of ex.equipment) {
       counts[eq] = (counts[eq] ?? 0) + 1;
     }
@@ -104,7 +85,7 @@ export function musclesByEquipment(eq: Equipment): {
 } {
   const primary = new Set<MuscleGroup>();
   const secondary = new Set<MuscleGroup>();
-  for (const ex of ALL) {
+  for (const ex of getAllExercises()) {
     if (!ex.equipment.includes(eq)) continue;
     for (const m of ex.primaryMuscles) primary.add(m);
     for (const m of ex.secondaryMuscles) secondary.add(m);

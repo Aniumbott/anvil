@@ -23,6 +23,7 @@ import {
 
 import { ThemeProvider, useTheme } from '@/design/theme';
 import { ToastProvider } from '@/components/ui';
+import { syncLibraryInBackground } from '@/lib/repo/library';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -61,6 +62,13 @@ export default function RootLayout() {
       SplashScreen.hideAsync().catch(() => {});
     }
   }, [allFontsLoaded]);
+
+  // Kick off a background library sync once after launch. If the device is
+  // offline or Firebase isn't configured this no-ops silently and the
+  // bundled JSON keeps the app working.
+  useEffect(() => {
+    syncLibraryInBackground();
+  }, []);
 
   if (!allFontsLoaded) return null;
 

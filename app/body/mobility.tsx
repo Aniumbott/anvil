@@ -14,7 +14,7 @@ import {
   Rule,
 } from '@/components/ui';
 import { CloseBrut } from '@/components/ui/icons/BrutalistIcons';
-import { MOBILITY_ROUTINES } from '@/data/mobility';
+import { useAllMobility } from '@/lib/repo/library';
 import { useBody } from '@/lib/store/body';
 import { useColors } from '@/design/theme';
 import { haptic } from '@/lib/haptics';
@@ -23,6 +23,7 @@ export default function MobilityListScreen() {
   const router = useRouter();
   const colors = useColors();
   const mobilityLog = useBody((s) => s.mobility);
+  const MOBILITY_ROUTINES = useAllMobility();
 
   // Count completions per routine
   const completions = React.useMemo(() => {

@@ -16,7 +16,7 @@ import {
   Rule,
 } from '@/components/ui';
 import { CloseBrut } from '@/components/ui/icons/BrutalistIcons';
-import { getProgram } from '@/data/programs';
+import { getProgramById as getProgram } from '@/lib/repo/library';
 import { getExercise } from '@/lib/exerciseDb';
 import { usePrograms } from '@/lib/store/programs';
 import { useWorkoutBuilder } from '@/lib/store/workout';

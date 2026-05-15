@@ -31,7 +31,8 @@ import {
   MUSCLE_LABELS,
 } from '@/lib/types';
 import { musclesByEquipment, searchExercises } from '@/lib/exerciseDb';
-import { EQUIPMENT_INFO, type Spec } from '@/data/equipmentInfo';
+import { type Spec } from '@/data/equipmentInfo';
+import { useEquipmentInfo } from '@/lib/repo/library';
 import { useProfile } from '@/lib/store/profile';
 import { useSettings } from '@/lib/settings';
 import { formatWeight } from '@/lib/units';
@@ -81,6 +82,7 @@ export default function EquipmentDetailScreen() {
 
   const weightUnit = useSettings((s) => s.units.weight);
   const eq: Equipment | undefined = isEquipment(slug) ? slug : undefined;
+  const info = useEquipmentInfo(eq);
 
   const results = useMemo(
     () => (eq ? searchExercises({ equipment: eq, limit: 200 }) : []),
@@ -97,7 +99,7 @@ export default function EquipmentDetailScreen() {
     [muscles.primary, muscles.secondary],
   );
 
-  if (!eq) {
+  if (!eq || !info) {
     return (
       <Screen>
         <Rule weight="thick" />
@@ -121,7 +123,6 @@ export default function EquipmentDetailScreen() {
     );
   }
 
-  const info = EQUIPMENT_INFO[eq];
   const categoryLabel = EQUIPMENT_CATEGORY_LABELS[EQUIPMENT_CATEGORY[eq]];
   const bodyGender: 'male' | 'female' = profileGender === 'female' ? 'female' : 'male';
 
