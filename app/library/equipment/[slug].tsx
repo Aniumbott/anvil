@@ -137,7 +137,7 @@ export default function EquipmentDetailScreen() {
           <>
             {/* Hero illustration */}
             <View className="items-center justify-center px-5 py-8 bg-surface-2 dark:bg-d-surface-2">
-              <EquipmentIllustration slug={eq} size={220} color={colors.fg} fill={colors.fg} />
+              <EquipmentIllustration slug={eq} size={240} tint={colors.fg} />
             </View>
             <Rule weight="thick" />
 

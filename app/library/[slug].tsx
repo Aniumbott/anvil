@@ -157,12 +157,23 @@ export default function ExerciseDetailScreen() {
 
       <Rule weight="thick" />
 
-      {/* Equipment */}
+      {/* Equipment — chips link to each equipment's detail page */}
       <View className="px-5 py-5">
         <Heading2 className="mb-3">Equipment</Heading2>
         <View className="flex-row flex-wrap gap-2">
           {exercise.equipment.map((eq) => (
-            <Badge key={eq}>{EQUIPMENT_LABELS[eq]}</Badge>
+            <Pressable
+              key={eq}
+              onPress={() => {
+                haptic.light();
+                router.push((`/library/equipment/${eq}` as never));
+              }}
+              android_ripple={null}
+              accessibilityRole="link"
+              accessibilityLabel={`Open ${EQUIPMENT_LABELS[eq]} details`}
+            >
+              <Badge>{`${EQUIPMENT_LABELS[eq]} ▸`}</Badge>
+            </Pressable>
           ))}
         </View>
       </View>
