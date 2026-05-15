@@ -5,18 +5,20 @@ import { usePrograms } from '@/lib/store/programs';
 import { useBody } from '@/lib/store/body';
 import { useCardio } from '@/lib/store/cardio';
 import { useCoach } from '@/lib/store/coach';
+import { useProfile } from '@/lib/store/profile';
 
 /**
  * Build a single JSON blob that contains every piece of user data Anvil
  * stores locally. Used by /export. The schema version increments when
  * any store shape changes.
  */
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 export type ExportPayload = {
   exportedAt: string;
   schemaVersion: number;
   settings: ReturnType<typeof useSettings.getState>;
+  profile: ReturnType<typeof useProfile.getState>['profile'];
   session: {
     active: ReturnType<typeof useSession.getState>['active'];
     history: ReturnType<typeof useSession.getState>['history'];
@@ -34,6 +36,7 @@ export type ExportPayload = {
 
 export function buildExport(): ExportPayload {
   const settings = useSettings.getState();
+  const profile = useProfile.getState();
   const session = useSession.getState();
   const builder = useWorkoutBuilder.getState();
   const programs = usePrograms.getState();
@@ -45,6 +48,7 @@ export function buildExport(): ExportPayload {
     exportedAt: new Date().toISOString(),
     schemaVersion: SCHEMA_VERSION,
     settings,
+    profile: profile.profile,
     session: { active: session.active, history: session.history },
     workoutBuilder: { draft: builder.draft },
     programs: { activeProgramId: programs.activeProgramId },

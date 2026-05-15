@@ -19,6 +19,7 @@ import {
 import { CloseBrut } from '@/components/ui/icons/BrutalistIcons';
 import { COACH_SYSTEM_PROMPT, useCoach } from '@/lib/store/coach';
 import { generateStream, MissingGeminiKeyError } from '@/lib/gemini';
+import { buildAthleteContext } from '@/lib/agent/context';
 import { useColors } from '@/design/theme';
 import { haptic } from '@/lib/haptics';
 
@@ -67,8 +68,13 @@ export default function CoachThreadScreen() {
     const modelMsgId = addModelMessage(thread.id, true);
     setGenerating(true);
 
-    // Build the prompt with the new user message appended
-    const fullPrompt = `${conversationPrompt}${conversationPrompt ? '\n\n' : ''}Athlete: ${content}\n\nCoach:`;
+    // Inject athlete context (profile, recent training, PRs) so the model can
+    // ground its response in the user's actual body. Context goes BEFORE the
+    // conversation so the model treats it as background, not chat history.
+    const context = buildAthleteContext();
+    const fullPrompt =
+      `${context}\n\n# CONVERSATION\n\n` +
+      `${conversationPrompt}${conversationPrompt ? '\n\n' : ''}Athlete: ${content}\n\nCoach:`;
 
     try {
       const stream = generateStream(fullPrompt, {

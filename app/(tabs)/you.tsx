@@ -113,6 +113,22 @@ export default function YouScreen() {
 
       <Rule weight="thick" />
 
+      {/* Profile */}
+      <View className="px-5 py-6">
+        <Heading2 className="mb-3">Profile</Heading2>
+        <View className="gap-3">
+          <Button
+            variant="primary"
+            fullWidth
+            onPress={() => router.push('/profile' as never)}
+          >
+            Edit profile
+          </Button>
+        </View>
+      </View>
+
+      <Rule />
+
       {/* Account */}
       <View className="px-5 py-6">
         <Heading2 className="mb-3">Account</Heading2>

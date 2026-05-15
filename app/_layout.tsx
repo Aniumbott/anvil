@@ -75,21 +75,12 @@ export default function RootLayout() {
                 screenOptions={{
                   headerShown: false,
                   contentStyle: { backgroundColor: '#F1EFE6' },
-                  animation: 'fade',
+                  // Brutalist: page changes feel like flipping a page — instant cut.
+                  // Modal-style surfaces (BottomSheet) keep their slide-up via the
+                  // Modal component, not Expo Router.
+                  animation: 'none',
                 }}
-              >
-                <Stack.Screen name="(tabs)" />
-                <Stack.Screen name="library" options={{ animation: 'slide_from_right' }} />
-                <Stack.Screen name="builder" options={{ animation: 'slide_from_right' }} />
-                <Stack.Screen name="programs" options={{ animation: 'slide_from_right' }} />
-                <Stack.Screen name="session" options={{ animation: 'slide_from_right' }} />
-                <Stack.Screen name="body" options={{ animation: 'slide_from_right' }} />
-                <Stack.Screen name="cardio" options={{ animation: 'slide_from_right' }} />
-                <Stack.Screen name="coach" options={{ animation: 'slide_from_right' }} />
-                <Stack.Screen name="analytics" options={{ animation: 'slide_from_right' }} />
-                <Stack.Screen name="export" options={{ animation: 'slide_from_right' }} />
-                <Stack.Screen name="account" options={{ animation: 'slide_from_right' }} />
-              </Stack>
+              />
             </ToastProvider>
           </ThemeProvider>
         </QueryClientProvider>

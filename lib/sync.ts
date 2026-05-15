@@ -13,6 +13,7 @@ import { usePrograms } from '@/lib/store/programs';
 import { useBody } from '@/lib/store/body';
 import { useCardio } from '@/lib/store/cardio';
 import { useCoach } from '@/lib/store/coach';
+import { useProfile } from '@/lib/store/profile';
 
 /**
  * Cloud sync — manual backup + restore against a single Firestore document.
@@ -112,6 +113,10 @@ export async function restoreFromCloud(): Promise<ExportPayload> {
     hapticsEnabled: p.settings.hapticsEnabled,
     units: p.settings.units,
   });
+  // Profile was added in schema v2; older backups may not have it.
+  if (p.profile) {
+    useProfile.setState({ profile: p.profile });
+  }
   useSession.setState({
     active: p.session.active,
     history: p.session.history,

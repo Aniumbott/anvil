@@ -7,7 +7,7 @@ export default function CardioLayout() {
       screenOptions={{
         headerShown: false,
         contentStyle: { backgroundColor: '#F1EFE6' },
-        animation: 'fade',
+        animation: 'none',
       }}
     />
   );

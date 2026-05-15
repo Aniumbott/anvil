@@ -79,12 +79,15 @@ export const borders = {
 } as const;
 
 export const durations = {
-  // Brutalist motion: minimal, instant, no fades
+  // Brutalist motion: minimal, instant, no fades. Page transitions are 'none'
+  // at the Expo Router level — no duration to set. Modals (BottomSheet) keep
+  // a fast slide. Number ticks use a linear timing rather than a spring so
+  // they feel like a typewriter, not a bounce.
   pressFeedback: 80,
-  sheetIn: 160,
-  sheetOut: 120,
-  numberTick: 140,
-  pageTransition: 180,
+  sheetIn: 120,
+  sheetOut: 80,
+  numberTick: 100,
+  pageTransition: 0,
 } as const;
 
 export const fonts = {

@@ -39,7 +39,10 @@ export type Equipment =
   | 'kettlebells'
   | 'pull-up-bar'
   | 'medicine-ball'
-  | 'foam-roller';
+  | 'foam-roller'
+  | 'ez-bar'
+  | 'exercise-ball'
+  | 'other';
 
 export type ExerciseCategory =
   | 'strength'
@@ -143,6 +146,9 @@ export const EQUIPMENT_LABELS: Record<Equipment, string> = {
   'pull-up-bar': 'Pull-up bar',
   'medicine-ball': 'Med ball',
   'foam-roller': 'Foam roller',
+  'ez-bar': 'EZ bar',
+  'exercise-ball': 'Exercise ball',
+  other: 'Other',
 };
 
 /**
