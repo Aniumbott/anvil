@@ -28,18 +28,22 @@ const baseProps = {
   strokeLinejoin: 'miter' as const,
 };
 
-/** Tab: Train — five-plate dumbbell. */
-export function DumbbellBrut({ size = 24, color = '#000', strokeWidth = 2 }: BrutIconProps) {
+type BrutTabIconProps = BrutIconProps & { filled?: boolean };
+
+/** Tab: Train — proper dumbbell silhouette. */
+export function DumbbellBrut({ size = 24, color = '#000', strokeWidth = 2, filled = false }: BrutTabIconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" stroke={color} strokeWidth={strokeWidth} {...baseProps}>
-      {/* Outer plates */}
-      <Rect x="2" y="6" width="2" height="12" />
-      <Rect x="20" y="6" width="2" height="12" />
-      {/* Inner plates */}
-      <Rect x="5" y="9" width="2" height="6" />
-      <Rect x="17" y="9" width="2" height="6" />
+      {/* Left plate (large) */}
+      <Rect x="2" y="7" width="4" height="10" fill={filled ? color : 'none'} />
+      {/* Left collar */}
+      <Rect x="6" y="10" width="2" height="4" fill={filled ? color : 'none'} />
       {/* Bar */}
-      <Line x1="7" y1="12" x2="17" y2="12" />
+      <Line x1="8" y1="12" x2="16" y2="12" strokeWidth={strokeWidth + 1} />
+      {/* Right collar */}
+      <Rect x="16" y="10" width="2" height="4" fill={filled ? color : 'none'} />
+      {/* Right plate (large) */}
+      <Rect x="18" y="7" width="4" height="10" fill={filled ? color : 'none'} />
     </Svg>
   );
 }
@@ -59,33 +63,63 @@ export function CalendarBrut({ size = 24, color = '#000', strokeWidth = 2 }: Bru
   );
 }
 
-/** Tab: Body — pixel-style human silhouette (head + torso + stance). */
-export function BodyBrut({ size = 24, color = '#000', strokeWidth = 2 }: BrutIconProps) {
+/** Tab: Body — anatomical-ish figure with head, torso, arms, legs. */
+export function BodyBrut({ size = 24, color = '#000', strokeWidth = 2, filled = false }: BrutTabIconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" stroke={color} strokeWidth={strokeWidth} {...baseProps}>
-      <Rect x="9" y="2" width="6" height="6" />
-      <Rect x="5" y="9" width="14" height="9" />
-      <Line x1="9" y1="18" x2="9" y2="22" />
-      <Line x1="15" y1="18" x2="15" y2="22" />
+      {/* Head */}
+      <Rect x="9" y="2" width="6" height="6" fill={filled ? color : 'none'} />
+      {/* Torso */}
+      <Rect x="8" y="9" width="8" height="8" fill={filled ? color : 'none'} />
+      {/* Arms */}
+      <Line x1="8" y1="10" x2="4" y2="15" />
+      <Line x1="16" y1="10" x2="20" y2="15" />
+      {/* Legs */}
+      <Line x1="10" y1="17" x2="9" y2="22" />
+      <Line x1="14" y1="17" x2="15" y2="22" />
     </Svg>
   );
 }
 
-/** Tab: Coach — four-pointed star/spark, pure polygon. */
-export function SparkBrut({ size = 24, color = '#000', strokeWidth = 2 }: BrutIconProps) {
+/** Tab: Coach — chat bubble + sparkle (AI conversation). */
+export function SparkBrut({ size = 24, color = '#000', strokeWidth = 2, filled = false }: BrutTabIconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" stroke={color} strokeWidth={strokeWidth} {...baseProps}>
-      <Polygon points="12,2 14,10 22,12 14,14 12,22 10,14 2,12 10,10" />
+      {/* Speech bubble with tail */}
+      <Polygon points="3,4 21,4 21,16 9,16 5,20 5,16 3,16" fill={filled ? color : 'none'} />
+      {/* Sparkle inside (always outlined for contrast on filled state) */}
+      <Polygon points="13,7 14,9 16,10 14,11 13,13 12,11 10,10 12,9" fill={filled ? '#FFFFFF' : 'none'} stroke={filled ? '#FFFFFF' : color} />
+    </Svg>
+  );
+}
+
+/** Tab: Tools — calculator silhouette. */
+export function ToolsBrut({ size = 24, color = '#000', strokeWidth = 2, filled = false }: BrutTabIconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" stroke={color} strokeWidth={strokeWidth} {...baseProps}>
+      {/* Calculator body */}
+      <Rect x="5" y="2" width="14" height="20" fill={filled ? color : 'none'} />
+      {/* Display strip */}
+      <Rect x="7" y="4" width="10" height="4" fill={filled ? '#FFFFFF' : 'none'} stroke={filled ? '#FFFFFF' : color} />
+      {/* Buttons (2×3 grid) */}
+      <Rect x="7" y="10" width="2" height="2" fill={filled ? '#FFFFFF' : 'none'} stroke={filled ? '#FFFFFF' : color} />
+      <Rect x="11" y="10" width="2" height="2" fill={filled ? '#FFFFFF' : 'none'} stroke={filled ? '#FFFFFF' : color} />
+      <Rect x="15" y="10" width="2" height="2" fill={filled ? '#FFFFFF' : 'none'} stroke={filled ? '#FFFFFF' : color} />
+      <Rect x="7" y="14" width="2" height="2" fill={filled ? '#FFFFFF' : 'none'} stroke={filled ? '#FFFFFF' : color} />
+      <Rect x="11" y="14" width="2" height="2" fill={filled ? '#FFFFFF' : 'none'} stroke={filled ? '#FFFFFF' : color} />
+      <Rect x="15" y="14" width="2" height="2" fill={filled ? '#FFFFFF' : 'none'} stroke={filled ? '#FFFFFF' : color} />
+      <Rect x="7" y="18" width="6" height="2" fill={filled ? '#FFFFFF' : 'none'} stroke={filled ? '#FFFFFF' : color} />
+      <Rect x="15" y="18" width="2" height="2" fill={filled ? '#FFFFFF' : 'none'} stroke={filled ? '#FFFFFF' : color} />
     </Svg>
   );
 }
 
 /** Tab: You — square head + trapezoid shoulders. */
-export function UserBrut({ size = 24, color = '#000', strokeWidth = 2 }: BrutIconProps) {
+export function UserBrut({ size = 24, color = '#000', strokeWidth = 2, filled = false }: BrutTabIconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" stroke={color} strokeWidth={strokeWidth} {...baseProps}>
-      <Rect x="8" y="3" width="8" height="8" />
-      <Polygon points="4,21 4,16 20,16 20,21" />
+      <Rect x="8" y="3" width="8" height="8" fill={filled ? color : 'none'} />
+      <Polygon points="4,21 4,16 20,16 20,21" fill={filled ? color : 'none'} />
     </Svg>
   );
 }

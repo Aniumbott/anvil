@@ -21,20 +21,53 @@ import {
 import { GridBrut } from '@/components/ui/icons/BrutalistIcons';
 import { useSession } from '@/lib/store/session';
 import { useSettings } from '@/lib/settings';
-import { getAllExercises } from '@/lib/repo/library';
+import { getAllExercises, getProgramById } from '@/lib/repo/library';
+import { usePrograms } from '@/lib/store/programs';
+import { useWorkoutBuilder } from '@/lib/store/workout';
 import { getExercise } from '@/lib/exerciseDb';
 import { haptic } from '@/lib/haptics';
 import { weeklyMuscleSetsHistory } from '@/lib/analytics/exercise';
 import { VOLUME_LANDMARKS } from '@/lib/analytics/standards';
 import { MUSCLE_LABELS, type MuscleGroup } from '@/lib/types';
 
+/**
+ * Train tab — home for the app.
+ *
+ * Renders, in order of importance:
+ *   1. Active session resume (if any)
+ *   2. Deload suggestion (if MRV exceeded 3 weeks)
+ *   3. Active program "Start workout" CTA (if program active and no session)
+ *   4. Custom workout draft (if any)
+ *   5. Empty state CTAs (plan / cardio)
+ *   6. Week summary + recent sessions feed
+ *   7. Library shortcut
+ *
+ * Plan tab content was folded in here so the home tab is dense and useful.
+ */
 export default function TrainScreen() {
   const router = useRouter();
   const active = useSession((s) => s.active);
   const history = useSession((s) => s.history);
   const weightUnit = useSettings((s) => s.units.weight);
+  const activeProgramId = usePrograms((s) => s.activeProgramId);
+  const draft = useWorkoutBuilder((s) => s.draft);
 
-  // Today summary: count of sessions in the last 7 days + 7-day volume.
+  const activeProgram = useMemo(
+    () => (activeProgramId ? getProgramById(activeProgramId) : undefined),
+    [activeProgramId],
+  );
+
+  // Pick the next workout from the active program — simple cycle by
+  // matching session workoutName against program workouts so the user
+  // rotates through the split.
+  const nextWorkout = useMemo(() => {
+    if (!activeProgram || activeProgram.workouts.length === 0) return undefined;
+    const workoutNames = new Set(activeProgram.workouts.map((w) => w.name));
+    const sessionsForProgram = history.filter((s) => workoutNames.has(s.workoutName)).length;
+    const idx = sessionsForProgram % activeProgram.workouts.length;
+    return activeProgram.workouts[idx];
+  }, [activeProgram, history]);
+
   const summary = useMemo(() => {
     const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
     const recent = history.filter((s) => s.completedAt >= weekAgo);
@@ -42,14 +75,11 @@ export default function TrainScreen() {
     return {
       sessionsThisWeek: recent.length,
       volumeThisWeek: Math.round(volume),
-      lastSession: history[0],
     };
   }, [history]);
 
-  // Detect muscles that have exceeded RP MRV for 3 consecutive weeks —
-  // surfaces a deload suggestion when present.
   const overtrainedMuscles = useMemo<MuscleGroup[]>(() => {
-    if (history.length < 8) return []; // not enough data
+    if (history.length < 8) return [];
     const all = getAllExercises();
     const primary: Record<string, string[]> = {};
     const secondary: Record<string, string[]> = {};
@@ -85,9 +115,11 @@ export default function TrainScreen() {
         <BodySm className="mt-2">
           {active
             ? 'Session in progress — pick up where you left off.'
-            : history.length === 0
-              ? 'Build a workout and start your first session.'
-              : 'Resume from a draft or start a fresh workout.'}
+            : activeProgram
+              ? `Active program: ${activeProgram.name}.`
+              : history.length === 0
+                ? 'Pick a program or build a workout to get started.'
+                : 'Resume from a draft or start a fresh workout.'}
         </BodySm>
       </View>
 
@@ -129,7 +161,7 @@ export default function TrainScreen() {
         </>
       )}
 
-      {/* Active session — surface a clear resume affordance */}
+      {/* Active session — highest-priority CTA */}
       {active ? (
         <View className="px-5 py-6">
           <Pressable
@@ -181,12 +213,64 @@ export default function TrainScreen() {
             </Card>
           </Pressable>
         </View>
+      ) : activeProgram && nextWorkout ? (
+        // Active program — surface "Start [next workout]" as the primary CTA
+        <View className="px-5 py-6">
+          <Caption className="text-muted-fg dark:text-d-muted-fg mb-2">UP NEXT</Caption>
+          <Card variant="default" className="p-4 mb-3">
+            <View className="flex-row items-baseline justify-between mb-1">
+              <Label>{nextWorkout.name}</Label>
+              <Badge>{nextWorkout.dayLabel}</Badge>
+            </View>
+            <BodySm className="text-muted-fg dark:text-d-muted-fg mb-3">
+              {`${nextWorkout.exercises.length} exercises · part of ${activeProgram.name}`}
+            </BodySm>
+            <View className="flex-row flex-wrap gap-2">
+              {nextWorkout.exercises.slice(0, 4).map((pex, i) => {
+                const ex = getExercise(pex.exerciseRef);
+                return (
+                  <Badge key={`${pex.exerciseRef}-${i}`}>
+                    {ex?.name ?? pex.exerciseRef}
+                  </Badge>
+                );
+              })}
+              {nextWorkout.exercises.length > 4 && (
+                <Badge>{`+${nextWorkout.exercises.length - 4} more`}</Badge>
+              )}
+            </View>
+          </Card>
+          <View className="gap-3">
+            <Button
+              variant="primary"
+              size="lg"
+              fullWidth
+              onPress={() => {
+                haptic.medium();
+                router.push(
+                  (`/builder?programId=${activeProgram.id}&workoutId=${nextWorkout.id}` as never),
+                );
+              }}
+            >
+              Start workout
+            </Button>
+            <Button
+              variant="secondary"
+              fullWidth
+              onPress={() => {
+                haptic.light();
+                router.push((`/programs/${activeProgram.id}` as never));
+              }}
+            >
+              View program
+            </Button>
+          </View>
+        </View>
       ) : history.length === 0 ? (
         <EmptyState
           icon={GridBrut}
-          title="No sessions yet"
-          body="Build your first workout in Plan, then come back here to start training."
-          action={{ label: 'Plan a workout', onPress: () => router.push('/builder') }}
+          title="Pick a program to start"
+          body="Browse battle-tested templates, or build a one-off workout."
+          action={{ label: 'Browse programs', onPress: () => router.push('/programs') }}
         />
       ) : (
         <View className="px-5 py-6 gap-3">
@@ -194,22 +278,69 @@ export default function TrainScreen() {
             variant="primary"
             size="lg"
             fullWidth
-            onPress={() => router.push('/builder')}
+            onPress={() => router.push('/programs')}
           >
-            Plan a new workout
+            Browse programs
+          </Button>
+          <Button variant="secondary" fullWidth onPress={() => router.push('/builder')}>
+            Build a custom workout
           </Button>
           <Button variant="secondary" fullWidth onPress={() => router.push('/cardio' as never)}>
             Log cardio
-          </Button>
-          <Button variant="secondary" fullWidth onPress={() => router.push('/tools' as never)}>
-            Tools · timers · calculators
           </Button>
         </View>
       )}
 
       <Rule weight="thick" />
 
-      {/* Week summary (visible once any history exists) */}
+      {/* Custom workout draft */}
+      {draft && draft.exercises.length > 0 && !active && (
+        <>
+          <View className="px-5 py-6">
+            <View className="flex-row items-baseline justify-between mb-3">
+              <Heading2>Custom workout draft</Heading2>
+              <Caption className="text-muted-fg dark:text-d-muted-fg">
+                {`${draft.exercises.length} exercises`}
+              </Caption>
+            </View>
+            <Pressable
+              onPress={() => {
+                haptic.light();
+                router.push('/builder');
+              }}
+              android_ripple={null}
+              accessibilityRole="button"
+              accessibilityLabel={`Open draft ${draft.name}`}
+            >
+              <Card variant="default" className="p-4">
+                <Label>{draft.name}</Label>
+                <View className="mt-3 flex-row flex-wrap gap-2">
+                  {draft.exercises.slice(0, 4).map((dex, i) => {
+                    const ex = getExercise(dex.exerciseRef);
+                    return (
+                      <Badge key={`${dex.exerciseRef}-${i}`}>
+                        {ex?.name ?? dex.exerciseRef}
+                      </Badge>
+                    );
+                  })}
+                  {draft.exercises.length > 4 && (
+                    <Badge>{`+${draft.exercises.length - 4} more`}</Badge>
+                  )}
+                </View>
+                <View className="mt-3 pt-3 border-t border-fg/30 dark:border-d-fg/30 flex-row justify-between">
+                  <NumMono className="text-muted-fg dark:text-d-muted-fg">
+                    rest {draft.defaultRestSeconds}s
+                  </NumMono>
+                  <Label className="text-fg dark:text-d-fg">Edit ▸</Label>
+                </View>
+              </Card>
+            </Pressable>
+          </View>
+          <Rule />
+        </>
+      )}
+
+      {/* Week summary */}
       {history.length > 0 && (
         <>
           <View className="px-5 py-6">
@@ -259,8 +390,21 @@ export default function TrainScreen() {
               </Body>
             )}
           </View>
+
+          <Rule />
         </>
       )}
+
+      {/* Library shortcut */}
+      <View className="px-5 py-6">
+        <Heading2 className="mb-3">Exercise library</Heading2>
+        <Body className="text-muted-fg dark:text-d-muted-fg mb-3">
+          Search exercises by name, browse by equipment, see muscle activation.
+        </Body>
+        <Button variant="secondary" fullWidth onPress={() => router.push('/library')}>
+          Open library ▸
+        </Button>
+      </View>
     </Screen>
   );
 }

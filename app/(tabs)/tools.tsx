@@ -12,8 +12,6 @@ import {
   NumMono,
   Rule,
 } from '@/components/ui';
-import { CloseBrut } from '@/components/ui/icons/BrutalistIcons';
-import { useColors } from '@/design/theme';
 import { haptic } from '@/lib/haptics';
 
 type Tool = {
@@ -33,7 +31,7 @@ const TOOLS: Tool[] = [
   {
     slug: '1rm-calculator',
     name: '1RM Calculator',
-    oneLiner: 'Estimate your 1-rep max from a working set (Epley).',
+    oneLiner: 'Estimate your 1-rep max from a working set.',
     route: '/tools/1rm-calculator',
   },
   {
@@ -56,26 +54,14 @@ const TOOLS: Tool[] = [
   },
 ];
 
-export default function ToolsScreen() {
+export default function ToolsTabScreen() {
   const router = useRouter();
-  const colors = useColors();
 
   return (
     <Screen scroll>
       <Rule weight="thick" />
-      <View className="px-5 py-3 flex-row items-center justify-between">
-        <Caption>Tools · Calculators</Caption>
-        <Pressable
-          onPress={() => {
-            haptic.light();
-            router.back();
-          }}
-          android_ripple={null}
-          accessibilityLabel="Close"
-          className="p-1"
-        >
-          <CloseBrut size={22} color={colors.fg} strokeWidth={2.5} />
-        </Pressable>
+      <View className="px-5 py-3">
+        <Caption>Calculators · Timers</Caption>
       </View>
       <Rule />
 

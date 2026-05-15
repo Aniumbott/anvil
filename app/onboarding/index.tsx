@@ -30,10 +30,12 @@ import {
   generatedProgramToProgram,
   type OnboardingProgramInput,
 } from '@/lib/agent/onboardingProgram';
+import { useAllPrograms } from '@/lib/repo/library';
 import {
   EQUIPMENT_LABELS,
   type Equipment,
   type ProgramGoal,
+  type Program,
 } from '@/lib/types';
 import { kgToLb, lbToKg } from '@/lib/units';
 
@@ -54,7 +56,44 @@ import { kgToLb, lbToKg } from '@/lib/units';
  * the user to /(tabs)/train.
  */
 
-const TOTAL_STEPS = 7;
+const TOTAL_STEPS = 8;
+
+/**
+ * Score a bundled program against the user's onboarding answers. Higher is
+ * better. Used as the offline fallback when the AI generator fails.
+ */
+function scoreProgram(
+  p: Program,
+  goals: ProgramGoal[],
+  daysPerWeek: number,
+  equipment: Equipment[],
+  experience: 'novice' | 'intermediate' | 'advanced',
+): number {
+  let score = 0;
+  // Goal match (heavy weight on primary goal)
+  if (goals[0] && p.goals.includes(goals[0])) score += 6;
+  for (const g of goals.slice(1)) {
+    if (p.goals.includes(g)) score += 2;
+  }
+  // Days/week proximity
+  const diff = Math.abs(p.daysPerWeek - daysPerWeek);
+  score += Math.max(0, 4 - diff * 2);
+  // Equipment overlap — each match adds 0.5
+  const userEquip = new Set(equipment);
+  let equipMatches = 0;
+  for (const e of p.equipment) {
+    if (userEquip.has(e)) equipMatches += 1;
+  }
+  score += Math.min(equipMatches, 6) * 0.5;
+  // Experience match
+  const expMap: Record<typeof experience, Program['level']> = {
+    novice: 'novice',
+    intermediate: 'intermediate',
+    advanced: 'advanced',
+  };
+  if (p.level === expMap[experience]) score += 2;
+  return score;
+}
 
 const GOAL_OPTIONS: ReadonlyArray<{ value: ProgramGoal; label: string }> = [
   { value: 'strength', label: 'Strength' },
@@ -104,6 +143,7 @@ export default function OnboardingScreen() {
   const addSavedProgram = usePrograms((s) => s.addSavedProgram);
   const setActive = usePrograms((s) => s.setActive);
   const onboardingRuns = useOnboardingUsage((s) => s.runs);
+  const allPrograms = useAllPrograms();
 
   const [step, setStep] = useState<number>(draft.step ?? 0);
   const [goals, setGoals] = useState<ProgramGoal[]>(
@@ -240,6 +280,29 @@ export default function OnboardingScreen() {
     finalize(true);
   };
 
+  /**
+   * Fallback: pick the best-matching bundled program when the AI is
+   * unavailable. Guarantees the user lands on Train with a real active
+   * program instead of an empty state.
+   */
+  const onPickBundled = () => {
+    if (allPrograms.length === 0) {
+      finalize(false);
+      return;
+    }
+    haptic.medium();
+    const scored = allPrograms
+      .map((p) => ({ p, s: scoreProgram(p, goals, daysPerWeek, equipment, experience) }))
+      .sort((a, b) => b.s - a.s);
+    const best = scored[0]?.p;
+    if (!best) {
+      finalize(false);
+      return;
+    }
+    setActive(best.id);
+    finalize(true);
+  };
+
   return (
     <Screen scroll={false}>
       <Rule weight="thick" />
@@ -309,13 +372,16 @@ export default function OnboardingScreen() {
               onContinue={goNext}
             />
           )}
-          {step === 6 && (
+          {step === 6 && <GlossaryStep onContinue={goNext} />}
+          {step === 7 && (
             <GenerateStep
               generating={generating}
               generationError={generationError}
               onGenerate={onGenerate}
+              onPickBundled={onPickBundled}
               onSkipAndFinish={() => finalize(false)}
               hasKey={hasOnboardingKey()}
+              onboardingCanRun={useOnboardingUsage.getState().canRun()}
             />
           )}
         </ScrollView>
@@ -721,19 +787,64 @@ function ExperienceStep({
   );
 }
 
+function GlossaryStep({ onContinue }: { onContinue: () => void }) {
+  const terms: { term: string; def: string }[] = [
+    { term: 'Set / Rep', def: 'A rep is one repetition. A set is a group of consecutive reps.' },
+    { term: '1RM', def: 'One-rep max — the most weight you can lift for a single clean rep.' },
+    { term: 'RPE 1-10', def: 'Effort scale. RPE 8 = could have done 2 more reps if you had to. RPE 10 = absolute failure.' },
+    { term: 'Working set', def: 'A real set at your target weight, not a warm-up.' },
+    { term: 'MEV · MAV · MRV', def: 'Minimum effective · peak adaptive · max recoverable weekly sets per muscle (Renaissance Periodization). Stay between MEV and MRV.' },
+    { term: 'Deload', def: 'A planned light week — usually ~20% load drop. Recovers fatigue without losing strength.' },
+    { term: 'AMRAP · EMOM · Tabata', def: 'Workout structures: As Many Rounds As Possible / Every Minute On the Minute / 20 s work + 10 s rest × 8 rounds.' },
+    { term: 'Active program', def: 'The program Anvil tracks you against right now. Visible on the Train tab.' },
+    { term: 'Custom exercise', def: 'A lift you add yourself when the library is missing something — kept on your device.' },
+    { term: 'BW', def: 'Bodyweight. Used as the load for unloaded movements like push-ups and pull-ups.' },
+  ];
+  return (
+    <>
+      <View className="px-5 pt-6 pb-4">
+        <Display>Words.</Display>
+        <BodySm className="mt-2">
+          Anvil uses a few training terms throughout the app. Two minutes here makes the rest of the app obvious.
+        </BodySm>
+      </View>
+      <Rule weight="thick" />
+      <View className="px-5 py-5 gap-3">
+        {terms.map((t) => (
+          <Card key={t.term} variant="default" className="p-3">
+            <Label className="mb-1">{t.term}</Label>
+            <BodySm>{t.def}</BodySm>
+          </Card>
+        ))}
+      </View>
+      <Rule weight="thick" />
+      <View className="px-5 py-6">
+        <Button variant="primary" size="lg" fullWidth onPress={onContinue}>
+          Got it
+        </Button>
+      </View>
+    </>
+  );
+}
+
 function GenerateStep({
   generating,
   generationError,
   onGenerate,
+  onPickBundled,
   onSkipAndFinish,
   hasKey,
+  onboardingCanRun,
 }: {
   generating: boolean;
   generationError: string | null;
   onGenerate: () => void;
+  onPickBundled: () => void;
   onSkipAndFinish: () => void;
   hasKey: boolean;
+  onboardingCanRun: boolean;
 }) {
+  const aiBlocked = !hasKey || !onboardingCanRun;
   return (
     <>
       <View className="px-5 pt-6 pb-4">
@@ -757,11 +868,21 @@ function GenerateStep({
         <View className="px-5 py-6 gap-3">
           {!hasKey && (
             <Card variant="default" className="p-4 mb-2">
-              <Caption className="text-accent mb-1">HEADS UP</Caption>
+              <Caption className="text-accent mb-1">AI UNAVAILABLE</Caption>
               <BodySm>
-                Onboarding AI isn't configured in this build. You can
-                still finish setup manually and pick a program from
-                /programs.
+                Onboarding AI isn't configured in this build. We'll pick
+                the best-matching built-in program for you instead — you
+                can always switch later.
+              </BodySm>
+            </Card>
+          )}
+          {hasKey && !onboardingCanRun && (
+            <Card variant="default" className="p-4 mb-2">
+              <Caption className="text-accent mb-1">AI CAP REACHED</Caption>
+              <BodySm>
+                You've used the shared onboarding AI cap on this device.
+                Use the auto-pick instead, or add your own Gemini key in
+                Settings.
               </BodySm>
             </Card>
           )}
@@ -771,14 +892,23 @@ function GenerateStep({
               <BodySm>{generationError}</BodySm>
             </Card>
           )}
+          {!aiBlocked && (
+            <Button
+              variant="primary"
+              size="lg"
+              fullWidth
+              onPress={onGenerate}
+            >
+              Generate my program
+            </Button>
+          )}
           <Button
-            variant="primary"
-            size="lg"
+            variant={aiBlocked ? 'primary' : 'secondary'}
+            size={aiBlocked ? 'lg' : undefined}
             fullWidth
-            disabled={!hasKey}
-            onPress={onGenerate}
+            onPress={onPickBundled}
           >
-            Generate my program
+            {aiBlocked ? 'Auto-pick a built-in program' : 'Pick a built-in instead'}
           </Button>
           <Button variant="secondary" fullWidth onPress={onSkipAndFinish}>
             Skip — I'll pick one later

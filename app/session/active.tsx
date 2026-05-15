@@ -55,7 +55,11 @@ export default function ActiveSessionScreen() {
     currentExercise?.sets[active?.currentSetIndex ?? 0] ?? null;
 
   // Local input state — initialized from the planned set, then user-edited.
-  const [weightKg, setWeightKg] = useState<number>(plannedSet?.weightKg ?? 0);
+  // When no planned weight, default to the smallest reasonable starter in
+  // the user's preferred unit (2.5 kg or 5 lb). Using 0 was a footgun —
+  // it rendered as "BW" everywhere and confused new users.
+  const defaultStarterKg = weightUnit === 'lb' ? lbToKg(5) : 2.5;
+  const [weightKg, setWeightKg] = useState<number>(plannedSet?.weightKg ?? defaultStarterKg);
   const [reps, setReps] = useState<number>(plannedSet?.reps ?? 8);
   const [rpe, setRpe] = useState<number | undefined>(undefined);
   const [prFlashOn, setPrFlashOn] = useState<boolean>(false);
@@ -80,7 +84,11 @@ export default function ActiveSessionScreen() {
   // When the cursor moves to a new set, refresh local inputs to the new plan.
   useEffect(() => {
     if (plannedSet) {
-      setWeightKg(plannedSet.weightKg);
+      // If the plan explicitly says 0 (bodyweight exercise), honor it.
+      // If plannedSet.weightKg is undefined or NaN, fall back to the
+      // unit-aware starter weight rather than 0.
+      const next = Number.isFinite(plannedSet.weightKg) ? plannedSet.weightKg : defaultStarterKg;
+      setWeightKg(next);
       setReps(plannedSet.reps);
       setRpe(undefined);
     }
