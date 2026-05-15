@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { View, Pressable, ScrollView } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Screen } from '@/components/layout/Screen';
@@ -68,6 +68,14 @@ export default function ActiveSessionScreen() {
     }
     return isPr;
   };
+
+  // Stable identity — passing an inline `() => setPrFlashOn(false)` to
+  // PrFlash makes its useEffect re-fire on every render of this screen
+  // (the timer-driven duration counter triggers a re-render every 1 s),
+  // which restarts the flash animation repeatedly.
+  const handlePrFlashDone = useCallback(() => {
+    setPrFlashOn(false);
+  }, []);
 
   // When the cursor moves to a new set, refresh local inputs to the new plan.
   useEffect(() => {
@@ -185,7 +193,7 @@ export default function ActiveSessionScreen() {
 
   return (
     <Screen scroll={false}>
-      <PrFlash visible={prFlashOn} onDone={() => setPrFlashOn(false)} />
+      <PrFlash visible={prFlashOn} onDone={handlePrFlashDone} />
       <Rule weight="thick" />
       <View className="px-5 py-3 flex-row items-center justify-between">
         <Caption>{active.workoutName}</Caption>

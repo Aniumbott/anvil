@@ -25,22 +25,30 @@ export function PrFlash({ visible, label = 'NEW PR', onDone }: Props) {
   useEffect(() => {
     if (!visible) return;
     opacity.setValue(0);
-    Animated.sequence([
+    const seq = Animated.sequence([
       Animated.timing(opacity, {
         toValue: 1,
-        duration: 180,
+        duration: 240,
         useNativeDriver: true,
       }),
-      Animated.delay(700),
+      Animated.delay(1100),
       Animated.timing(opacity, {
         toValue: 0,
-        duration: 320,
+        duration: 380,
         useNativeDriver: true,
       }),
-    ]).start(({ finished }) => {
+    ]);
+    seq.start(({ finished }) => {
       if (finished && onDone) onDone();
     });
-  }, [visible, opacity, onDone]);
+    return () => {
+      seq.stop();
+    };
+    // We intentionally exclude `onDone` from deps — its identity isn't
+    // stable in many parent components and would otherwise restart the
+    // animation on every parent re-render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [visible, opacity]);
 
   if (!visible) return null;
 

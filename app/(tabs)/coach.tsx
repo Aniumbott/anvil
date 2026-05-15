@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { View } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter, useFocusEffect } from 'expo-router';
 import { Screen } from '@/components/layout/Screen';
 import {
   Body,
@@ -24,15 +24,19 @@ export default function CoachScreen() {
   const threads = useCoach((s) => s.threads);
   const [hasKey, setHasKey] = useState<boolean | null>(null);
 
-  useEffect(() => {
-    let alive = true;
-    void readKey().then((k) => {
-      if (alive) setHasKey(Boolean(k));
-    });
-    return () => {
-      alive = false;
-    };
-  }, []);
+  // Re-read the key every time the tab regains focus so a freshly-saved
+  // key shows up without an app restart.
+  useFocusEffect(
+    useCallback(() => {
+      let alive = true;
+      void readKey().then((k) => {
+        if (alive) setHasKey(Boolean(k));
+      });
+      return () => {
+        alive = false;
+      };
+    }, []),
+  );
 
   return (
     <Screen>
@@ -52,7 +56,7 @@ export default function CoachScreen() {
       {hasKey === false ? (
         <EmptyState
           icon={MessageBrut}
-          title="Add your AI key"
+          title="Add your Gemini key"
           body="Anvil uses your free Gemini AI Studio key locally. Add it once and never enter it again."
           action={{ label: 'Configure key', onPress: () => router.push('/coach/key' as never) }}
         />
@@ -85,7 +89,7 @@ export default function CoachScreen() {
             fullWidth
             onPress={() => router.push('/coach/key' as never)}
           >
-            AI settings
+            Gemini key
           </Button>
 
           {threads.length > 0 && (

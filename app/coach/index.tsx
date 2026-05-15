@@ -76,7 +76,7 @@ export default function CoachListScreen() {
       {hasKey === false ? (
         <EmptyState
           icon={MessageBrut}
-          title="Add your AI key"
+          title="Add your Gemini key"
           body="Anvil uses your free Gemini AI Studio key locally. Add it once and enable program personalization + Q&A."
           action={{
             label: 'Configure key',
@@ -110,7 +110,7 @@ export default function CoachListScreen() {
               fullWidth
               onPress={() => router.push('/coach/key' as never)}
             >
-              AI settings
+              Gemini key
             </Button>
           </View>
 

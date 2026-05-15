@@ -95,7 +95,7 @@ export default function YouScreen() {
 
       <View className="px-5 pt-6 pb-4">
         <Display>You.</Display>
-        <BodySm className="mt-2">Theme, haptics, units, AI key, Health Connect, data export.</BodySm>
+        <BodySm className="mt-2">Theme, haptics, units, Gemini key, Health Connect, data export.</BodySm>
       </View>
 
       <Rule weight="thick" />
@@ -201,10 +201,10 @@ export default function YouScreen() {
             fullWidth
             onPress={() => router.push('/account' as never)}
           >
-            Cloud account + backup
+            Log in + Backup
           </Button>
           <Button variant="secondary" fullWidth onPress={() => router.push('/coach/key' as never)}>
-            Configure AI key
+            Configure Gemini key
           </Button>
         </View>
       </View>

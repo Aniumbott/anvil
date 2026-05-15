@@ -18,6 +18,19 @@ WebBrowser.maybeCompleteAuthSession();
 
 const GOOGLE_WEB_CLIENT_ID = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID;
 
+/**
+ * Placeholder client id used when the real env var is unset.
+ *
+ * `expo-auth-session/providers/google` validates client id presence at hook
+ * call time — passing `undefined` throws "Client Id property `webClientId`
+ * must be defined" and crashes the whole route. Since hooks must be called
+ * unconditionally, we pass a valid-looking placeholder so the hook doesn't
+ * throw; the `signIn` function gates on the real env var before ever
+ * calling `promptAsync`, so no broken auth request is ever fired.
+ */
+const PLACEHOLDER_CLIENT_ID = 'unconfigured.apps.googleusercontent.com';
+const EFFECTIVE_CLIENT_ID = GOOGLE_WEB_CLIENT_ID || PLACEHOLDER_CLIENT_ID;
+
 export type AuthState = {
   /** null = signed out. undefined = state still hydrating. */
   user: User | null | undefined;
@@ -61,10 +74,10 @@ export function useAuth(): AuthState {
  */
 export function useGoogleSignIn() {
   const [request, response, promptAsync] = Google.useAuthRequest({
-    clientId: GOOGLE_WEB_CLIENT_ID,
-    iosClientId: GOOGLE_WEB_CLIENT_ID,
-    androidClientId: GOOGLE_WEB_CLIENT_ID,
-    webClientId: GOOGLE_WEB_CLIENT_ID,
+    clientId: EFFECTIVE_CLIENT_ID,
+    iosClientId: EFFECTIVE_CLIENT_ID,
+    androidClientId: EFFECTIVE_CLIENT_ID,
+    webClientId: EFFECTIVE_CLIENT_ID,
   });
 
   const [signingIn, setSigningIn] = useState(false);

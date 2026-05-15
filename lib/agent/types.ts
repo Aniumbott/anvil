@@ -19,7 +19,7 @@ export type AgentError =
 export function errorToMessage(e: AgentError): string {
   switch (e.kind) {
     case 'missing-key':
-      return 'Add your Gemini key in Coach → AI settings first.';
+      return 'Add your Gemini key in Coach → Gemini key first.';
     case 'rate-limit':
       return e.details ?? 'Gemini is rate-limited. Wait a minute and try again.';
     case 'validation':

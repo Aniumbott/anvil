@@ -13,6 +13,7 @@ import { EXERCISES as BUNDLED_HAND } from '@/data/exercises';
 import { CURATED_EXERCISES as BUNDLED_CURATED } from '@/data/exercises-curated';
 import { useLibrary, isLibraryStale } from '@/lib/store/library';
 import { useCustomExercises } from '@/lib/store/customExercises';
+import { usePrograms } from '@/lib/store/programs';
 import { getFirestoreInstance, isFirebaseConfigured } from '@/lib/firebase';
 
 /**
@@ -72,8 +73,11 @@ export function getAllExercises(): Exercise[] {
 
 export function getAllPrograms(): Program[] {
   const overrides = useLibrary.getState().programs;
-  if (overrides.length === 0) return BUNDLED_PROGRAMS;
-  return overrides;
+  const userSaved = usePrograms.getState().savedPrograms;
+  const base = overrides.length === 0 ? BUNDLED_PROGRAMS : overrides;
+  if (userSaved.length === 0) return base;
+  const userIds = new Set(userSaved.map((p) => p.id));
+  return [...userSaved, ...base.filter((p) => !userIds.has(p.id))];
 }
 
 export function getAllMobility(): MobilityRoutine[] {
@@ -83,6 +87,11 @@ export function getAllMobility(): MobilityRoutine[] {
 }
 
 export function getProgramById(id: string): Program | undefined {
+  // 1) Check user-saved programs (AI-generated, custom) first — these
+  //    override anything bundled / cloud-synced with the same id.
+  const userSaved = usePrograms.getState().savedPrograms.find((p) => p.id === id);
+  if (userSaved) return userSaved;
+  // 2) Then the library (bundled + Firestore overlay).
   return getAllPrograms().find((p) => p.id === id);
 }
 
@@ -115,8 +124,12 @@ export function useAllExercises(): Exercise[] {
 
 export function useAllPrograms(): Program[] {
   const overrides = useLibrary((s) => s.programs);
-  if (overrides.length === 0) return BUNDLED_PROGRAMS;
-  return overrides;
+  const userSaved = usePrograms((s) => s.savedPrograms);
+  const base = overrides.length === 0 ? BUNDLED_PROGRAMS : overrides;
+  if (userSaved.length === 0) return base;
+  // User-saved programs win over library entries with the same id.
+  const userIds = new Set(userSaved.map((p) => p.id));
+  return [...userSaved, ...base.filter((p) => !userIds.has(p.id))];
 }
 
 export function useAllMobility(): MobilityRoutine[] {

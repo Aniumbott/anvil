@@ -88,7 +88,7 @@ export default function CoachThreadScreen() {
     } catch (err) {
       let message = 'Coach call failed. Try again.';
       if (err instanceof MissingGeminiKeyError) {
-        message = 'Configure your Gemini key in Coach → AI settings.';
+        message = 'Configure your Gemini key in Coach → Gemini key.';
       } else if (err instanceof Error) {
         message = err.message;
       }
