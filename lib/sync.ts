@@ -113,7 +113,11 @@ const ExportPayloadSchema = z
     schemaVersion: z.number(),
     settings: z
       .object({
+        // v1 had `hapticsEnabled: boolean`. v2+ uses `feedbackMode`. Accept
+        // either so older backups still restore — the migration is applied
+        // below when the new field is missing.
         hapticsEnabled: z.boolean().optional(),
+        feedbackMode: z.enum(['silent', 'haptic', 'anvil']).optional(),
         units: z
           .object({
             weight: z.enum(['kg', 'lb']),
@@ -174,7 +178,7 @@ export async function restoreFromCloud(): Promise<ExportPayload> {
   // 2. Snapshot every store field we're about to overwrite, so a partial
   //    failure mid-apply can be rolled back atomically.
   const snapshot = {
-    hapticsEnabled: useSettings.getState().hapticsEnabled,
+    feedbackMode: useSettings.getState().feedbackMode,
     units: useSettings.getState().units,
     profile: useProfile.getState().profile,
     sessionActive: useSession.getState().active,
@@ -188,9 +192,19 @@ export async function restoreFromCloud(): Promise<ExportPayload> {
     coachThreads: useCoach.getState().threads,
   };
 
+  // Resolve feedback mode from new field, falling back to migrating from v1's
+  // hapticsEnabled boolean if only the legacy field is present.
+  const legacySettings = p.settings as unknown as {
+    feedbackMode?: 'silent' | 'haptic' | 'anvil';
+    hapticsEnabled?: boolean;
+  };
+  const resolvedFeedbackMode: 'silent' | 'haptic' | 'anvil' =
+    legacySettings.feedbackMode ??
+    (legacySettings.hapticsEnabled === false ? 'silent' : 'haptic');
+
   try {
     useSettings.setState({
-      hapticsEnabled: p.settings.hapticsEnabled,
+      feedbackMode: resolvedFeedbackMode,
       units: p.settings.units,
     });
     if (p.profile) {
@@ -214,7 +228,7 @@ export async function restoreFromCloud(): Promise<ExportPayload> {
     // with Zustand, but defensive), we restore every prior value so the
     // user isn't left with a half-restored device.
     useSettings.setState({
-      hapticsEnabled: snapshot.hapticsEnabled,
+      feedbackMode: snapshot.feedbackMode,
       units: snapshot.units,
     });
     useProfile.setState({ profile: snapshot.profile });

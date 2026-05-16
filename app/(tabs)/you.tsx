@@ -15,7 +15,7 @@ import {
   useToast,
 } from '@/components/ui';
 import { useTheme, THEME_OPTIONS } from '@/design/theme';
-import { useSettings, type WeightUnit, type DistanceUnit } from '@/lib/settings';
+import { useSettings, type FeedbackMode, type WeightUnit, type DistanceUnit } from '@/lib/settings';
 import { useLibrary } from '@/lib/store/library';
 import { syncLibrary } from '@/lib/repo/library';
 import { isFirebaseConfigured } from '@/lib/firebase';
@@ -24,9 +24,10 @@ import { useOnboarding } from '@/lib/store/onboarding';
 import { useOnboardingUsage } from '@/lib/store/onboardingUsage';
 import { haptic } from '@/lib/haptics';
 
-const HAPTIC_OPTIONS: ReadonlyArray<{ value: 'on' | 'off'; label: string }> = [
-  { value: 'on', label: 'On' },
-  { value: 'off', label: 'Off' },
+const FEEDBACK_OPTIONS: ReadonlyArray<{ value: FeedbackMode; label: string }> = [
+  { value: 'silent', label: 'Silent' },
+  { value: 'haptic', label: 'Haptic' },
+  { value: 'anvil', label: 'Anvil' },
 ];
 
 const WEIGHT_OPTIONS: ReadonlyArray<{ value: WeightUnit; label: string }> = [
@@ -54,8 +55,8 @@ export default function YouScreen() {
   const router = useRouter();
   const { preference, setPreference } = useTheme();
   const toast = useToast();
-  const hapticsEnabled = useSettings((s) => s.hapticsEnabled);
-  const setHapticsEnabled = useSettings((s) => s.setHapticsEnabled);
+  const feedbackMode = useSettings((s) => s.feedbackMode);
+  const setFeedbackMode = useSettings((s) => s.setFeedbackMode);
   const units = useSettings((s) => s.units);
   const setWeightUnit = useSettings((s) => s.setWeightUnit);
   const setDistanceUnit = useSettings((s) => s.setDistanceUnit);
@@ -147,15 +148,19 @@ export default function YouScreen() {
       <Rule />
 
       <View className="px-5 py-6">
-        <Heading2 className="mb-1">Haptics</Heading2>
+        <Heading2 className="mb-1">Feedback</Heading2>
         <Body className="text-muted-fg dark:text-d-muted-fg mb-4">
-          Vibration feedback on press, set log, and PR detection. No effect on web.
+          {feedbackMode === 'silent'
+            ? 'No press feedback. Pure visual.'
+            : feedbackMode === 'haptic'
+              ? 'Vibration on press, set log, and PR detection (Android only).'
+              : 'Brutalist anvil samples (tap · clang · heavy · error) on every press. Cross-platform.'}
         </Body>
         <SegmentedControl
-          options={HAPTIC_OPTIONS}
-          value={hapticsEnabled ? 'on' : 'off'}
-          onChange={(v) => setHapticsEnabled(v === 'on')}
-          accessibilityLabel="Haptics enabled"
+          options={FEEDBACK_OPTIONS}
+          value={feedbackMode}
+          onChange={setFeedbackMode}
+          accessibilityLabel="Feedback mode"
         />
       </View>
 
