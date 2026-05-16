@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { View, Pressable } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Plus, Trash2 } from 'lucide-react-native';
 import { Screen } from '@/components/layout/Screen';
 import {
@@ -21,6 +21,7 @@ import { CloseBrut, GridBrut } from '@/components/ui/icons/BrutalistIcons';
 import { useWorkoutBuilder } from '@/lib/store/workout';
 import { useSession } from '@/lib/store/session';
 import { getExercise } from '@/lib/exerciseDb';
+import { getProgramById, getProgramWorkout } from '@/lib/repo/library';
 import { EQUIPMENT_LABELS, MUSCLE_LABELS } from '@/lib/types';
 import { useColors } from '@/design/theme';
 import { useSettings } from '@/lib/settings';
@@ -31,15 +32,43 @@ export default function WorkoutBuilderScreen() {
   const router = useRouter();
   const colors = useColors();
   const weightUnit = useSettings((s) => s.units.weight);
+  const params = useLocalSearchParams<{ programId?: string; workoutId?: string }>();
 
   const draft = useWorkoutBuilder((s) => s.draft);
   const startNew = useWorkoutBuilder((s) => s.startNew);
+  const loadFromProgramWorkout = useWorkoutBuilder((s) => s.loadFromProgramWorkout);
   const clear = useWorkoutBuilder((s) => s.clear);
   const removeExercise = useWorkoutBuilder((s) => s.removeExercise);
   const startSession = useSession((s) => s.start);
 
-  // First-time entry creates a draft so the user can immediately add exercises.
+  // When entered with /builder?programId=X&workoutId=Y from Train's "Start
+  // workout" CTA, materialize the program's workout as the draft so the
+  // user sees the actual exercises instead of "No exercises yet". Re-runs
+  // of this effect (caused by the resulting setState) are short-circuited
+  // by the sourceProgramId/sourceWorkoutId match — so an existing user
+  // edit isn't blown away on re-mount of the same route.
+  useEffect(() => {
+    if (!params.programId || !params.workoutId) return;
+    if (
+      draft?.sourceProgramId === params.programId &&
+      draft?.sourceWorkoutId === params.workoutId
+    ) {
+      return;
+    }
+    const program = getProgramById(params.programId);
+    const workout = getProgramWorkout(params.programId, params.workoutId);
+    if (!program || !workout) return;
+    loadFromProgramWorkout(workout, program.id, program.name);
+  }, [params.programId, params.workoutId, draft, loadFromProgramWorkout]);
+
+  // First-time entry (and no programId/workoutId params) shows the prompt
+  // so the user can opt-in to start a fresh custom draft.
   if (!draft) {
+    if (params.programId && params.workoutId) {
+      // The useEffect above is about to populate the draft on the next tick.
+      // Render nothing rather than briefly flashing the FirstRunPrompt.
+      return <Screen scroll={false}><Rule weight="thick" /></Screen>;
+    }
     return <FirstRunPrompt onStart={() => startNew()} onCancel={() => router.back()} />;
   }
 

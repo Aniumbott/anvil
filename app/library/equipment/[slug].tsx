@@ -152,12 +152,15 @@ export default function EquipmentDetailScreen() {
         ListHeaderComponent={
           <>
             {/* Hero illustration — white background in both themes so the
-                fixed-color black PNG illustrations always read correctly. */}
+                fixed-color black PNG illustrations always read correctly.
+                Container padding is intentionally tight (px-0 py-3) because
+                the PNGs already ship with generous transparent padding —
+                doubling up was making the silhouettes look small and lost. */}
             <View
-              className="items-center justify-center px-5 py-8"
+              className="items-center justify-center px-0 py-3"
               style={{ backgroundColor: '#FFFFFF' }}
             >
-              <EquipmentIllustration slug={eq} size={240} />
+              <EquipmentIllustration slug={eq} size={280} />
             </View>
             <Rule weight="thick" />
 

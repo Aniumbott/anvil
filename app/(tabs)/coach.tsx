@@ -1,7 +1,8 @@
 import React, { useCallback, useState } from 'react';
-import { View } from 'react-native';
+import { View, Pressable } from 'react-native';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { Screen } from '@/components/layout/Screen';
+import { haptic } from '@/lib/haptics';
 import {
   Body,
   BodySm,
@@ -100,17 +101,28 @@ export default function CoachScreen() {
               <Rule className="my-2" />
               <Heading2 className="mb-3">Recent</Heading2>
               {threads.slice(0, 3).map((t) => (
-                <Card key={t.id} variant="default" className="p-4 mb-3">
-                  <View className="flex-row items-baseline justify-between mb-1">
-                    <Label className="flex-1">{t.title}</Label>
-                    <NumMono className="text-muted-fg dark:text-d-muted-fg">
-                      {`${t.messages.length} msg`}
-                    </NumMono>
-                  </View>
-                  <Body className="text-muted-fg dark:text-d-muted-fg">
-                    {t.messages[t.messages.length - 1]?.content.slice(0, 90) ?? 'No messages yet.'}
-                  </Body>
-                </Card>
+                <Pressable
+                  key={t.id}
+                  onPress={() => {
+                    haptic.light();
+                    router.push((`/coach/${t.id}`) as never);
+                  }}
+                  android_ripple={null}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Open conversation ${t.title}`}
+                >
+                  <Card variant="default" className="p-4 mb-3">
+                    <View className="flex-row items-baseline justify-between mb-1">
+                      <Label className="flex-1">{t.title}</Label>
+                      <NumMono className="text-muted-fg dark:text-d-muted-fg">
+                        {`${t.messages.length} msg`}
+                      </NumMono>
+                    </View>
+                    <Body className="text-muted-fg dark:text-d-muted-fg">
+                      {t.messages[t.messages.length - 1]?.content.slice(0, 90) ?? 'No messages yet.'}
+                    </Body>
+                  </Card>
+                </Pressable>
               ))}
             </>
           )}

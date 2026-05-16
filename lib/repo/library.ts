@@ -200,9 +200,19 @@ export async function syncLibrary(opts: { force?: boolean } = {}): Promise<void>
       mobility: mobility.length > 0 ? mobility : undefined,
     });
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Sync failed';
+    let message = error instanceof Error ? error.message : 'Sync failed';
+    // Permission-denied happens when firestore.rules don't allow reads on
+    // library/v1/*. Surface a self-explaining message instead of the raw
+    // Firebase string so the user knows exactly what to fix and that the
+    // app keeps working from bundled content meanwhile.
+    if (/permission|insufficient|denied/i.test(message)) {
+      message =
+        "Library couldn't sync — Firestore rules don't allow reads on library/v1/*. " +
+        "Deploy the updated firestore.rules (firebase deploy --only firestore:rules). " +
+        "Anvil keeps working from bundled content in the meantime.";
+    }
     useLibrary.getState().setStatus('error', message);
-    throw error;
+    throw new Error(message);
   }
 }
 

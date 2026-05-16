@@ -99,7 +99,12 @@ export function Stepper({
       accessibilityValue={{
         min: safeBound(min),
         max: safeBound(max),
-        now: value,
+        // Android's AccessibilityNodeInfo bridges `now` to a Java long.
+        // Passing a fractional value (e.g. 79.5 kg, 7.25 h sleep) crashes
+        // Hermes with "Loss of precision during arithmetic conversion".
+        // The precise value is reported via `text` below; `now` only needs
+        // to be a coarse integer for SR increment/decrement navigation.
+        now: Math.round(value),
         text: `${formatValue(value)}${unit ? ' ' + unit : ''}`,
       }}
       accessibilityActions={a11yActions}

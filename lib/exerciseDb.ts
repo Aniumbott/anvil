@@ -98,7 +98,16 @@ export function musclesByEquipment(eq: Equipment): {
   };
 }
 
-/** Group equipment slugs by category, including only those that have exercises. */
+/**
+ * Group ALL equipment slugs by category — including ones with zero bundled
+ * exercises. The detail page is still valuable for equipment without
+ * exercises (specs, body map, setup cues, safety notes), and users expect
+ * to see every piece of equipment Anvil knows about.
+ *
+ * (Previously this only included equipment with `count > 0`, which silently
+ * hid ~16 of the 34 equipment types — exposed by user-visible "library only
+ * shows 18 equipments" bug.)
+ */
 export function equipmentGroupedByCategory(): Record<EquipmentCategory, Equipment[]> {
   const counts = exerciseCountByEquipment();
   const groups: Record<EquipmentCategory, Equipment[]> = {
@@ -107,11 +116,12 @@ export function equipmentGroupedByCategory(): Record<EquipmentCategory, Equipmen
     cable: [],
     bodyweight: [],
   };
-  for (const eq of Object.keys(counts) as Equipment[]) {
+  for (const eq of Object.keys(EQUIPMENT_CATEGORY) as Equipment[]) {
     const cat = EQUIPMENT_CATEGORY[eq];
     if (cat) groups[cat].push(eq);
   }
-  // Sort each group by exercise count desc, then alphabetically
+  // Sort each group by exercise count desc, then alphabetically. Equipment
+  // with 0 exercises sort to the end of their category but stay visible.
   for (const cat of Object.keys(groups) as EquipmentCategory[]) {
     groups[cat].sort((a, b) => {
       const dc = (counts[b] ?? 0) - (counts[a] ?? 0);

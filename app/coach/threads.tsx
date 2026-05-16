@@ -93,32 +93,13 @@ export default function CoachThreadsScreen() {
         />
       ) : (
         <>
-          <View className="px-5 py-6 gap-3">
-            <Button
-              variant="primary"
-              size="lg"
-              fullWidth
-              hapticOnPress="heavy"
-              onPress={() => router.push('/coach/design' as never)}
-            >
-              Design a program ▸
-            </Button>
-            <Button
-              variant="secondary"
-              fullWidth
-              onPress={() => router.push('/coach/recap' as never)}
-            >
-              Weekly recap
-            </Button>
+          {/* Threads page is the conversation LIST — actions (Design,
+              Plateau, Key, Recap) live on the Coach tab. We keep a single
+              prominent "New conversation" affordance here so starting a
+              thread doesn't require backing out to the tab. */}
+          <View className="px-5 py-6">
             <Button variant="primary" size="lg" fullWidth hapticOnPress="heavy" onPress={startNew}>
-              New conversation
-            </Button>
-            <Button
-              variant="secondary"
-              fullWidth
-              onPress={() => router.push('/coach/key' as never)}
-            >
-              Gemini key
+              + New conversation
             </Button>
           </View>
 

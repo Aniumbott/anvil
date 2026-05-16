@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
+import type { ProgramWorkout } from '@/lib/types';
 
 /**
  * Workout-builder store.
@@ -35,12 +36,33 @@ export type DraftWorkout = {
   defaultRestSeconds: number;
   createdAt: number;
   updatedAt: number;
+  /** When the draft was materialized from a program workout, these record
+   *  the source so the builder can skip re-loading on re-mounts of the
+   *  same route (e.g. user navigates back and forth). Undefined for
+   *  fully custom drafts. */
+  sourceProgramId?: string;
+  sourceWorkoutId?: string;
 };
 
 export type WorkoutState = {
   draft: DraftWorkout | null;
 
   startNew: (name?: string) => void;
+  /**
+   * Materialize the draft from a program workout. Each ProgramExercise's
+   * (sets, reps) pair expands to N DraftSets with the program's rep target
+   * and `weightKg: 0` (user enters load during the session). The program's
+   * `loadHint` and exercise notes are folded into DraftExercise.notes so
+   * the user sees them during the session.
+   *
+   * Source program/workout IDs are recorded on the draft so re-navigations
+   * (e.g. close then re-open) don't blow away in-flight user edits.
+   */
+  loadFromProgramWorkout: (
+    workout: ProgramWorkout,
+    programId: string,
+    programName: string,
+  ) => void;
   clear: () => void;
   rename: (name: string) => void;
 
@@ -80,6 +102,35 @@ export const useWorkoutBuilder = create<WorkoutState>()(
             defaultRestSeconds: 90,
             createdAt: now,
             updatedAt: now,
+          },
+        });
+      },
+
+      loadFromProgramWorkout: (workout, programId, programName) => {
+        const now = Date.now();
+        set({
+          draft: {
+            id: `draft-${now}`,
+            name: `${workout.name} · ${programName}`,
+            exercises: workout.exercises.map((pe) => ({
+              exerciseRef: pe.exerciseRef,
+              // Expand (sets: N, reps: R) into N draft sets at R reps and
+              // weight 0 (the user enters load during the session).
+              sets: Array.from({ length: Math.max(1, pe.sets) }, () => ({
+                reps: pe.reps,
+                weightKg: 0,
+              })),
+              // Carry loadHint + program notes into the draft so the user
+              // sees them mid-workout (the session shows DraftExercise.notes).
+              notes: pe.loadHint
+                ? `Load: ${pe.loadHint}${pe.notes ? ` · ${pe.notes}` : ''}`
+                : pe.notes,
+            })),
+            defaultRestSeconds: 90,
+            createdAt: now,
+            updatedAt: now,
+            sourceProgramId: programId,
+            sourceWorkoutId: workout.id,
           },
         });
       },

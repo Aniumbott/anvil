@@ -395,20 +395,26 @@ export default function TrainScreen() {
         </>
       )}
 
-      {/* Programs shortcut — always visible so users with an active program can still switch */}
-      <View className="px-5 py-6">
-        <Heading2 className="mb-3">Programs</Heading2>
-        <Body className="text-muted-fg dark:text-d-muted-fg mb-3">
-          {activeProgram
-            ? 'Browse other battle-tested templates or design a new one.'
-            : 'Browse battle-tested templates or build a one-off workout.'}
-        </Body>
-        <Button variant="secondary" fullWidth onPress={() => router.push('/programs')}>
-          Browse programs ▸
-        </Button>
-      </View>
+      {/* Programs shortcut — only rendered when the empty-state CTA isn't
+          already showing "Browse programs". Without this guard the empty
+          state and this section would both render the same button. */}
+      {(activeProgram || history.length > 0) && (
+        <>
+          <View className="px-5 py-6">
+            <Heading2 className="mb-3">Programs</Heading2>
+            <Body className="text-muted-fg dark:text-d-muted-fg mb-3">
+              {activeProgram
+                ? 'Browse other battle-tested templates or design a new one.'
+                : 'Browse battle-tested templates or build a one-off workout.'}
+            </Body>
+            <Button variant="secondary" fullWidth onPress={() => router.push('/programs')}>
+              Browse programs ▸
+            </Button>
+          </View>
 
-      <Rule />
+          <Rule />
+        </>
+      )}
 
       {/* Library shortcut */}
       <View className="px-5 py-6">

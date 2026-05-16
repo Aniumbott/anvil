@@ -7,7 +7,22 @@ service cloud.firestore {
       return request.auth != null && request.auth.uid == uid;
     }
 
-    // Global libraries: anyone signed-in reads; nobody writes
+    // Curated app library (equipment / exercises / programs / mobility).
+    // Public read so the app's background sync works for unauthenticated
+    // users too (cloud sync / auth is opt-in). Writes are admin-only via
+    // the seed script (scripts/seed-firestore.mjs) which uses the
+    // service-account SDK and bypasses these rules.
+    //
+    // Path shape: library/{version}/{collection}/{doc}
+    //   e.g. library/v1/equipment/barbell
+    //        library/v1/exercises/back-squat
+    match /library/{version}/{collection}/{doc} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Legacy global libraries (kept for backwards compat with older clients
+    // — current app reads from library/v1/* above)
     match /exercises_global/{exerciseId} {
       allow read: if request.auth != null;
       allow write: if false;
