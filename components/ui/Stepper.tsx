@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, View, type AccessibilityActionEvent } from 'react-native';
 import { NumL, Label } from './Text';
 import { MinusBrut, PlusBrut } from './icons/BrutalistIcons';
 import { cn } from '@/lib/utils';
@@ -21,6 +21,11 @@ export type StepperProps = {
   disabled?: boolean;
   className?: string;
 };
+
+/** Sanitize an Infinity-bounded value for accessibilityValue (which expects real numbers). */
+function safeBound(v: number): number | undefined {
+  return Number.isFinite(v) ? v : undefined;
+}
 
 /**
  * Brutalist stepper for fast set-logging.
@@ -59,18 +64,62 @@ export function Stepper({
     onChange(clamp(value + step));
   };
 
+  // Build accessibility actions for screen readers. TalkBack / VoiceOver
+  // expose an "adjustable" element with increment/decrement gestures + an
+  // optional custom action for the long-press keypad. The visual +/- buttons
+  // are hidden from a11y so SR users get one clean adjustable element
+  // instead of three nested buttons (the previous broken pattern).
+  const a11yActions = [
+    { name: 'increment', label: `increase by ${step}` },
+    { name: 'decrement', label: `decrease by ${step}` },
+    ...(onLongPressValue ? [{ name: 'activate', label: 'open keypad' }] : []),
+  ];
+  const handleA11yAction = (e: AccessibilityActionEvent) => {
+    switch (e.nativeEvent.actionName) {
+      case 'increment':
+        inc();
+        break;
+      case 'decrement':
+        dec();
+        break;
+      case 'activate':
+        if (onLongPressValue) {
+          haptic.medium();
+          onLongPressValue();
+        }
+        break;
+    }
+  };
+
   return (
-    <View className={cn('w-full', className)} accessibilityRole="adjustable">
+    <View
+      className={cn('w-full', className)}
+      accessibilityRole="adjustable"
+      accessibilityLabel={`${label ?? 'value'}${unit ? ` (${unit})` : ''}`}
+      accessibilityValue={{
+        min: safeBound(min),
+        max: safeBound(max),
+        now: value,
+        text: `${formatValue(value)}${unit ? ' ' + unit : ''}`,
+      }}
+      accessibilityActions={a11yActions}
+      onAccessibilityAction={handleA11yAction}
+      accessibilityState={{ disabled: Boolean(disabled) }}
+      accessibilityHint={onLongPressValue ? 'Long press the value to open the keypad.' : undefined}
+    >
       {label ? <Label className="mb-2">{label}</Label> : null}
       <View
         className={cn(
           'flex-row h-16 border-2 border-fg dark:border-d-border bg-surface dark:bg-d-surface',
           disabled && 'opacity-40',
         )}
+        // Hide the inner +/- + value Pressables from the a11y tree so SR
+        // users see ONE adjustable element (the outer View). Sighted users
+        // still get the visual buttons.
+        importantForAccessibility="no-hide-descendants"
+        accessibilityElementsHidden
       >
         <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`decrease ${label ?? 'value'} by ${step}`}
           disabled={disabled}
           onPress={dec}
           android_ripple={null}
@@ -79,8 +128,6 @@ export function Stepper({
           <MinusBrut size={24} color={colors.fg} strokeWidth={2.5} />
         </Pressable>
         <Pressable
-          accessibilityRole="text"
-          accessibilityLabel={`${label ?? 'value'} ${value}${unit ? ' ' + unit : ''}`}
           android_ripple={null}
           onLongPress={() => {
             if (onLongPressValue) {
@@ -96,8 +143,6 @@ export function Stepper({
           ) : null}
         </Pressable>
         <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`increase ${label ?? 'value'} by ${step}`}
           disabled={disabled}
           onPress={inc}
           android_ripple={null}

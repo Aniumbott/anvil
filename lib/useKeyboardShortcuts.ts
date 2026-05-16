@@ -1,5 +1,5 @@
-import { useEffect } from 'react';
-import { Platform } from 'react-native';
+import { useEffect, useState } from 'react';
+import { AccessibilityInfo, Platform } from 'react-native';
 
 /**
  * Map of keyboard shortcut → handler. Web-only — no-op on native.
@@ -13,8 +13,12 @@ import { Platform } from 'react-native';
  * The handler receives the original KeyboardEvent so it can call
  * preventDefault() / stopPropagation() if needed.
  *
- * Shortcuts are ignored when the focus is on an input, textarea, or
- * contenteditable element so typing doesn't trigger them.
+ * Shortcuts are ignored when:
+ *   - focus is on an input/textarea/contenteditable (typing doesn't trigger)
+ *   - a screen reader is active (Space/letters/arrows are SR-navigation keys)
+ *
+ * The SR gate prevents the session shortcuts (Space=log set, s=skip, arrows
+ * = adjust reps/weight) from colliding with TalkBack / VoiceOver navigation.
  */
 export type ShortcutMap = Record<string, (event: KeyboardEvent) => void>;
 
@@ -26,10 +30,32 @@ function isEditableTarget(t: EventTarget | null): boolean {
   return false;
 }
 
+function useScreenReaderEnabled(): boolean {
+  const [enabled, setEnabled] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    AccessibilityInfo.isScreenReaderEnabled()
+      .then((v) => {
+        if (alive) setEnabled(v);
+      })
+      .catch(() => {});
+    const sub = AccessibilityInfo.addEventListener('screenReaderChanged', (v) => {
+      if (alive) setEnabled(v);
+    });
+    return () => {
+      alive = false;
+      sub.remove();
+    };
+  }, []);
+  return enabled;
+}
+
 export function useKeyboardShortcuts(shortcuts: ShortcutMap, enabled = true): void {
+  const srEnabled = useScreenReaderEnabled();
+
   useEffect(() => {
     if (Platform.OS !== 'web') return;
-    if (!enabled) return;
+    if (!enabled || srEnabled) return;
     if (typeof window === 'undefined') return;
 
     const handler = (event: KeyboardEvent) => {
@@ -40,5 +66,5 @@ export function useKeyboardShortcuts(shortcuts: ShortcutMap, enabled = true): vo
 
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
-  }, [shortcuts, enabled]);
+  }, [shortcuts, enabled, srEnabled]);
 }

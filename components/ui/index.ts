@@ -9,6 +9,7 @@ export { Badge, type BadgeProps } from './Badge';
 export { BottomSheet, type BottomSheetProps } from './BottomSheet';
 export { Button, type ButtonProps } from './Button';
 export { Card, type CardProps } from './Card';
+export { CloseButton, type CloseButtonProps } from './CloseButton';
 export { EmptyState, type EmptyStateProps } from './EmptyState';
 export { Icon, type IconProps } from './Icon';
 export { Input, Field, type InputProps } from './Input';

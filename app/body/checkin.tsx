@@ -7,6 +7,7 @@ import {
   BodySm,
   Button,
   Caption,
+  CloseButton,
   Display,
   Heading2,
   Label,
@@ -16,7 +17,6 @@ import {
   Input,
   SegmentedControl,
 } from '@/components/ui';
-import { CloseBrut } from '@/components/ui/icons/BrutalistIcons';
 import { useBody, isoDate, type SorenessLevel } from '@/lib/store/body';
 import { useSettings } from '@/lib/settings';
 import { kgToLb, lbToKg } from '@/lib/units';
@@ -111,17 +111,7 @@ export default function CheckinScreen() {
       <Rule weight="thick" />
       <View className="px-5 py-3 flex-row items-center justify-between">
         <Caption>Daily check-in</Caption>
-        <Pressable
-          onPress={() => {
-            haptic.light();
-            router.back();
-          }}
-          android_ripple={null}
-          accessibilityLabel="Close"
-          className="p-1"
-        >
-          <CloseBrut size={22} color={colors.fg} strokeWidth={2.5} />
-        </Pressable>
+        <CloseButton />
       </View>
       <Rule />
 
@@ -201,39 +191,42 @@ export default function CheckinScreen() {
 
         <Rule />
 
-        {/* Soreness body map */}
+        {/* Soreness body map.
+            Diagrams stack vertically at 1.5× scale so individual muscle
+            tap targets are ~2.5× larger than the previous side-by-side
+            0.95× layout (where biceps / quads / forearms were ~10pt and
+            mis-taps were the norm). */}
         <View className="px-5 py-5 gap-3">
           <Heading2>Soreness</Heading2>
           <BodySm className="text-muted-fg dark:text-d-muted-fg">
             Tap a muscle to cycle: none → slight → moderate → severe → none.
           </BodySm>
 
-          <View className="items-center mt-2 py-2">
-            <View className="flex-row gap-4">
-              <View className="items-center">
-                <Body
-                  data={bodyData}
-                  gender="male"
-                  side="front"
-                  scale={0.95}
-                  colors={[colors.warning, colors.accent, colors.destructive]}
-                  border={colors.fg}
-                  onBodyPartPress={(part) => part.slug && cycleSoreness(part.slug)}
-                />
-                <Caption className="mt-2">Front</Caption>
-              </View>
-              <View className="items-center">
-                <Body
-                  data={bodyData}
-                  gender="male"
-                  side="back"
-                  scale={0.95}
-                  colors={[colors.warning, colors.accent, colors.destructive]}
-                  border={colors.fg}
-                  onBodyPartPress={(part) => part.slug && cycleSoreness(part.slug)}
-                />
-                <Caption className="mt-2">Back</Caption>
-              </View>
+          <View className="items-center mt-2 py-2 gap-4">
+            <View className="items-center">
+              <Body
+                data={bodyData}
+                gender="male"
+                side="front"
+                scale={1.5}
+                colors={[colors.warning, colors.accent, colors.destructive]}
+                border={colors.fg}
+                onBodyPartPress={(part) => part.slug && cycleSoreness(part.slug)}
+              />
+              <Caption className="mt-2">Front</Caption>
+            </View>
+            <Rule />
+            <View className="items-center">
+              <Body
+                data={bodyData}
+                gender="male"
+                side="back"
+                scale={1.5}
+                colors={[colors.warning, colors.accent, colors.destructive]}
+                border={colors.fg}
+                onBodyPartPress={(part) => part.slug && cycleSoreness(part.slug)}
+              />
+              <Caption className="mt-2">Back</Caption>
             </View>
           </View>
 
@@ -309,8 +302,9 @@ function ToggleChip({
       android_ripple={null}
       accessibilityRole="switch"
       accessibilityState={{ checked: on }}
-      accessibilityLabel={label}
-      className={`px-3 py-1 border-2 ${
+      accessibilityLabel={`${label}, ${on ? 'on' : 'off'}`}
+      hitSlop={{ top: 11, bottom: 11, left: 8, right: 8 }}
+      className={`px-4 py-2 min-h-[44px] min-w-[56px] items-center justify-center border-2 ${
         on ? 'bg-fg border-fg dark:bg-d-fg dark:border-d-fg' : 'bg-bg border-fg dark:bg-d-bg dark:border-d-fg'
       }`}
     >

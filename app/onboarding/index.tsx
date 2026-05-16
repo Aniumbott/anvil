@@ -484,18 +484,25 @@ function GoalsStep({
       </View>
       <Rule weight="thick" />
       <View className="px-5 py-6">
-        <View className="flex-row flex-wrap gap-2">
-          {GOAL_OPTIONS.map((g) => (
-            <Pressable
-              key={g.value}
-              onPress={() => toggle(g.value)}
-              android_ripple={null}
-            >
-              <Badge variant={goals.includes(g.value) ? 'accent' : 'default'}>
-                {g.label}
-              </Badge>
-            </Pressable>
-          ))}
+        <View className="flex-row flex-wrap gap-2" accessibilityRole="radiogroup">
+          {GOAL_OPTIONS.map((g) => {
+            const selected = goals.includes(g.value);
+            return (
+              <Pressable
+                key={g.value}
+                onPress={() => toggle(g.value)}
+                android_ripple={null}
+                accessibilityRole="checkbox"
+                accessibilityState={{ checked: selected }}
+                accessibilityLabel={`${g.label} goal`}
+                hitSlop={{ top: 6, bottom: 6, left: 4, right: 4 }}
+              >
+                <Badge variant={selected ? 'accent' : 'default'}>
+                  {g.label}
+                </Badge>
+              </Pressable>
+            );
+          })}
         </View>
       </View>
       <Rule weight="thick" />
@@ -597,14 +604,25 @@ function EquipmentStep({
       </View>
       <Rule weight="thick" />
       <View className="px-5 py-6">
-        <View className="flex-row flex-wrap gap-2">
-          {EQUIPMENT_PRESETS.map((eq) => (
-            <Pressable key={eq} onPress={() => toggle(eq)} android_ripple={null}>
-              <Badge variant={equipment.includes(eq) ? 'accent' : 'default'}>
-                {EQUIPMENT_LABELS[eq]}
-              </Badge>
-            </Pressable>
-          ))}
+        <View className="flex-row flex-wrap gap-2" accessibilityRole="radiogroup">
+          {EQUIPMENT_PRESETS.map((eq) => {
+            const selected = equipment.includes(eq);
+            return (
+              <Pressable
+                key={eq}
+                onPress={() => toggle(eq)}
+                android_ripple={null}
+                accessibilityRole="checkbox"
+                accessibilityState={{ checked: selected }}
+                accessibilityLabel={EQUIPMENT_LABELS[eq]}
+                hitSlop={{ top: 6, bottom: 6, left: 4, right: 4 }}
+              >
+                <Badge variant={selected ? 'accent' : 'default'}>
+                  {EQUIPMENT_LABELS[eq]}
+                </Badge>
+              </Pressable>
+            );
+          })}
         </View>
       </View>
       <Rule weight="thick" />

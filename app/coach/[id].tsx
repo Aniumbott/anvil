@@ -16,17 +16,15 @@ import {
   Rule,
   useToast,
 } from '@/components/ui';
-import { CloseBrut } from '@/components/ui/icons/BrutalistIcons';
+import { CloseButton } from '@/components/ui';
 import { COACH_SYSTEM_PROMPT, useCoach } from '@/lib/store/coach';
 import { generateStream, MissingGeminiKeyError } from '@/lib/gemini';
-import { buildAthleteContext } from '@/lib/agent/context';
-import { useColors } from '@/design/theme';
+import { buildAthleteContext, ContextNotReadyError } from '@/lib/agent/context';
 import { haptic } from '@/lib/haptics';
 
 export default function CoachThreadScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
-  const colors = useColors();
   const toast = useToast();
 
   const thread = useCoach((s) => (id ? s.getThread(id) : undefined));
@@ -68,15 +66,16 @@ export default function CoachThreadScreen() {
     const modelMsgId = addModelMessage(thread.id, true);
     setGenerating(true);
 
-    // Inject athlete context (profile, recent training, PRs) so the model can
-    // ground its response in the user's actual body. Context goes BEFORE the
-    // conversation so the model treats it as background, not chat history.
-    const context = buildAthleteContext();
-    const fullPrompt =
-      `${context}\n\n# CONVERSATION\n\n` +
-      `${conversationPrompt}${conversationPrompt ? '\n\n' : ''}Athlete: ${content}\n\nCoach:`;
-
     try {
+      // Inject athlete context (profile, recent training, PRs) so the model
+      // can ground its response in the user's actual body. Context goes
+      // BEFORE the conversation so the model treats it as background, not
+      // chat history. buildAthleteContext throws ContextNotReadyError if
+      // any source store is still rehydrating (cold start race); handled below.
+      const context = buildAthleteContext();
+      const fullPrompt =
+        `${context}\n\n# CONVERSATION\n\n` +
+        `${conversationPrompt}${conversationPrompt ? '\n\n' : ''}Athlete: ${content}\n\nCoach:`;
       const stream = generateStream(fullPrompt, {
         systemInstruction: COACH_SYSTEM_PROMPT,
       });
@@ -87,7 +86,9 @@ export default function CoachThreadScreen() {
       haptic.success();
     } catch (err) {
       let message = 'Coach call failed. Try again.';
-      if (err instanceof MissingGeminiKeyError) {
+      if (err instanceof ContextNotReadyError) {
+        message = 'Anvil is still loading your profile. Try again in a moment.';
+      } else if (err instanceof MissingGeminiKeyError) {
         message = 'Configure your Gemini key in Coach → Gemini key.';
       } else if (err instanceof Error) {
         message = err.message;
@@ -118,9 +119,7 @@ export default function CoachThreadScreen() {
         <Rule weight="thick" />
         <View className="px-5 py-3 flex-row items-center justify-between">
           <Caption>Coach</Caption>
-          <Pressable onPress={() => router.back()} android_ripple={null} accessibilityLabel="Close" className="p-1">
-            <CloseBrut size={22} color={colors.fg} strokeWidth={2.5} />
-          </Pressable>
+          <CloseButton hapticOnPress={null} />
         </View>
         <Rule />
         <View className="px-5 py-12 items-center">
@@ -160,17 +159,7 @@ export default function CoachThreadScreen() {
           >
             <Label>Delete</Label>
           </Pressable>
-          <Pressable
-            onPress={() => {
-              haptic.light();
-              router.back();
-            }}
-            android_ripple={null}
-            accessibilityLabel="Close"
-            className="p-1"
-          >
-            <CloseBrut size={22} color={colors.fg} strokeWidth={2.5} />
-          </Pressable>
+          <CloseButton />
         </View>
         <Rule />
 

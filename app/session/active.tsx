@@ -9,6 +9,7 @@ import {
   Button,
   Caption,
   Card,
+  CloseButton,
   Display,
   Heading2,
   Label,
@@ -20,10 +21,8 @@ import {
   RpePicker,
   PrFlash,
 } from '@/components/ui';
-import { CloseBrut } from '@/components/ui/icons/BrutalistIcons';
 import { useSession } from '@/lib/store/session';
 import { getExercise } from '@/lib/exerciseDb';
-import { useColors } from '@/design/theme';
 import { useSettings } from '@/lib/settings';
 import { formatWeight, kgToLb, lbToKg } from '@/lib/units';
 import { haptic } from '@/lib/haptics';
@@ -33,7 +32,6 @@ import { SwapExerciseSheet } from '@/components/SwapExerciseSheet';
 
 export default function ActiveSessionScreen() {
   const router = useRouter();
-  const colors = useColors();
   const weightUnit = useSettings((s) => s.units.weight);
 
   const active = useSession((s) => s.active);
@@ -205,17 +203,7 @@ export default function ActiveSessionScreen() {
       <Rule weight="thick" />
       <View className="px-5 py-3 flex-row items-center justify-between">
         <Caption>{active.workoutName}</Caption>
-        <Pressable
-          onPress={() => {
-            haptic.light();
-            router.back();
-          }}
-          android_ripple={null}
-          accessibilityLabel="Close active session"
-          className="p-1"
-        >
-          <CloseBrut size={22} color={colors.fg} strokeWidth={2.5} />
-        </Pressable>
+        <CloseButton label="Close active session" />
       </View>
       <Rule />
 
