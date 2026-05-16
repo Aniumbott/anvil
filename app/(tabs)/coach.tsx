@@ -10,12 +10,13 @@ import {
   Card,
   Display,
   Heading2,
+  IconActionChip,
   Label,
   NumMono,
   Rule,
   EmptyState,
 } from '@/components/ui';
-import { MessageBrut } from '@/components/ui/icons/BrutalistIcons';
+import { DesignBrut, KeyBrut, MessageBrut, PlateauBrut } from '@/components/ui/icons/BrutalistIcons';
 import { useCoach } from '@/lib/store/coach';
 import { readKey } from '@/lib/gemini';
 
@@ -70,27 +71,29 @@ export default function CoachScreen() {
           >
             Open conversations
           </Button>
-          <Button
-            variant="secondary"
-            fullWidth
-            onPress={() => router.push('/coach/design' as never)}
-          >
-            Design a program
-          </Button>
-          <Button
-            variant="secondary"
-            fullWidth
-            onPress={() => router.push('/coach/plateau' as never)}
-          >
-            Plateau check
-          </Button>
-          <Button
-            variant="secondary"
-            fullWidth
-            onPress={() => router.push('/coach/key' as never)}
-          >
-            Gemini key
-          </Button>
+          {/* Secondary actions compress into a single icon-chip row so the
+              primary CTA stays visually dominant. Each chip keeps a 1-word
+              label so the iconography doesn't have to carry all the meaning. */}
+          <View className="flex-row gap-3">
+            <IconActionChip
+              icon={DesignBrut}
+              label="Design"
+              accessibilityLabel="Design a program with AI"
+              onPress={() => router.push('/coach/design' as never)}
+            />
+            <IconActionChip
+              icon={PlateauBrut}
+              label="Plateau"
+              accessibilityLabel="Plateau check — diagnose stalled progression"
+              onPress={() => router.push('/coach/plateau' as never)}
+            />
+            <IconActionChip
+              icon={KeyBrut}
+              label="Key"
+              accessibilityLabel="Configure Gemini key"
+              onPress={() => router.push('/coach/key' as never)}
+            />
+          </View>
 
           {threads.length > 0 && (
             <>

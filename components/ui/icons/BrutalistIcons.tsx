@@ -198,3 +198,85 @@ export function MessageBrut({ size = 24, color = '#000', strokeWidth = 2 }: Brut
     </Svg>
   );
 }
+
+/**
+ * Inline: stretching figure (mobility routines).
+ *
+ * Same head/torso skeleton as BodyBrut but arms extended outward + up to read
+ * as a stretch/mobility pose at a glance.
+ */
+export function MobilityBrut({ size = 24, color = '#000', strokeWidth = 2 }: BrutIconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" stroke={color} strokeWidth={strokeWidth} {...baseProps}>
+      {/* Head */}
+      <Rect x="10" y="2" width="4" height="4" />
+      {/* Torso */}
+      <Rect x="9" y="7" width="6" height="6" />
+      {/* Arms extended up-and-out (stretch pose) */}
+      <Line x1="9" y1="8" x2="3" y2="3" />
+      <Line x1="15" y1="8" x2="21" y2="3" />
+      {/* Legs */}
+      <Line x1="10" y1="13" x2="8" y2="22" />
+      <Line x1="14" y1="13" x2="16" y2="22" />
+    </Svg>
+  );
+}
+
+/** Inline: ruler with tick marks (measurements / body composition). */
+export function MeasureBrut({ size = 24, color = '#000', strokeWidth = 2 }: BrutIconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" stroke={color} strokeWidth={strokeWidth} {...baseProps}>
+      <Rect x="2" y="9" width="20" height="6" />
+      <Line x1="5" y1="9" x2="5" y2="12" />
+      <Line x1="8" y1="9" x2="8" y2="11" />
+      <Line x1="11" y1="9" x2="11" y2="13" />
+      <Line x1="14" y1="9" x2="14" y2="11" />
+      <Line x1="17" y1="9" x2="17" y2="12" />
+      <Line x1="20" y1="9" x2="20" y2="13" />
+    </Svg>
+  );
+}
+
+/**
+ * Inline: stacked block diagram (program design).
+ *
+ * Three bars of varying width reading as "structured rows" — fits the
+ * "compose a program" mental model without needing a pencil/curve.
+ */
+export function DesignBrut({ size = 24, color = '#000', strokeWidth = 2 }: BrutIconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" stroke={color} strokeWidth={strokeWidth} {...baseProps}>
+      <Rect x="3" y="4" width="18" height="4" />
+      <Rect x="3" y="10" width="13" height="4" />
+      <Rect x="3" y="16" width="18" height="4" />
+    </Svg>
+  );
+}
+
+/**
+ * Inline: line chart with a plateau (stalled progression).
+ *
+ * Up → flat → up shape that maps directly to the plateau breaker agent's job.
+ */
+export function PlateauBrut({ size = 24, color = '#000', strokeWidth = 2 }: BrutIconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" stroke={color} strokeWidth={strokeWidth} {...baseProps}>
+      <Path d="M3 19 L7 19 L7 13 L17 13 L17 6 L21 6" />
+    </Svg>
+  );
+}
+
+/** Inline: skeleton key (Gemini key configuration). */
+export function KeyBrut({ size = 24, color = '#000', strokeWidth = 2 }: BrutIconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" stroke={color} strokeWidth={strokeWidth} {...baseProps}>
+      {/* Head — hollow square (brutalist: no circle) */}
+      <Rect x="3" y="9" width="6" height="6" />
+      {/* Shaft */}
+      <Line x1="9" y1="12" x2="21" y2="12" />
+      {/* Teeth */}
+      <Line x1="16" y1="12" x2="16" y2="16" />
+      <Line x1="20" y1="12" x2="20" y2="15" />
+    </Svg>
+  );
+}

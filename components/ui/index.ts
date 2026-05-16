@@ -12,6 +12,7 @@ export { Card, type CardProps } from './Card';
 export { CloseButton, type CloseButtonProps } from './CloseButton';
 export { EmptyState, type EmptyStateProps } from './EmptyState';
 export { Icon, type IconProps } from './Icon';
+export { IconActionChip, type IconActionChipProps } from './IconActionChip';
 export { Input, Field, type InputProps } from './Input';
 export { ListItem, type ListItemProps } from './ListItem';
 export { Rule, TickScale } from './Rule';

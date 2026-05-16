@@ -11,11 +11,12 @@ import {
   Card,
   Display,
   Heading2,
+  IconActionChip,
   Label,
   NumMono,
   Rule,
 } from '@/components/ui';
-import { PulseBrut } from '@/components/ui/icons/BrutalistIcons';
+import { MeasureBrut, MobilityBrut, PulseBrut } from '@/components/ui/icons/BrutalistIcons';
 import { useBody, isoDate } from '@/lib/store/body';
 import { useColors } from '@/design/theme';
 import { haptic } from '@/lib/haptics';
@@ -123,36 +124,25 @@ export default function BodyScreen() {
 
       <Rule />
 
-      {/* Mobility shortcut */}
+      {/* Secondary actions — compact icon-chip row instead of stacked full-
+          width buttons. Each chip keeps a 1-word visible label so the icon
+          isn't doing all the semantic work. */}
       <View className="px-5 py-6">
-        <Heading2 className="mb-3">Mobility</Heading2>
-        <Button
-          variant="secondary"
-          fullWidth
-          onPress={() => {
-            haptic.light();
-            router.push('/body/mobility' as never);
-          }}
-        >
-          Browse mobility routines
-        </Button>
-      </View>
-
-      <Rule />
-
-      {/* Measurements shortcut */}
-      <View className="px-5 py-6">
-        <Heading2 className="mb-3">Measurements</Heading2>
-        <Button
-          variant="secondary"
-          fullWidth
-          onPress={() => {
-            haptic.light();
-            router.push('/body/measurements' as never);
-          }}
-        >
-          Log body measurements
-        </Button>
+        <Heading2 className="mb-3">More</Heading2>
+        <View className="flex-row gap-3">
+          <IconActionChip
+            icon={MobilityBrut}
+            label="Mobility"
+            accessibilityLabel="Browse mobility routines"
+            onPress={() => router.push('/body/mobility' as never)}
+          />
+          <IconActionChip
+            icon={MeasureBrut}
+            label="Measure"
+            accessibilityLabel="Log body measurements"
+            onPress={() => router.push('/body/measurements' as never)}
+          />
+        </View>
       </View>
 
       {recent.length > 0 && (
