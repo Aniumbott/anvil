@@ -71,6 +71,10 @@ export type CompletedSession = {
 export type SessionState = {
   active: ActiveSession | null;
   history: CompletedSession[];
+  /** Flips true after AsyncStorage rehydrates. Gate hydration-sensitive
+   *  side-effects (e.g. AI context) on this — empty defaults before
+   *  rehydration would otherwise be silently fed to Gemini. */
+  _hasHydrated: boolean;
 
   // Lifecycle
   start: (draft: DraftWorkout) => void;
@@ -126,6 +130,7 @@ export const useSession = create<SessionState>()(
     (set, get) => ({
       active: null,
       history: emptyHistory,
+      _hasHydrated: false,
 
       start: (draft) => {
         const now = Date.now();
@@ -358,6 +363,10 @@ export const useSession = create<SessionState>()(
     {
       name: 'anvil.session',
       storage: createJSONStorage(() => AsyncStorage),
+      partialize: (s) => ({ active: s.active, history: s.history }),
+      onRehydrateStorage: () => (state) => {
+        if (state) state._hasHydrated = true;
+      },
     },
   ),
 );

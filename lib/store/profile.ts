@@ -32,6 +32,9 @@ export type Profile = {
 
 export type ProfileState = {
   profile: Profile;
+  /** Flips true after AsyncStorage rehydrates. Required so AI agents don't
+   *  build athlete context from empty defaults during the rehydration race. */
+  _hasHydrated: boolean;
   setProfile: (patch: Partial<Profile>) => void;
   clear: () => void;
 };
@@ -40,6 +43,7 @@ export const useProfile = create<ProfileState>()(
   persist(
     (set) => ({
       profile: {},
+      _hasHydrated: false,
 
       setProfile: (patch) =>
         set((s) => ({
@@ -51,6 +55,10 @@ export const useProfile = create<ProfileState>()(
     {
       name: 'anvil.profile',
       storage: createJSONStorage(() => AsyncStorage),
+      partialize: (s) => ({ profile: s.profile }),
+      onRehydrateStorage: () => (state) => {
+        if (state) state._hasHydrated = true;
+      },
     },
   ),
 );

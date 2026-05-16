@@ -47,6 +47,33 @@ export class GeminiEmptyResponseError extends Error {
   }
 }
 
+/**
+ * Thrown when a Gemini call doesn't return within GEMINI_TIMEOUT_MS.
+ *
+ * The orphaned underlying request may still complete in the background and
+ * consume quota; we accept that tradeoff to keep the UI from hanging
+ * indefinitely on stalled networks.
+ */
+export class GeminiTimeoutError extends Error {
+  constructor(ms: number) {
+    super(`Gemini call timed out after ${Math.round(ms / 1000)}s.`);
+    this.name = 'GeminiTimeoutError';
+  }
+}
+
+/** 30 s is generous for `gemini-2.5-flash-lite` even on poor mobile networks. */
+const GEMINI_TIMEOUT_MS = 30_000;
+
+function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new GeminiTimeoutError(ms)), ms);
+  });
+  return Promise.race([p, timeout]).finally(() => {
+    if (timer) clearTimeout(timer);
+  }) as Promise<T>;
+}
+
 function extractFinishReason(response: { candidates?: Array<{ finishReason?: unknown }> } | undefined): string | undefined {
   const r = response?.candidates?.[0]?.finishReason;
   return typeof r === 'string' ? r : undefined;
@@ -133,7 +160,10 @@ async function getClient(): Promise<GoogleGenAI> {
 export async function generate(prompt: string, modelOverride?: GeminiModel): Promise<string> {
   const ai = await getClient();
   const model = modelOverride ?? (await getPreferredModel());
-  const response = await ai.models.generateContent({ model, contents: prompt });
+  const response = await withTimeout(
+    ai.models.generateContent({ model, contents: prompt }),
+    GEMINI_TIMEOUT_MS,
+  );
   const text = response.text ?? '';
   if (!text.trim()) {
     throw new GeminiEmptyResponseError(extractFinishReason(response));
@@ -224,10 +254,13 @@ function getOnboardingClient(): GoogleGenAI {
  */
 export async function generateOnboarding(prompt: string): Promise<string> {
   const ai = getOnboardingClient();
-  const response = await ai.models.generateContent({
-    model: 'gemini-2.5-flash-lite',
-    contents: prompt,
-  });
+  const response = await withTimeout(
+    ai.models.generateContent({
+      model: 'gemini-2.5-flash-lite',
+      contents: prompt,
+    }),
+    GEMINI_TIMEOUT_MS,
+  );
   const text = response.text ?? '';
   if (!text.trim()) {
     throw new GeminiEmptyResponseError(extractFinishReason(response));

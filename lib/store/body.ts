@@ -60,6 +60,9 @@ export type BodyState = {
   checkins: Record<string, DailyCheckin>;
   measurements: Record<string, Measurements>;
   mobility: MobilityEntry[];
+  /** Flips true after AsyncStorage rehydrates. Required so AI agents don't
+   *  read empty check-ins / mobility log during the rehydration race. */
+  _hasHydrated: boolean;
 
   saveCheckin: (input: Omit<DailyCheckin, 'createdAt' | 'recoveryScore'>) => void;
   getCheckin: (date: string) => DailyCheckin | undefined;
@@ -104,6 +107,7 @@ export const useBody = create<BodyState>()(
       checkins: {},
       measurements: {},
       mobility: [],
+      _hasHydrated: false,
 
       saveCheckin: (input) => {
         const recoveryScore = computeRecoveryScore(input);
@@ -150,6 +154,14 @@ export const useBody = create<BodyState>()(
     {
       name: 'anvil.body',
       storage: createJSONStorage(() => AsyncStorage),
+      partialize: (s) => ({
+        checkins: s.checkins,
+        measurements: s.measurements,
+        mobility: s.mobility,
+      }),
+      onRehydrateStorage: () => (state) => {
+        if (state) state._hasHydrated = true;
+      },
     },
   ),
 );

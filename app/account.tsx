@@ -28,26 +28,36 @@ import {
   NotSignedInError,
 } from '@/lib/sync';
 
+type MetaState =
+  | { kind: 'loading' }
+  | { kind: 'empty' }
+  | { kind: 'present'; meta: CloudBackupMeta }
+  | { kind: 'error'; message: string };
+
 export default function AccountScreen() {
   const router = useRouter();
   const colors = useColors();
   const toast = useToast();
-  const { user, configured } = useAuth();
+  const { user, configured, authError } = useAuth();
   const { signIn, signingIn, error: signInError, ready, missingClientId } = useGoogleSignIn();
 
-  const [meta, setMeta] = useState<CloudBackupMeta | null | undefined>(undefined);
+  const [meta, setMeta] = useState<MetaState>({ kind: 'loading' });
   const [working, setWorking] = useState(false);
 
   const refreshMeta = useCallback(async () => {
     if (!user) {
-      setMeta(null);
+      setMeta({ kind: 'empty' });
       return;
     }
+    setMeta({ kind: 'loading' });
     try {
       const m = await fetchBackupMeta();
-      setMeta(m);
-    } catch {
-      setMeta(null);
+      setMeta(m ? { kind: 'present', meta: m } : { kind: 'empty' });
+    } catch (e) {
+      setMeta({
+        kind: 'error',
+        message: e instanceof Error ? e.message : 'Could not read backup.',
+      });
     }
   }, [user]);
 
@@ -67,7 +77,7 @@ export default function AccountScreen() {
     try {
       haptic.medium();
       await signOut();
-      setMeta(null);
+      setMeta({ kind: 'empty' });
       toast.show({ kind: 'info', message: 'Signed out.' });
     } catch (e) {
       haptic.error();
@@ -82,7 +92,7 @@ export default function AccountScreen() {
     setWorking(true);
     try {
       const m = await backupToCloud();
-      setMeta(m);
+      setMeta({ kind: 'present', meta: m });
       haptic.success();
       toast.show({
         kind: 'success',
@@ -118,6 +128,14 @@ export default function AccountScreen() {
       setWorking(false);
     }
   };
+
+  // Surface auth setup errors as toasts (e.g. invalid Firebase config keys).
+  useEffect(() => {
+    if (authError) {
+      haptic.error();
+      toast.show({ kind: 'error', message: `Auth setup: ${authError}` });
+    }
+  }, [authError, toast]);
 
   if (!configured) {
     return (
@@ -263,31 +281,41 @@ export default function AccountScreen() {
             {/* Backup */}
             <View className="px-5 py-6">
               <Heading2 className="mb-3">Cloud backup</Heading2>
-              {meta ? (
+              {meta.kind === 'present' ? (
                 <Card variant="default" className="p-4">
                   <View className="flex-row items-baseline justify-between">
                     <Label>Last backup</Label>
                     <NumMono>
-                      {meta.uploadedAt ? formatDate(meta.uploadedAt) : '—'}
+                      {meta.meta.uploadedAt ? formatDate(meta.meta.uploadedAt) : '—'}
                     </NumMono>
                   </View>
                   <View className="flex-row items-baseline justify-between mt-2">
                     <Label>Sessions</Label>
-                    <NumMono>{meta.sessionsCount}</NumMono>
+                    <NumMono>{meta.meta.sessionsCount}</NumMono>
                   </View>
                   <View className="flex-row items-baseline justify-between mt-2">
                     <Label>Check-ins</Label>
-                    <NumMono>{meta.checkinsCount}</NumMono>
+                    <NumMono>{meta.meta.checkinsCount}</NumMono>
                   </View>
                   <View className="flex-row items-baseline justify-between mt-2">
                     <Label>Size</Label>
-                    <NumMono>{formatBytes(meta.byteSize)}</NumMono>
+                    <NumMono>{formatBytes(meta.meta.byteSize)}</NumMono>
                   </View>
                 </Card>
-              ) : meta === null ? (
+              ) : meta.kind === 'empty' ? (
                 <Body className="text-muted-fg dark:text-d-muted-fg">
                   No backup yet. Tap Backup now to upload current state.
                 </Body>
+              ) : meta.kind === 'error' ? (
+                <Card variant="default" className="p-4">
+                  <Caption className="text-accent mb-1">COULD NOT READ BACKUP</Caption>
+                  <BodySm>{meta.message}</BodySm>
+                  <View className="mt-3">
+                    <Button variant="secondary" fullWidth onPress={refreshMeta}>
+                      Retry
+                    </Button>
+                  </View>
+                </Card>
               ) : (
                 <Body className="text-muted-fg dark:text-d-muted-fg">Loading…</Body>
               )}
@@ -301,14 +329,18 @@ export default function AccountScreen() {
                   disabled={working}
                   onPress={onBackup}
                 >
-                  {working ? 'Working…' : meta ? 'Back up again' : 'Backup now'}
+                  {working
+                    ? 'Working…'
+                    : meta.kind === 'present'
+                      ? 'Back up again'
+                      : 'Backup now'}
                 </Button>
                 <Button
                   variant="secondary"
                   fullWidth
                   hapticOnPress={null}
                   loading={working}
-                  disabled={working || !meta}
+                  disabled={working || meta.kind !== 'present'}
                   onPress={onRestore}
                 >
                   Restore from cloud

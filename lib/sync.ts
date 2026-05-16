@@ -4,6 +4,7 @@ import {
   serverTimestamp,
   setDoc,
 } from 'firebase/firestore';
+import { z } from 'zod';
 import { getAuthInstance, getFirestoreInstance } from '@/lib/firebase';
 import { buildExport, type ExportPayload } from '@/lib/export';
 import { useSettings } from '@/lib/settings';
@@ -95,8 +96,61 @@ export async function fetchBackupMeta(): Promise<CloudBackupMeta | null> {
 }
 
 /**
+ * Permissive structural schema for ExportPayload.
+ *
+ * We don't deeply validate every nested object — buildExport's TS types are
+ * the source of truth — but we DO want a hard guarantee that the top-level
+ * shape is right before we let it overwrite local data. A corrupt, partial,
+ * or hand-edited cloud doc would otherwise silently wipe valid local stores.
+ *
+ * Nested values are typed as `any`/`unknown` (or permissive records) so
+ * older schema versions still restore — we'd rather load a v1 backup that's
+ * missing the `profile` field than refuse to restore at all.
+ */
+const ExportPayloadSchema = z
+  .object({
+    exportedAt: z.string(),
+    schemaVersion: z.number(),
+    settings: z
+      .object({
+        hapticsEnabled: z.boolean().optional(),
+        units: z
+          .object({
+            weight: z.enum(['kg', 'lb']),
+            distance: z.enum(['km', 'mi']),
+          })
+          .optional(),
+      })
+      .passthrough(),
+    profile: z.unknown().optional(),
+    session: z.object({
+      active: z.unknown().nullable(),
+      history: z.array(z.unknown()),
+    }),
+    workoutBuilder: z.object({ draft: z.unknown().nullable() }),
+    programs: z.object({ activeProgramId: z.string().nullable() }),
+    body: z.object({
+      checkins: z.record(z.string(), z.unknown()),
+      measurements: z.record(z.string(), z.unknown()),
+      mobility: z.array(z.unknown()),
+    }),
+    cardio: z.object({ sessions: z.array(z.unknown()) }),
+    coach: z.object({ threads: z.array(z.unknown()) }),
+  })
+  .passthrough();
+
+export class CorruptBackupError extends Error {
+  constructor(details: string) {
+    super(`Cloud backup is malformed and was not applied. ${details}`);
+    this.name = 'CorruptBackupError';
+  }
+}
+
+/**
  * Restore from cloud. Overwrites every local store. Returns the payload that
- * was applied. Throws if no backup exists.
+ * was applied. Throws if no backup exists, the payload fails structural
+ * validation, or any store mutation throws — in which case all stores are
+ * rolled back to their pre-restore state.
  */
 export async function restoreFromCloud(): Promise<ExportPayload> {
   const uid = currentUid();
@@ -104,32 +158,83 @@ export async function restoreFromCloud(): Promise<ExportPayload> {
   const path = BACKUP_DOC_PATH(uid);
   const snap = await getDoc(doc(db, path[0], path[1], path[2], path[3]));
   if (!snap.exists()) throw new Error('No backup found in the cloud.');
-  const data = snap.data() as { payload: ExportPayload };
-  const p = data.payload;
+  const data = snap.data() as { payload: unknown };
 
-  // Apply payload to each store. Zustand's `setState` triggers persist
-  // middleware which writes through to AsyncStorage.
-  useSettings.setState({
-    hapticsEnabled: p.settings.hapticsEnabled,
-    units: p.settings.units,
-  });
-  // Profile was added in schema v2; older backups may not have it.
-  if (p.profile) {
-    useProfile.setState({ profile: p.profile });
+  // 1. Validate before touching any store. Bad payload → no mutation at all.
+  const parsed = ExportPayloadSchema.safeParse(data.payload);
+  if (!parsed.success) {
+    const summary = parsed.error.issues
+      .slice(0, 3)
+      .map((i) => `${i.path.join('.') || '<root>'}: ${i.message}`)
+      .join('; ');
+    throw new CorruptBackupError(summary);
   }
-  useSession.setState({
-    active: p.session.active,
-    history: p.session.history,
-  });
-  useWorkoutBuilder.setState({ draft: p.workoutBuilder.draft });
-  usePrograms.setState({ activeProgramId: p.programs.activeProgramId });
-  useBody.setState({
-    checkins: p.body.checkins,
-    measurements: p.body.measurements,
-    mobility: p.body.mobility,
-  });
-  useCardio.setState({ sessions: p.cardio.sessions });
-  useCoach.setState({ threads: p.coach.threads });
+  const p = parsed.data as unknown as ExportPayload;
+
+  // 2. Snapshot every store field we're about to overwrite, so a partial
+  //    failure mid-apply can be rolled back atomically.
+  const snapshot = {
+    hapticsEnabled: useSettings.getState().hapticsEnabled,
+    units: useSettings.getState().units,
+    profile: useProfile.getState().profile,
+    sessionActive: useSession.getState().active,
+    sessionHistory: useSession.getState().history,
+    builderDraft: useWorkoutBuilder.getState().draft,
+    activeProgramId: usePrograms.getState().activeProgramId,
+    bodyCheckins: useBody.getState().checkins,
+    bodyMeasurements: useBody.getState().measurements,
+    bodyMobility: useBody.getState().mobility,
+    cardioSessions: useCardio.getState().sessions,
+    coachThreads: useCoach.getState().threads,
+  };
+
+  try {
+    useSettings.setState({
+      hapticsEnabled: p.settings.hapticsEnabled,
+      units: p.settings.units,
+    });
+    if (p.profile) {
+      useProfile.setState({ profile: p.profile });
+    }
+    useSession.setState({
+      active: p.session.active,
+      history: p.session.history,
+    });
+    useWorkoutBuilder.setState({ draft: p.workoutBuilder.draft });
+    usePrograms.setState({ activeProgramId: p.programs.activeProgramId });
+    useBody.setState({
+      checkins: p.body.checkins,
+      measurements: p.body.measurements,
+      mobility: p.body.mobility,
+    });
+    useCardio.setState({ sessions: p.cardio.sessions });
+    useCoach.setState({ threads: p.coach.threads });
+  } catch (e) {
+    // Roll back atomically — if any store mutation throws (extremely rare
+    // with Zustand, but defensive), we restore every prior value so the
+    // user isn't left with a half-restored device.
+    useSettings.setState({
+      hapticsEnabled: snapshot.hapticsEnabled,
+      units: snapshot.units,
+    });
+    useProfile.setState({ profile: snapshot.profile });
+    useSession.setState({
+      active: snapshot.sessionActive,
+      history: snapshot.sessionHistory,
+    });
+    useWorkoutBuilder.setState({ draft: snapshot.builderDraft });
+    usePrograms.setState({ activeProgramId: snapshot.activeProgramId });
+    useBody.setState({
+      checkins: snapshot.bodyCheckins,
+      measurements: snapshot.bodyMeasurements,
+      mobility: snapshot.bodyMobility,
+    });
+    useCardio.setState({ sessions: snapshot.cardioSessions });
+    useCoach.setState({ threads: snapshot.coachThreads });
+    throw new Error(
+      `Restore failed mid-apply and was rolled back: ${e instanceof Error ? e.message : String(e)}`,
+    );
+  }
 
   return p;
 }

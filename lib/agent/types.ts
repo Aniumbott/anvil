@@ -15,6 +15,8 @@ export type AgentError =
   | { kind: 'validation'; details: string }
   | { kind: 'network'; details: string }
   | { kind: 'safety-block'; details?: string }
+  | { kind: 'timeout'; details?: string }
+  | { kind: 'not-ready'; details?: string }
   | { kind: 'unknown'; details: string };
 
 export function errorToMessage(e: AgentError): string {
@@ -31,6 +33,10 @@ export function errorToMessage(e: AgentError): string {
       return e.details
         ? `Gemini declined to answer (${e.details}). Try rephrasing.`
         : 'Gemini declined to answer this request. Try rephrasing.';
+    case 'timeout':
+      return e.details ?? 'Gemini took too long to respond. Try again.';
+    case 'not-ready':
+      return e.details ?? 'Anvil is still loading. Try again in a moment.';
     case 'unknown':
       return e.details;
   }

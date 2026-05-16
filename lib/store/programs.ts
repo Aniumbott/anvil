@@ -19,6 +19,9 @@ export type ProgramsState = {
   activeProgramId: string | null;
   /** AI-generated or user-authored programs. Read-write. */
   savedPrograms: Program[];
+  /** Flips true after AsyncStorage rehydrates. Required so AI agents don't
+   *  see a null activeProgramId during the rehydration race. */
+  _hasHydrated: boolean;
 
   setActive: (id: string | null) => void;
   addSavedProgram: (p: Program) => void;
@@ -31,6 +34,7 @@ export const usePrograms = create<ProgramsState>()(
     (set) => ({
       activeProgramId: null,
       savedPrograms: [],
+      _hasHydrated: false,
 
       setActive: (id) => set({ activeProgramId: id }),
 
@@ -55,6 +59,13 @@ export const usePrograms = create<ProgramsState>()(
     {
       name: 'anvil.programs',
       storage: createJSONStorage(() => AsyncStorage),
+      partialize: (s) => ({
+        activeProgramId: s.activeProgramId,
+        savedPrograms: s.savedPrograms,
+      }),
+      onRehydrateStorage: () => (state) => {
+        if (state) state._hasHydrated = true;
+      },
     },
   ),
 );

@@ -35,11 +35,16 @@ export type AuthState = {
   /** null = signed out. undefined = state still hydrating. */
   user: User | null | undefined;
   configured: boolean;
+  /** Set when Firebase config keys are present but auth setup throws (e.g.
+   *  invalid authDomain, expired API key). Lets the UI distinguish a
+   *  "Firebase not configured" empty state from a misconfigured one. */
+  authError: string | null;
 };
 
 /** Subscribes to Firebase Auth state changes. Safe to call when Firebase isn't configured. */
 export function useAuth(): AuthState {
   const [user, setUser] = useState<User | null | undefined>(undefined);
+  const [authError, setAuthError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!isFirebaseConfigured()) {
@@ -48,15 +53,23 @@ export function useAuth(): AuthState {
     }
     try {
       const auth = getAuthInstance();
-      const unsub = onAuthStateChanged(auth, (u) => setUser(u));
+      const unsub = onAuthStateChanged(
+        auth,
+        (u) => setUser(u),
+        (err) => {
+          setUser(null);
+          setAuthError(err.message);
+        },
+      );
       return unsub;
-    } catch {
+    } catch (e) {
       setUser(null);
+      setAuthError(e instanceof Error ? e.message : 'Firebase auth unavailable.');
       return;
     }
   }, []);
 
-  return { user, configured: isFirebaseConfigured() };
+  return { user, configured: isFirebaseConfigured(), authError };
 }
 
 /**

@@ -1,7 +1,12 @@
 import { type ZodTypeAny } from 'zod';
-import { generate, GeminiEmptyResponseError, MissingGeminiKeyError } from '@/lib/gemini';
+import {
+  generate,
+  GeminiEmptyResponseError,
+  GeminiTimeoutError,
+  MissingGeminiKeyError,
+} from '@/lib/gemini';
 import { COACH_SYSTEM_PROMPT } from '@/lib/prompts/coach';
-import { buildAthleteContext } from '@/lib/agent/context';
+import { buildAthleteContext, ContextNotReadyError } from '@/lib/agent/context';
 import type { AgentError } from '@/lib/agent/types';
 
 /**
@@ -38,9 +43,17 @@ export type RunAgentParams = {
 export async function runAgent<T>(params: RunAgentParams): Promise<RunAgentResult<T>> {
   const includeContext = params.includeAthleteContext ?? true;
 
-  const fullPrompt = includeContext
-    ? `${buildAthleteContext()}\n\n# TASK\n\n${params.prompt}\n\nRespond with ONLY valid JSON matching the response schema. No markdown fences. No commentary outside JSON.`
-    : `${params.prompt}\n\nRespond with ONLY valid JSON matching the response schema. No markdown fences. No commentary outside JSON.`;
+  let fullPrompt: string;
+  try {
+    fullPrompt = includeContext
+      ? `${buildAthleteContext()}\n\n# TASK\n\n${params.prompt}\n\nRespond with ONLY valid JSON matching the response schema. No markdown fences. No commentary outside JSON.`
+      : `${params.prompt}\n\nRespond with ONLY valid JSON matching the response schema. No markdown fences. No commentary outside JSON.`;
+  } catch (e) {
+    if (e instanceof ContextNotReadyError) {
+      return { ok: false, error: { kind: 'not-ready', details: e.message } };
+    }
+    throw e;
+  }
 
   let raw: string;
   try {
@@ -56,6 +69,9 @@ export async function runAgent<T>(params: RunAgentParams): Promise<RunAgentResul
     }
     if (e instanceof GeminiEmptyResponseError) {
       return { ok: false, error: { kind: 'safety-block', details: e.finishReason } };
+    }
+    if (e instanceof GeminiTimeoutError) {
+      return { ok: false, error: { kind: 'timeout', details: e.message } };
     }
     if (e instanceof Error) {
       if (/quota|rate|429/i.test(e.message)) {
