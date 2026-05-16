@@ -81,6 +81,11 @@ export default function CoachThreadScreen() {
       });
       for await (const chunk of stream) {
         appendToModelMessage(thread.id, modelMsgId, chunk);
+        // Yield to the JS render loop between chunks. Without this, rapid
+        // Gemini chunks batch into a single React render and the message
+        // appears "all at once" even when the network stream is incremental.
+        // Adds < 1 ms latency per chunk and makes streaming visibly stream.
+        await new Promise((resolve) => setTimeout(resolve, 0));
       }
       finishModelMessage(thread.id, modelMsgId);
       haptic.success();
@@ -188,7 +193,11 @@ export default function CoachThreadScreen() {
                   {`${new Date(m.createdAt).getHours().toString().padStart(2, '0')}:${new Date(m.createdAt).getMinutes().toString().padStart(2, '0')}`}
                 </NumMono>
                 {m.pending ? (
-                  <Badge className="ml-2">Streaming…</Badge>
+                  // Honest labels: nothing has streamed yet → "Thinking…",
+                  // bytes are arriving → "Replying…". The previous label
+                  // ("Streaming…") implied a continuous trickle even when
+                  // the message was about to land in a single render.
+                  <Badge className="ml-2">{m.content ? 'Replying…' : 'Thinking…'}</Badge>
                 ) : m.error ? (
                   <Badge variant="destructive" className="ml-2">
                     Error
@@ -202,7 +211,9 @@ export default function CoachThreadScreen() {
                     : 'bg-bg border-fg dark:bg-d-bg dark:border-d-fg'
                 }`}
               >
-                <Body>{m.error ?? m.content ?? ''}</Body>
+                {/* Trailing block caret while pending — visible feedback the
+                    model is still writing even between chunks. */}
+                <Body>{m.error ?? `${m.content ?? ''}${m.pending ? '▌' : ''}`}</Body>
               </View>
             </View>
           ))}

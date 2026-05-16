@@ -840,6 +840,18 @@ function GlossaryStep({ onContinue }: { onContinue: () => void }) {
             <BodySm>{t.def}</BodySm>
           </Card>
         ))}
+        {/* Anchor to the Coach so the athlete knows there's always an
+            in-app expert to fall back on — for training questions AND
+            "how do I X" questions about Anvil itself. */}
+        <Card variant="default" className="p-3 border-accent dark:border-d-accent">
+          <Caption className="text-accent dark:text-d-accent mb-1">ASK THE COACH</Caption>
+          <BodySm>
+            Stuck on anything — a lift you've never tried, a stalled PR, a
+            macro target, or even how a screen in Anvil works? The{' '}
+            <Label>Coach</Label> tab knows the whole app and your training
+            history. Open it and ask.
+          </BodySm>
+        </Card>
       </View>
       <Rule weight="thick" />
       <View className="px-5 py-6">
