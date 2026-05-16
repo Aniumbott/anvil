@@ -101,7 +101,11 @@ export default function CardioIntervalTimerScreen() {
   };
 
   return (
-    <Screen scroll={false}>
+    // Screen defaults to scroll=true. We explicitly opt-in here because the
+    // Setup section (3 steppers + total) pushes total content past the
+    // viewport on most phones — without scrolling, the Start / Pause / Reset
+    // buttons get cut off below the fold.
+    <Screen>
       <Rule weight="thick" />
       <View className="px-5 py-3 flex-row items-center justify-between">
         <Caption>Interval timer</Caption>

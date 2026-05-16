@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { View, ScrollView } from 'react-native';
+import { View, ScrollView, Linking } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Screen } from '@/components/layout/Screen';
 import {
@@ -231,27 +231,80 @@ export default function AccountScreen() {
             >
               Sign out
             </Button>
-          ) : (
+          ) : missingClientId ? (
+            // Android/iOS without the OAuth Web Client ID configured.
+            // Web sign-in uses Firebase's popup and doesn't need this var,
+            // but native (Expo Go included) needs an explicit Web Client ID
+            // from Google Cloud / Firebase. We surface the full setup path
+            // inline so the user doesn't have to leave the app to find it.
+            //
+            // Sign-in is OPTIONAL — Anvil works fully offline. We frame it
+            // that way so the user doesn't feel blocked.
             <>
-              <Button
-                variant="primary"
-                size="lg"
-                fullWidth
-                hapticOnPress={null}
-                loading={signingIn}
-                disabled={!ready || signingIn || missingClientId}
-                onPress={signIn}
-              >
-                {signingIn ? 'Signing in…' : 'Sign in with Google'}
-              </Button>
-              {missingClientId && (
-                <BodySm className="text-destructive dark:text-d-destructive">
-                  Native Google sign-in needs EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID in .env.local.
-                  Find it in Firebase Console → Authentication → Sign-in method → Google →
-                  Web SDK configuration. Web sign-in works without it.
+              <Card variant="default" className="p-4">
+                <Caption className="text-accent dark:text-d-accent mb-2">
+                  ANDROID SIGN-IN SETUP
+                </Caption>
+                <BodySm className="mb-3">
+                  Anvil's native Google sign-in needs your Firebase Web Client ID
+                  — a one-time setup. Cloud backup is optional; everything else
+                  works offline without an account.
                 </BodySm>
-              )}
+                <View className="gap-2 mb-3">
+                  <BodySm className="text-muted-fg dark:text-d-muted-fg">
+                    1. Firebase Console → Authentication → Sign-in method → Google → enable + save.
+                  </BodySm>
+                  <BodySm className="text-muted-fg dark:text-d-muted-fg">
+                    2. Under "Web SDK configuration", copy the Web client ID
+                    (format: <Label>123-abc.apps.googleusercontent.com</Label>).
+                  </BodySm>
+                  <BodySm className="text-muted-fg dark:text-d-muted-fg">
+                    3. Add this line to .env.local at the project root:
+                  </BodySm>
+                  <View className="bg-surface dark:bg-d-surface border-2 border-fg dark:border-d-fg px-3 py-2">
+                    <NumMono className="text-num-mono">
+                      EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID=&lt;your-id&gt;
+                    </NumMono>
+                  </View>
+                  <BodySm className="text-muted-fg dark:text-d-muted-fg mt-1">
+                    4. Restart Expo with cache cleared so the bundle picks up
+                    the new value:
+                  </BodySm>
+                  <View className="bg-surface dark:bg-d-surface border-2 border-fg dark:border-d-fg px-3 py-2">
+                    <NumMono className="text-num-mono">npx expo start -c</NumMono>
+                  </View>
+                </View>
+                <Button
+                  variant="secondary"
+                  fullWidth
+                  hapticOnPress="light"
+                  onPress={() => {
+                    haptic.light();
+                    void Linking.openURL(
+                      'https://console.firebase.google.com/',
+                    );
+                  }}
+                >
+                  Open Firebase Console ↗
+                </Button>
+              </Card>
+              <BodySm className="text-muted-fg dark:text-d-muted-fg text-center mt-1">
+                On web? Sign-in works without setup — open Anvil in a browser
+                and tap Sign in with Google there.
+              </BodySm>
             </>
+          ) : (
+            <Button
+              variant="primary"
+              size="lg"
+              fullWidth
+              hapticOnPress={null}
+              loading={signingIn}
+              disabled={!ready || signingIn}
+              onPress={signIn}
+            >
+              {signingIn ? 'Signing in…' : 'Sign in with Google'}
+            </Button>
           )}
         </View>
 

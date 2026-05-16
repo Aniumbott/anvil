@@ -245,25 +245,29 @@ export default function CheckinScreen() {
             Tap a muscle chip below to cycle: none → slight → moderate → severe → none. The diagram updates to match.
           </BodySm>
 
-          <View className="items-center mt-2 py-2 gap-4">
-            <View className="items-center" pointerEvents="none">
+          {/* Diagrams are visual-only now — selection lives in the chip
+              grid below — so we can compact the layout horizontally again.
+              Side-by-side at scale 1.0 reads as a single anatomical preview
+              card; the chips immediately below it become the primary
+              interaction surface. */}
+          <View className="flex-row items-start justify-around mt-2 py-2 gap-4" pointerEvents="none">
+            <View className="items-center">
               <Body
                 data={bodyData}
                 gender="male"
                 side="front"
-                scale={1.5}
+                scale={1.0}
                 colors={[colors.warning, colors.accent, colors.destructive]}
                 border={colors.fg}
               />
               <Caption className="mt-2">Front</Caption>
             </View>
-            <Rule />
-            <View className="items-center" pointerEvents="none">
+            <View className="items-center">
               <Body
                 data={bodyData}
                 gender="male"
                 side="back"
-                scale={1.5}
+                scale={1.0}
                 colors={[colors.warning, colors.accent, colors.destructive]}
                 border={colors.fg}
               />
