@@ -21,6 +21,7 @@ import { syncLibrary } from '@/lib/repo/library';
 import { isFirebaseConfigured } from '@/lib/firebase';
 import { useProfile } from '@/lib/store/profile';
 import { useOnboarding } from '@/lib/store/onboarding';
+import { useOnboardingUsage } from '@/lib/store/onboardingUsage';
 import { haptic } from '@/lib/haptics';
 
 const HAPTIC_OPTIONS: ReadonlyArray<{ value: 'on' | 'off'; label: string }> = [
@@ -98,6 +99,11 @@ export default function YouScreen() {
     }
     haptic.medium();
     resetOnboarding();
+    // Also reset the shared onboarding-AI usage cap so the user gets a
+    // fresh "Generate" run instead of being stuck on "AI CAP REACHED"
+    // from prior runs (the cap is meant to prevent abuse, not to block
+    // legitimate re-onboarding).
+    useOnboardingUsage.getState().reset();
     router.replace('/onboarding' as never);
   };
 

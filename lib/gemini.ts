@@ -28,6 +28,30 @@ export class MissingGeminiKeyError extends Error {
   }
 }
 
+/**
+ * Thrown when Gemini returns an empty or whitespace-only `text` field.
+ *
+ * Empty responses usually mean either a safety filter blocked the output,
+ * the model produced an unparseable finish reason, or the request was
+ * rejected upstream. Surfacing this distinctly lets callers show a clear
+ * "AI declined to answer" message instead of a misleading "non-JSON" error.
+ */
+export class GeminiEmptyResponseError extends Error {
+  finishReason?: string;
+  constructor(finishReason?: string) {
+    super(
+      `Gemini returned no content${finishReason ? ` (finish reason: ${finishReason})` : ''}.`,
+    );
+    this.name = 'GeminiEmptyResponseError';
+    this.finishReason = finishReason;
+  }
+}
+
+function extractFinishReason(response: { candidates?: Array<{ finishReason?: unknown }> } | undefined): string | undefined {
+  const r = response?.candidates?.[0]?.finishReason;
+  return typeof r === 'string' ? r : undefined;
+}
+
 export async function readKey(): Promise<string | null> {
   if (Platform.OS === 'web') {
     try {
@@ -110,7 +134,11 @@ export async function generate(prompt: string, modelOverride?: GeminiModel): Pro
   const ai = await getClient();
   const model = modelOverride ?? (await getPreferredModel());
   const response = await ai.models.generateContent({ model, contents: prompt });
-  return response.text ?? '';
+  const text = response.text ?? '';
+  if (!text.trim()) {
+    throw new GeminiEmptyResponseError(extractFinishReason(response));
+  }
+  return text;
 }
 
 /**
@@ -200,5 +228,9 @@ export async function generateOnboarding(prompt: string): Promise<string> {
     model: 'gemini-2.5-flash-lite',
     contents: prompt,
   });
-  return response.text ?? '';
+  const text = response.text ?? '';
+  if (!text.trim()) {
+    throw new GeminiEmptyResponseError(extractFinishReason(response));
+  }
+  return text;
 }

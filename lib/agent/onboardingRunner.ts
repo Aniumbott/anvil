@@ -1,6 +1,7 @@
 import { type ZodTypeAny } from 'zod';
 import {
   generateOnboarding,
+  GeminiEmptyResponseError,
   OnboardingKeyUnavailableError,
 } from '@/lib/gemini';
 import { COACH_SYSTEM_PROMPT } from '@/lib/prompts/coach';
@@ -57,6 +58,9 @@ Respond with ONLY valid JSON matching the response schema. No markdown fences. N
   } catch (e) {
     if (e instanceof OnboardingKeyUnavailableError) {
       return { ok: false, error: { kind: 'missing-key' } };
+    }
+    if (e instanceof GeminiEmptyResponseError) {
+      return { ok: false, error: { kind: 'safety-block', details: e.finishReason } };
     }
     if (e instanceof Error) {
       if (/quota|rate|429/i.test(e.message)) {

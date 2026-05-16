@@ -93,23 +93,30 @@ export function SparkBrut({ size = 24, color = '#000', strokeWidth = 2, filled =
   );
 }
 
-/** Tab: Tools — calculator silhouette. */
+/**
+ * Tab: Tools — anvil silhouette.
+ *
+ * The previous calculator design used 2×2 inner rects with 2.5px strokes
+ * (stroke wider than the rect) which collapsed each "button" to a blob,
+ * and hardcoded `#FFFFFF` for inner contrast which vanished in dark mode.
+ *
+ * The anvil shape is brand-resonant (literally the app name) and renders
+ * cleanly with a single polygon — no contrasting interior needed, so it
+ * works identically in light + dark + filled + outlined states.
+ *
+ * Geometry (clockwise from horn tip):
+ *   - horn tip → top of horn → body top → body bottom-right
+ *   - step in to waist (right) → waist bottom-right → base top-right
+ *   - base bottom-right → base bottom-left → base top-left
+ *   - waist bottom-left → waist top-left → body bottom-left (close to horn)
+ */
 export function ToolsBrut({ size = 24, color = '#000', strokeWidth = 2, filled = false }: BrutTabIconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" stroke={color} strokeWidth={strokeWidth} {...baseProps}>
-      {/* Calculator body */}
-      <Rect x="5" y="2" width="14" height="20" fill={filled ? color : 'none'} />
-      {/* Display strip */}
-      <Rect x="7" y="4" width="10" height="4" fill={filled ? '#FFFFFF' : 'none'} stroke={filled ? '#FFFFFF' : color} />
-      {/* Buttons (2×3 grid) */}
-      <Rect x="7" y="10" width="2" height="2" fill={filled ? '#FFFFFF' : 'none'} stroke={filled ? '#FFFFFF' : color} />
-      <Rect x="11" y="10" width="2" height="2" fill={filled ? '#FFFFFF' : 'none'} stroke={filled ? '#FFFFFF' : color} />
-      <Rect x="15" y="10" width="2" height="2" fill={filled ? '#FFFFFF' : 'none'} stroke={filled ? '#FFFFFF' : color} />
-      <Rect x="7" y="14" width="2" height="2" fill={filled ? '#FFFFFF' : 'none'} stroke={filled ? '#FFFFFF' : color} />
-      <Rect x="11" y="14" width="2" height="2" fill={filled ? '#FFFFFF' : 'none'} stroke={filled ? '#FFFFFF' : color} />
-      <Rect x="15" y="14" width="2" height="2" fill={filled ? '#FFFFFF' : 'none'} stroke={filled ? '#FFFFFF' : color} />
-      <Rect x="7" y="18" width="6" height="2" fill={filled ? '#FFFFFF' : 'none'} stroke={filled ? '#FFFFFF' : color} />
-      <Rect x="15" y="18" width="2" height="2" fill={filled ? '#FFFFFF' : 'none'} stroke={filled ? '#FFFFFF' : color} />
+      <Polygon
+        points="2,9 8,6 20,6 20,11 16,11 16,16 21,16 21,20 3,20 3,16 8,16 8,11"
+        fill={filled ? color : 'none'}
+      />
     </Svg>
   );
 }

@@ -66,7 +66,7 @@ export default function CoachScreen() {
             variant="primary"
             size="lg"
             fullWidth
-            onPress={() => router.push('/coach' as never)}
+            onPress={() => router.push('/coach/threads' as never)}
           >
             Open conversations
           </Button>

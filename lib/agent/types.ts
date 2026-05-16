@@ -14,6 +14,7 @@ export type AgentError =
   | { kind: 'rate-limit'; details?: string }
   | { kind: 'validation'; details: string }
   | { kind: 'network'; details: string }
+  | { kind: 'safety-block'; details?: string }
   | { kind: 'unknown'; details: string };
 
 export function errorToMessage(e: AgentError): string {
@@ -26,6 +27,10 @@ export function errorToMessage(e: AgentError): string {
       return `Coach returned an unexpected response. ${e.details}`;
     case 'network':
       return `Network error: ${e.details}`;
+    case 'safety-block':
+      return e.details
+        ? `Gemini declined to answer (${e.details}). Try rephrasing.`
+        : 'Gemini declined to answer this request. Try rephrasing.';
     case 'unknown':
       return e.details;
   }

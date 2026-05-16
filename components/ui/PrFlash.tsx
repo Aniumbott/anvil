@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { Animated, StyleSheet, View } from 'react-native';
 import { Display } from './Text';
 import { useColors } from '@/design/theme';
+import { useReducedMotion } from '@/lib/useReducedMotion';
 
 type Props = {
   /** When true, the flash plays once. Caller flips this back to false in
@@ -17,13 +18,31 @@ type Props = {
 /**
  * Full-bleed brutalist PR celebration overlay. Renders nothing when not
  * visible. Slides in, holds for ~700ms, fades out. Total duration ~1.4s.
+ *
+ * When the user has Reduce Motion enabled, the animation is replaced with
+ * a brief static stamp (held ~900 ms with no fade) to avoid the vestibular
+ * trigger of a full-bleed accent flash.
+ *
+ * The overlay is exposed to screen readers via assertive live region so
+ * TalkBack / VoiceOver announce the PR even though it's pointer-inert.
  */
 export function PrFlash({ visible, label = 'NEW PR', onDone }: Props) {
   const opacity = useRef(new Animated.Value(0)).current;
   const colors = useColors();
+  const reduceMotion = useReducedMotion();
 
   useEffect(() => {
     if (!visible) return;
+
+    if (reduceMotion) {
+      opacity.setValue(1);
+      const t = setTimeout(() => {
+        opacity.setValue(0);
+        if (onDone) onDone();
+      }, 900);
+      return () => clearTimeout(t);
+    }
+
     opacity.setValue(0);
     const seq = Animated.sequence([
       Animated.timing(opacity, {
@@ -48,13 +67,16 @@ export function PrFlash({ visible, label = 'NEW PR', onDone }: Props) {
     // stable in many parent components and would otherwise restart the
     // animation on every parent re-render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [visible, opacity]);
+  }, [visible, opacity, reduceMotion]);
 
   if (!visible) return null;
 
   return (
     <Animated.View
       pointerEvents="none"
+      accessibilityRole="alert"
+      accessibilityLiveRegion="assertive"
+      accessibilityLabel={`Personal record: ${label}`}
       style={[
         StyleSheet.absoluteFillObject,
         styles.container,

@@ -267,6 +267,12 @@ export default function OnboardingScreen() {
         );
       } else if (result.error.kind === 'rate-limit') {
         setGenerationError(result.error.details ?? 'AI rate-limited. Try the manual path.');
+      } else if (result.error.kind === 'safety-block') {
+        setGenerationError(
+          result.error.details
+            ? `Gemini declined to generate (${result.error.details}). Use the auto-pick below.`
+            : 'Gemini declined to generate. Use the auto-pick below.',
+        );
       } else {
         setGenerationError(result.error.details ?? 'Something went wrong. You can still finish manually.');
       }

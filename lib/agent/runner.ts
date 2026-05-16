@@ -1,5 +1,5 @@
 import { type ZodTypeAny } from 'zod';
-import { generate, MissingGeminiKeyError } from '@/lib/gemini';
+import { generate, GeminiEmptyResponseError, MissingGeminiKeyError } from '@/lib/gemini';
 import { COACH_SYSTEM_PROMPT } from '@/lib/prompts/coach';
 import { buildAthleteContext } from '@/lib/agent/context';
 import type { AgentError } from '@/lib/agent/types';
@@ -53,6 +53,9 @@ export async function runAgent<T>(params: RunAgentParams): Promise<RunAgentResul
   } catch (e) {
     if (e instanceof MissingGeminiKeyError) {
       return { ok: false, error: { kind: 'missing-key' } };
+    }
+    if (e instanceof GeminiEmptyResponseError) {
+      return { ok: false, error: { kind: 'safety-block', details: e.finishReason } };
     }
     if (e instanceof Error) {
       if (/quota|rate|429/i.test(e.message)) {

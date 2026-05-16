@@ -22,7 +22,14 @@ import { readKey } from '@/lib/gemini';
 import { useColors } from '@/design/theme';
 import { haptic } from '@/lib/haptics';
 
-export default function CoachListScreen() {
+/**
+ * Conversations list — pushed from the Coach tab via "Open conversations".
+ *
+ * Previously lived at `app/coach/index.tsx` which collided with the
+ * `(tabs)/coach.tsx` route (both resolve to `/coach`) and made the
+ * "Open conversations" button a no-op. Moved to `/coach/threads`.
+ */
+export default function CoachThreadsScreen() {
   const router = useRouter();
   const colors = useColors();
   const threads = useCoach((s) => s.threads);
@@ -57,6 +64,7 @@ export default function CoachListScreen() {
           }}
           android_ripple={null}
           accessibilityLabel="Close"
+          hitSlop={{ top: 11, bottom: 11, left: 11, right: 11 }}
           className="p-1"
         >
           <CloseBrut size={22} color={colors.fg} strokeWidth={2.5} />
