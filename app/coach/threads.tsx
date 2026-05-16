@@ -9,6 +9,7 @@ import {
   Button,
   Caption,
   Card,
+  CloseButton,
   Display,
   EmptyState,
   Heading2,
@@ -16,7 +17,7 @@ import {
   NumMono,
   Rule,
 } from '@/components/ui';
-import { CloseBrut, MessageBrut } from '@/components/ui/icons/BrutalistIcons';
+import { MessageBrut } from '@/components/ui/icons/BrutalistIcons';
 import { stripMarkdown } from '@/components/ui';
 import { useCoach } from '@/lib/store/coach';
 import { readKey } from '@/lib/gemini';
@@ -58,18 +59,7 @@ export default function CoachThreadsScreen() {
       <Rule weight="thick" />
       <View className="px-5 py-3 flex-row items-center justify-between">
         <Caption>Gemini · Coach</Caption>
-        <Pressable
-          onPress={() => {
-            haptic.light();
-            router.back();
-          }}
-          android_ripple={null}
-          accessibilityLabel="Close"
-          hitSlop={{ top: 11, bottom: 11, left: 11, right: 11 }}
-          className="p-1"
-        >
-          <CloseBrut size={22} color={colors.fg} strokeWidth={2.5} />
-        </Pressable>
+        <CloseButton />
       </View>
       <Rule />
 

@@ -9,6 +9,7 @@ import {
   Button,
   Caption,
   Card,
+  CloseButton,
   Display,
   Heading2,
   Input,
@@ -19,8 +20,6 @@ import {
   Stepper,
   useToast,
 } from '@/components/ui';
-import { CloseBrut } from '@/components/ui/icons/BrutalistIcons';
-import { useColors } from '@/design/theme';
 import { haptic } from '@/lib/haptics';
 import { designProgram, generatedProgramToProgram } from '@/lib/agent/designProgram';
 import { errorToMessage } from '@/lib/agent/types';
@@ -62,7 +61,6 @@ const EQUIPMENT_PICKER: Equipment[] = [
 
 export default function DesignProgramScreen() {
   const router = useRouter();
-  const colors = useColors();
   const toast = useToast();
   const addSavedProgram = usePrograms((s) => s.addSavedProgram);
   const setActive = usePrograms((s) => s.setActive);
@@ -139,17 +137,7 @@ export default function DesignProgramScreen() {
       <Rule weight="thick" />
       <View className="px-5 py-3 flex-row items-center justify-between">
         <Caption>Coach · Design a program</Caption>
-        <Pressable
-          onPress={() => {
-            haptic.light();
-            router.back();
-          }}
-          android_ripple={null}
-          accessibilityLabel="Close"
-          className="p-1"
-        >
-          <CloseBrut size={22} color={colors.fg} strokeWidth={2.5} />
-        </Pressable>
+        <CloseButton />
       </View>
       <Rule />
 

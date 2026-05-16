@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { View, Pressable } from 'react-native';
+import { View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Screen } from '@/components/layout/Screen';
 import {
@@ -8,6 +8,7 @@ import {
   BodySm,
   Button,
   Caption,
+  CloseButton,
   Display,
   Heading2,
   Label,
@@ -16,16 +17,13 @@ import {
   Rule,
   TickScale,
 } from '@/components/ui';
-import { CloseBrut } from '@/components/ui/icons/BrutalistIcons';
 import { getMobilityRoutineById as getMobilityRoutine } from '@/lib/repo/library';
 import { useBody } from '@/lib/store/body';
-import { useColors } from '@/design/theme';
 import { haptic } from '@/lib/haptics';
 
 export default function MobilityRunScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
-  const colors = useColors();
   const logMobility = useBody((s) => s.logMobility);
 
   const routine = id ? getMobilityRoutine(id) : undefined;
@@ -80,9 +78,7 @@ export default function MobilityRunScreen() {
         <Rule weight="thick" />
         <View className="px-5 py-3 flex-row items-center justify-between">
           <Caption>Mobility</Caption>
-          <Pressable onPress={() => router.back()} android_ripple={null} accessibilityLabel="Close" className="p-1">
-            <CloseBrut size={22} color={colors.fg} strokeWidth={2.5} />
-          </Pressable>
+          <CloseButton hapticOnPress={null} />
         </View>
         <Rule />
         <View className="px-5 py-12 items-center">
@@ -104,17 +100,7 @@ export default function MobilityRunScreen() {
       <Rule weight="thick" />
       <View className="px-5 py-3 flex-row items-center justify-between">
         <Caption>{routine.name}</Caption>
-        <Pressable
-          onPress={() => {
-            haptic.light();
-            router.back();
-          }}
-          android_ripple={null}
-          accessibilityLabel="Close"
-          className="p-1"
-        >
-          <CloseBrut size={22} color={colors.fg} strokeWidth={2.5} />
-        </Pressable>
+        <CloseButton />
       </View>
       <Rule />
 

@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { View, Pressable, ScrollView } from 'react-native';
-import { useRouter } from 'expo-router';
 import { Screen } from '@/components/layout/Screen';
 import {
   Badge,
@@ -9,6 +8,7 @@ import {
   Button,
   Caption,
   Card,
+  CloseButton,
   Display,
   Heading2,
   Label,
@@ -16,8 +16,6 @@ import {
   Rule,
   useToast,
 } from '@/components/ui';
-import { CloseBrut } from '@/components/ui/icons/BrutalistIcons';
-import { useColors } from '@/design/theme';
 import { haptic } from '@/lib/haptics';
 import { generateWeeklyRecap } from '@/lib/agent/weeklyRecap';
 import { errorToMessage } from '@/lib/agent/types';
@@ -25,8 +23,6 @@ import { useRecaps, lastMondayKey } from '@/lib/store/recap';
 import { useSettings } from '@/lib/settings';
 
 export default function RecapScreen() {
-  const router = useRouter();
-  const colors = useColors();
   const toast = useToast();
   const recaps = useRecaps((s) => s.recaps);
   const saveRecap = useRecaps((s) => s.save);
@@ -63,17 +59,7 @@ export default function RecapScreen() {
       <Rule weight="thick" />
       <View className="px-5 py-3 flex-row items-center justify-between">
         <Caption>Coach · Weekly recap</Caption>
-        <Pressable
-          onPress={() => {
-            haptic.light();
-            router.back();
-          }}
-          android_ripple={null}
-          accessibilityLabel="Close"
-          className="p-1"
-        >
-          <CloseBrut size={22} color={colors.fg} strokeWidth={2.5} />
-        </Pressable>
+        <CloseButton />
       </View>
       <Rule />
 

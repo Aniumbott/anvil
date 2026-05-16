@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { View, Pressable, ScrollView } from 'react-native';
+import { View, ScrollView } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Screen } from '@/components/layout/Screen';
 import {
@@ -8,6 +8,7 @@ import {
   BodySm,
   Button,
   Caption,
+  CloseButton,
   Display,
   Heading2,
   Label,
@@ -15,7 +16,6 @@ import {
   Rule,
   StatBlock,
 } from '@/components/ui';
-import { CloseBrut } from '@/components/ui/icons/BrutalistIcons';
 import { LineChart } from '@/components/data';
 import { useSession } from '@/lib/store/session';
 import { useBody } from '@/lib/store/body';
@@ -23,7 +23,6 @@ import { useProfile } from '@/lib/store/profile';
 import { useSettings } from '@/lib/settings';
 import { formatWeight, kgToLb } from '@/lib/units';
 import { useColors } from '@/design/theme';
-import { haptic } from '@/lib/haptics';
 import { getExercise } from '@/lib/exerciseDb';
 import {
   bestEstimated1RM,
@@ -52,7 +51,6 @@ const LEVEL_ORDER: StrengthLevel[] = [
 export default function ExerciseDashboardScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
-  const colors = useColors();
   const weightUnit = useSettings((s) => s.units.weight);
 
   const history = useSession((s) => s.history);
@@ -116,14 +114,7 @@ export default function ExerciseDashboardScreen() {
         <Rule weight="thick" />
         <View className="px-5 py-3 flex-row items-center justify-between">
           <Caption>Exercise</Caption>
-          <Pressable
-            onPress={() => router.back()}
-            android_ripple={null}
-            accessibilityLabel="Close"
-            className="p-1"
-          >
-            <CloseBrut size={22} color={colors.fg} strokeWidth={2.5} />
-          </Pressable>
+          <CloseButton hapticOnPress={null} />
         </View>
         <Rule />
         <View className="px-5 py-12 items-center">
@@ -154,17 +145,7 @@ export default function ExerciseDashboardScreen() {
       <Rule weight="thick" />
       <View className="px-5 py-3 flex-row items-center justify-between">
         <Caption>Exercise · Dashboard</Caption>
-        <Pressable
-          onPress={() => {
-            haptic.light();
-            router.back();
-          }}
-          android_ripple={null}
-          accessibilityLabel="Close"
-          className="p-1"
-        >
-          <CloseBrut size={22} color={colors.fg} strokeWidth={2.5} />
-        </Pressable>
+        <CloseButton />
       </View>
       <Rule />
 

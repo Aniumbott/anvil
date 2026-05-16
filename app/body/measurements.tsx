@@ -6,14 +6,13 @@ import {
   BodySm,
   Button,
   Caption,
+  CloseButton,
   Display,
   Heading2,
   Rule,
   Stepper,
 } from '@/components/ui';
-import { CloseBrut } from '@/components/ui/icons/BrutalistIcons';
 import { useBody, isoMonth } from '@/lib/store/body';
-import { useColors } from '@/design/theme';
 import { haptic } from '@/lib/haptics';
 
 type MeasurementField = {
@@ -35,7 +34,6 @@ const FIELDS: MeasurementField[] = [
 
 export default function MeasurementsScreen() {
   const router = useRouter();
-  const colors = useColors();
   const ym = isoMonth();
   const existing = useBody((s) => s.measurements[ym]);
   const save = useBody((s) => s.saveMeasurements);
@@ -73,17 +71,7 @@ export default function MeasurementsScreen() {
       <Rule weight="thick" />
       <View className="px-5 py-3 flex-row items-center justify-between">
         <Caption>{`Measurements · ${ym}`}</Caption>
-        <Pressable
-          onPress={() => {
-            haptic.light();
-            router.back();
-          }}
-          android_ripple={null}
-          accessibilityLabel="Close"
-          className="p-1"
-        >
-          <CloseBrut size={22} color={colors.fg} strokeWidth={2.5} />
-        </Pressable>
+        <CloseButton />
       </View>
       <Rule />
 

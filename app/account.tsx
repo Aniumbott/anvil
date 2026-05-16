@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { View, Pressable, ScrollView } from 'react-native';
+import { View, ScrollView } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Screen } from '@/components/layout/Screen';
 import {
@@ -9,6 +9,7 @@ import {
   Button,
   Caption,
   Card,
+  CloseButton,
   Display,
   Heading2,
   Label,
@@ -16,8 +17,6 @@ import {
   Rule,
   useToast,
 } from '@/components/ui';
-import { CloseBrut } from '@/components/ui/icons/BrutalistIcons';
-import { useColors } from '@/design/theme';
 import { haptic } from '@/lib/haptics';
 import { signOut, useAuth, useGoogleSignIn } from '@/lib/auth';
 import {
@@ -36,7 +35,6 @@ type MetaState =
 
 export default function AccountScreen() {
   const router = useRouter();
-  const colors = useColors();
   const toast = useToast();
   const { user, configured, authError } = useAuth();
   const { signIn, signingIn, error: signInError, ready, missingClientId } = useGoogleSignIn();
@@ -143,14 +141,7 @@ export default function AccountScreen() {
         <Rule weight="thick" />
         <View className="px-5 py-3 flex-row items-center justify-between">
           <Caption>Account · cloud</Caption>
-          <Pressable
-            onPress={() => router.back()}
-            android_ripple={null}
-            accessibilityLabel="Close"
-            className="p-1"
-          >
-            <CloseBrut size={22} color={colors.fg} strokeWidth={2.5} />
-          </Pressable>
+          <CloseButton hapticOnPress={null} />
         </View>
         <Rule />
         <View className="px-5 pt-6 pb-4">
@@ -175,17 +166,7 @@ export default function AccountScreen() {
       <Rule weight="thick" />
       <View className="px-5 py-3 flex-row items-center justify-between">
         <Caption>Account · cloud</Caption>
-        <Pressable
-          onPress={() => {
-            haptic.light();
-            router.back();
-          }}
-          android_ripple={null}
-          accessibilityLabel="Close"
-          className="p-1"
-        >
-          <CloseBrut size={22} color={colors.fg} strokeWidth={2.5} />
-        </Pressable>
+        <CloseButton />
       </View>
       <Rule />
 

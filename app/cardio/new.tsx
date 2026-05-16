@@ -6,6 +6,7 @@ import {
   BodySm,
   Button,
   Caption,
+  CloseButton,
   Display,
   Heading2,
   Input,
@@ -14,11 +15,9 @@ import {
   SegmentedControl,
   Stepper,
 } from '@/components/ui';
-import { CloseBrut } from '@/components/ui/icons/BrutalistIcons';
 import { CARDIO_SPORT_LABELS, useCardio, type CardioSport } from '@/lib/store/cardio';
 import { useSettings } from '@/lib/settings';
 import { miToKm } from '@/lib/units';
-import { useColors } from '@/design/theme';
 import { haptic } from '@/lib/haptics';
 
 const SPORT_OPTIONS: ReadonlyArray<{ value: CardioSport; label: string }> = [
@@ -34,7 +33,6 @@ const SPORT_OPTIONS_2: ReadonlyArray<{ value: CardioSport; label: string }> = [
 
 export default function CardioNewScreen() {
   const router = useRouter();
-  const colors = useColors();
   const distanceUnit = useSettings((s) => s.units.distance);
   const log = useCardio((s) => s.log);
 
@@ -70,17 +68,7 @@ export default function CardioNewScreen() {
       <Rule weight="thick" />
       <View className="px-5 py-3 flex-row items-center justify-between">
         <Caption>Log cardio session</Caption>
-        <Pressable
-          onPress={() => {
-            haptic.light();
-            router.back();
-          }}
-          android_ripple={null}
-          accessibilityLabel="Close"
-          className="p-1"
-        >
-          <CloseBrut size={22} color={colors.fg} strokeWidth={2.5} />
-        </Pressable>
+        <CloseButton />
       </View>
       <Rule />
 

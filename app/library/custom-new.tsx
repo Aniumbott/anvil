@@ -7,14 +7,13 @@ import {
   BodySm,
   Button,
   Caption,
+  CloseButton,
   Display,
   Input,
   Label,
   Rule,
   useToast,
 } from '@/components/ui';
-import { CloseBrut } from '@/components/ui/icons/BrutalistIcons';
-import { useColors } from '@/design/theme';
 import { haptic } from '@/lib/haptics';
 import { useCustomExercises } from '@/lib/store/customExercises';
 import {
@@ -34,7 +33,6 @@ import {
 
 export default function CustomExerciseFormScreen() {
   const router = useRouter();
-  const colors = useColors();
   const toast = useToast();
   const { editId } = useLocalSearchParams<{ editId?: string }>();
 
@@ -107,17 +105,7 @@ export default function CustomExerciseFormScreen() {
       <Rule weight="thick" />
       <View className="px-5 py-3 flex-row items-center justify-between">
         <Caption>{isEdit ? 'Library · Edit custom exercise' : 'Library · New custom exercise'}</Caption>
-        <Pressable
-          onPress={() => {
-            haptic.light();
-            router.back();
-          }}
-          android_ripple={null}
-          accessibilityLabel="Close"
-          className="p-1"
-        >
-          <CloseBrut size={22} color={colors.fg} strokeWidth={2.5} />
-        </Pressable>
+        <CloseButton />
       </View>
       <Rule />
 

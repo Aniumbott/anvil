@@ -8,20 +8,18 @@ import {
   BodySm,
   Caption,
   Card,
+  CloseButton,
   Display,
   Label,
   NumMono,
   Rule,
 } from '@/components/ui';
-import { CloseBrut } from '@/components/ui/icons/BrutalistIcons';
 import { useAllMobility } from '@/lib/repo/library';
 import { useBody } from '@/lib/store/body';
-import { useColors } from '@/design/theme';
 import { haptic } from '@/lib/haptics';
 
 export default function MobilityListScreen() {
   const router = useRouter();
-  const colors = useColors();
   const mobilityLog = useBody((s) => s.mobility);
   const MOBILITY_ROUTINES = useAllMobility();
 
@@ -39,17 +37,7 @@ export default function MobilityListScreen() {
       <Rule weight="thick" />
       <View className="px-5 py-3 flex-row items-center justify-between">
         <Caption>Mobility routines</Caption>
-        <Pressable
-          onPress={() => {
-            haptic.light();
-            router.back();
-          }}
-          android_ripple={null}
-          accessibilityLabel="Close"
-          className="p-1"
-        >
-          <CloseBrut size={22} color={colors.fg} strokeWidth={2.5} />
-        </Pressable>
+        <CloseButton />
       </View>
       <Rule />
 

@@ -1,27 +1,22 @@
 import React, { useMemo } from 'react';
-import { View, Pressable, ScrollView } from 'react-native';
-import { useRouter } from 'expo-router';
+import { View, ScrollView } from 'react-native';
 import { Screen } from '@/components/layout/Screen';
 import {
   Badge,
   BodySm,
   Caption,
   Card,
+  CloseButton,
   Display,
   Heading2,
   Label,
   NumMono,
   Rule,
 } from '@/components/ui';
-import { CloseBrut } from '@/components/ui/icons/BrutalistIcons';
-import { useColors } from '@/design/theme';
-import { haptic } from '@/lib/haptics';
 import { ACHIEVEMENTS } from '@/lib/achievements/definitions';
 import { useAchievements } from '@/lib/store/achievements';
 
 export default function AchievementsScreen() {
-  const router = useRouter();
-  const colors = useColors();
   const unlocked = useAchievements((s) => s.unlocked);
 
   const { earned, locked } = useMemo(() => {
@@ -40,17 +35,7 @@ export default function AchievementsScreen() {
       <Rule weight="thick" />
       <View className="px-5 py-3 flex-row items-center justify-between">
         <Caption>Profile · Achievements</Caption>
-        <Pressable
-          onPress={() => {
-            haptic.light();
-            router.back();
-          }}
-          android_ripple={null}
-          accessibilityLabel="Close"
-          className="p-1"
-        >
-          <CloseBrut size={22} color={colors.fg} strokeWidth={2.5} />
-        </Pressable>
+        <CloseButton />
       </View>
       <Rule />
 

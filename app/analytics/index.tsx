@@ -7,13 +7,13 @@ import {
   BodySm,
   Caption,
   Card,
+  CloseButton,
   Display,
   Heading2,
   Label,
   NumMono,
   Rule,
 } from '@/components/ui';
-import { CloseBrut } from '@/components/ui/icons/BrutalistIcons';
 import { CalendarHeatmap, BarChart } from '@/components/data';
 import { useSession } from '@/lib/store/session';
 import { useSettings } from '@/lib/settings';
@@ -38,7 +38,6 @@ import { haptic } from '@/lib/haptics';
 
 export default function AnalyticsScreen() {
   const router = useRouter();
-  const colors = useColors();
   const history = useSession((s) => s.history);
   const weightUnit = useSettings((s) => s.units.weight);
 
@@ -64,17 +63,7 @@ export default function AnalyticsScreen() {
       <Rule weight="thick" />
       <View className="px-5 py-3 flex-row items-center justify-between">
         <Caption>Analytics · History</Caption>
-        <Pressable
-          onPress={() => {
-            haptic.light();
-            router.back();
-          }}
-          android_ripple={null}
-          accessibilityLabel="Close"
-          className="p-1"
-        >
-          <CloseBrut size={22} color={colors.fg} strokeWidth={2.5} />
-        </Pressable>
+        <CloseButton />
       </View>
       <Rule />
 

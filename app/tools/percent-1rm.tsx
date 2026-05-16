@@ -1,19 +1,16 @@
 import React, { useMemo, useState } from 'react';
-import { View, Pressable, ScrollView } from 'react-native';
-import { useRouter } from 'expo-router';
+import { View, ScrollView } from 'react-native';
 import { Screen } from '@/components/layout/Screen';
 import {
   BodySm,
   Caption,
+  CloseButton,
   Display,
   Label,
   NumMono,
   Rule,
   Stepper,
 } from '@/components/ui';
-import { CloseBrut } from '@/components/ui/icons/BrutalistIcons';
-import { useColors } from '@/design/theme';
-import { haptic } from '@/lib/haptics';
 import { useSettings } from '@/lib/settings';
 import { formatWeight, lbToKg } from '@/lib/units';
 
@@ -41,8 +38,6 @@ const ROWS: Array<{ pct: number; reps: string; intent: string }> = [
 ];
 
 export default function Percent1RmScreen() {
-  const router = useRouter();
-  const colors = useColors();
   const weightUnit = useSettings((s) => s.units.weight);
 
   const [oneRmUser, setOneRmUser] = useState<number>(weightUnit === 'lb' ? 315 : 140);
@@ -63,17 +58,7 @@ export default function Percent1RmScreen() {
       <Rule weight="thick" />
       <View className="px-5 py-3 flex-row items-center justify-between">
         <Caption>Tools · % of 1RM</Caption>
-        <Pressable
-          onPress={() => {
-            haptic.light();
-            router.back();
-          }}
-          android_ripple={null}
-          accessibilityLabel="Close"
-          className="p-1"
-        >
-          <CloseBrut size={22} color={colors.fg} strokeWidth={2.5} />
-        </Pressable>
+        <CloseButton />
       </View>
       <Rule />
 

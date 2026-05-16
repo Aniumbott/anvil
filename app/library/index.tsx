@@ -4,6 +4,7 @@ import { useRouter, useLocalSearchParams } from 'expo-router';
 import { Screen } from '@/components/layout/Screen';
 import {
   Caption,
+  CloseButton,
   Display,
   BodySm,
   Heading2,
@@ -15,11 +16,9 @@ import {
   Badge,
   SegmentedControl,
 } from '@/components/ui';
-import { CloseBrut } from '@/components/ui/icons/BrutalistIcons';
 import { searchExercises } from '@/lib/exerciseDb';
 import { EQUIPMENT_LABELS, type Equipment, MUSCLE_LABELS } from '@/lib/types';
 import { haptic } from '@/lib/haptics';
-import { useColors } from '@/design/theme';
 import { useWorkoutBuilder, type DraftExercise } from '@/lib/store/workout';
 
 /**
@@ -40,7 +39,6 @@ const EQUIPMENT_OPTIONS: ReadonlyArray<{ value: Equipment | 'any'; label: string
 export default function LibraryScreen() {
   const router = useRouter();
   const params = useLocalSearchParams<{ selectFor?: string }>();
-  const colors = useColors();
   const [q, setQ] = useState('');
   const [equipment, setEquipment] = useState<Equipment | 'any'>('any');
 
@@ -65,18 +63,7 @@ export default function LibraryScreen() {
       <Rule weight="thick" />
       <View className="px-5 py-3 flex-row items-center justify-between">
         <Caption>{selectMode ? 'Pick exercise' : 'Exercise library'}</Caption>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Close"
-          onPress={() => {
-            haptic.light();
-            router.back();
-          }}
-          android_ripple={null}
-          className="p-1"
-        >
-          <CloseBrut size={22} color={colors.fg} strokeWidth={2.5} />
-        </Pressable>
+        <CloseButton />
       </View>
       <Rule />
 

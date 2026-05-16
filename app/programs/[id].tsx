@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Pressable } from 'react-native';
+import { View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Screen } from '@/components/layout/Screen';
 import {
@@ -9,26 +9,24 @@ import {
   Button,
   Caption,
   Card,
+  CloseButton,
   Display,
   Heading2,
   Label,
   NumMono,
   Rule,
 } from '@/components/ui';
-import { CloseBrut } from '@/components/ui/icons/BrutalistIcons';
 import { getProgramById as getProgram } from '@/lib/repo/library';
 import { getExercise } from '@/lib/exerciseDb';
 import { usePrograms } from '@/lib/store/programs';
 import { useWorkoutBuilder } from '@/lib/store/workout';
 import { useSession } from '@/lib/store/session';
-import { useColors } from '@/design/theme';
 import { haptic } from '@/lib/haptics';
 import { EQUIPMENT_LABELS } from '@/lib/types';
 
 export default function ProgramDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
-  const colors = useColors();
   const activeProgramId = usePrograms((s) => s.activeProgramId);
   const setActive = usePrograms((s) => s.setActive);
   const startNewDraft = useWorkoutBuilder((s) => s.startNew);
@@ -42,9 +40,7 @@ export default function ProgramDetailScreen() {
         <Rule weight="thick" />
         <View className="px-5 py-3 flex-row items-center justify-between">
           <Caption>Program</Caption>
-          <Pressable onPress={() => router.back()} android_ripple={null} accessibilityLabel="Close" className="p-1">
-            <CloseBrut size={22} color={colors.fg} strokeWidth={2.5} />
-          </Pressable>
+          <CloseButton hapticOnPress={null} />
         </View>
         <Rule />
         <View className="px-5 py-12 items-center">
@@ -95,17 +91,7 @@ export default function ProgramDetailScreen() {
       <Rule weight="thick" />
       <View className="px-5 py-3 flex-row items-center justify-between">
         <Caption>{isActive ? 'Active program' : 'Template'}</Caption>
-        <Pressable
-          onPress={() => {
-            haptic.light();
-            router.back();
-          }}
-          android_ripple={null}
-          accessibilityLabel="Close"
-          className="p-1"
-        >
-          <CloseBrut size={22} color={colors.fg} strokeWidth={2.5} />
-        </Pressable>
+        <CloseButton />
       </View>
       <Rule />
 

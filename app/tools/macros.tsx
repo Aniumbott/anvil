@@ -1,11 +1,11 @@
 import React, { useMemo, useState } from 'react';
-import { View, Pressable, ScrollView } from 'react-native';
-import { useRouter } from 'expo-router';
+import { View, ScrollView } from 'react-native';
 import { Screen } from '@/components/layout/Screen';
 import {
   BodySm,
   Caption,
   Card,
+  CloseButton,
   Display,
   Heading2,
   Label,
@@ -15,9 +15,6 @@ import {
   SegmentedControl,
   Stepper,
 } from '@/components/ui';
-import { CloseBrut } from '@/components/ui/icons/BrutalistIcons';
-import { useColors } from '@/design/theme';
-import { haptic } from '@/lib/haptics';
 import { useSettings } from '@/lib/settings';
 import { useProfile, ageFromDob } from '@/lib/store/profile';
 import { useBody } from '@/lib/store/body';
@@ -85,8 +82,6 @@ const GOAL_DELTA: Record<Goal, number> = {
 };
 
 export default function MacrosScreen() {
-  const router = useRouter();
-  const colors = useColors();
   const weightUnit = useSettings((s) => s.units.weight);
   const profile = useProfile((s) => s.profile);
   const latestBody = useBody((s) => {
@@ -140,17 +135,7 @@ export default function MacrosScreen() {
       <Rule weight="thick" />
       <View className="px-5 py-3 flex-row items-center justify-between">
         <Caption>Tools · Macros</Caption>
-        <Pressable
-          onPress={() => {
-            haptic.light();
-            router.back();
-          }}
-          android_ripple={null}
-          accessibilityLabel="Close"
-          className="p-1"
-        >
-          <CloseBrut size={22} color={colors.fg} strokeWidth={2.5} />
-        </Pressable>
+        <CloseButton />
       </View>
       <Rule />
 

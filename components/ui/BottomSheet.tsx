@@ -8,11 +8,10 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Heading2 } from './Text';
-import { CloseBrut } from './icons/BrutalistIcons';
+import { CloseButton } from './CloseButton';
 import { cn } from '@/lib/utils';
 import { haptic } from '@/lib/haptics';
 import { durations } from '@/design/tokens';
-import { useColors } from '@/design/theme';
 
 export type BottomSheetProps = {
   visible: boolean;
@@ -34,7 +33,6 @@ export function BottomSheet({
   const overlay = useRef(new Animated.Value(0)).current;
   const screenH = Dimensions.get('window').height;
   const targetH = screenH * maxHeightFraction;
-  const colors = useColors();
 
   useEffect(() => {
     if (visible) {
@@ -109,18 +107,7 @@ export function BottomSheet({
         <SafeAreaView edges={['bottom']} className="flex-1">
           <View className="flex-row items-center justify-between px-5 py-4 border-b-2 border-fg dark:border-d-border">
             {title ? <Heading2>{title}</Heading2> : <View />}
-            <Pressable
-              onPress={() => {
-                haptic.light();
-                onClose();
-              }}
-              accessibilityLabel="Close"
-              accessibilityRole="button"
-              android_ripple={null}
-              className="p-1"
-            >
-              <CloseBrut size={24} color={colors.fg} strokeWidth={2.5} />
-            </Pressable>
+            <CloseButton size={24} onPress={onClose} />
           </View>
           <View className="flex-1 px-5 py-4">{children}</View>
         </SafeAreaView>

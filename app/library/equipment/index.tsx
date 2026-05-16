@@ -6,14 +6,13 @@ import {
   BodySm,
   Caption,
   Card,
+  CloseButton,
   Display,
   Heading2,
   Label,
   NumMono,
   Rule,
 } from '@/components/ui';
-import { CloseBrut } from '@/components/ui/icons/BrutalistIcons';
-import { useColors } from '@/design/theme';
 import { haptic } from '@/lib/haptics';
 import {
   EQUIPMENT_CATEGORY_LABELS,
@@ -35,9 +34,6 @@ const CATEGORY_ORDER: EquipmentCategory[] = [
 ];
 
 export default function EquipmentLibraryScreen() {
-  const router = useRouter();
-  const colors = useColors();
-
   const total = allExercises().length;
   const counts = useMemo(() => exerciseCountByEquipment(), []);
   const grouped = useMemo(() => equipmentGroupedByCategory(), []);
@@ -47,17 +43,7 @@ export default function EquipmentLibraryScreen() {
       <Rule weight="thick" />
       <View className="px-5 py-3 flex-row items-center justify-between">
         <Caption>Library · Equipment</Caption>
-        <Pressable
-          onPress={() => {
-            haptic.light();
-            router.back();
-          }}
-          android_ripple={null}
-          accessibilityLabel="Close"
-          className="p-1"
-        >
-          <CloseBrut size={22} color={colors.fg} strokeWidth={2.5} />
-        </Pressable>
+        <CloseButton />
       </View>
       <Rule />
 

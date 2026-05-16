@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Pressable, ScrollView, Linking } from 'react-native';
-import { useRouter } from 'expo-router';
+import { View, ScrollView, Linking } from 'react-native';
 import { Screen } from '@/components/layout/Screen';
 import {
   Badge,
@@ -8,6 +7,7 @@ import {
   BodySm,
   Button,
   Caption,
+  CloseButton,
   Display,
   Heading2,
   Input,
@@ -16,7 +16,6 @@ import {
   SegmentedControl,
   useToast,
 } from '@/components/ui';
-import { CloseBrut } from '@/components/ui/icons/BrutalistIcons';
 import {
   clearKey,
   getPreferredModel,
@@ -26,7 +25,6 @@ import {
   writeKey,
   type GeminiModel,
 } from '@/lib/gemini';
-import { useColors } from '@/design/theme';
 import { haptic } from '@/lib/haptics';
 
 const MODEL_OPTIONS: ReadonlyArray<{ value: GeminiModel; label: string }> = [
@@ -35,8 +33,6 @@ const MODEL_OPTIONS: ReadonlyArray<{ value: GeminiModel; label: string }> = [
 ];
 
 export default function CoachKeyScreen() {
-  const router = useRouter();
-  const colors = useColors();
   const toast = useToast();
 
   const [currentKey, setCurrentKey] = useState<string | null>(null);
@@ -99,17 +95,7 @@ export default function CoachKeyScreen() {
       <Rule weight="thick" />
       <View className="px-5 py-3 flex-row items-center justify-between">
         <Caption>AI · Gemini setup</Caption>
-        <Pressable
-          onPress={() => {
-            haptic.light();
-            router.back();
-          }}
-          android_ripple={null}
-          accessibilityLabel="Close"
-          className="p-1"
-        >
-          <CloseBrut size={22} color={colors.fg} strokeWidth={2.5} />
-        </Pressable>
+        <CloseButton />
       </View>
       <Rule />
 

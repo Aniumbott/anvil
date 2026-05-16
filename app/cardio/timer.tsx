@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { View, Pressable } from 'react-native';
+import { View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Screen } from '@/components/layout/Screen';
 import {
@@ -7,6 +7,7 @@ import {
   Body,
   Button,
   Caption,
+  CloseButton,
   Display,
   Heading2,
   Label,
@@ -16,9 +17,7 @@ import {
   Stepper,
   TickScale,
 } from '@/components/ui';
-import { CloseBrut } from '@/components/ui/icons/BrutalistIcons';
 import { useCardio } from '@/lib/store/cardio';
-import { useColors } from '@/design/theme';
 import { haptic } from '@/lib/haptics';
 
 /**
@@ -30,7 +29,6 @@ import { haptic } from '@/lib/haptics';
  */
 export default function CardioIntervalTimerScreen() {
   const router = useRouter();
-  const colors = useColors();
   const log = useCardio((s) => s.log);
 
   const [rounds, setRounds] = useState<number>(8);
@@ -107,17 +105,7 @@ export default function CardioIntervalTimerScreen() {
       <Rule weight="thick" />
       <View className="px-5 py-3 flex-row items-center justify-between">
         <Caption>Interval timer</Caption>
-        <Pressable
-          onPress={() => {
-            haptic.light();
-            router.back();
-          }}
-          android_ripple={null}
-          accessibilityLabel="Close"
-          className="p-1"
-        >
-          <CloseBrut size={22} color={colors.fg} strokeWidth={2.5} />
-        </Pressable>
+        <CloseButton />
       </View>
       <Rule />
 

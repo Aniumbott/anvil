@@ -5,6 +5,7 @@ import { Plus, Trash2 } from 'lucide-react-native';
 import { Screen } from '@/components/layout/Screen';
 import {
   Caption,
+  CloseButton,
   Display,
   Heading2,
   BodySm,
@@ -17,7 +18,7 @@ import {
   EmptyState,
   Icon,
 } from '@/components/ui';
-import { CloseBrut, GridBrut } from '@/components/ui/icons/BrutalistIcons';
+import { GridBrut } from '@/components/ui/icons/BrutalistIcons';
 import { useWorkoutBuilder } from '@/lib/store/workout';
 import { useSession } from '@/lib/store/session';
 import { getExercise } from '@/lib/exerciseDb';
@@ -78,17 +79,7 @@ export default function WorkoutBuilderScreen() {
       <Rule weight="thick" />
       <View className="px-5 py-3 flex-row items-center justify-between">
         <Caption>Workout builder</Caption>
-        <Pressable
-          onPress={() => {
-            haptic.light();
-            router.back();
-          }}
-          android_ripple={null}
-          accessibilityLabel="Close builder"
-          className="p-1"
-        >
-          <CloseBrut size={22} color={colors.fg} strokeWidth={2.5} />
-        </Pressable>
+        <CloseButton label="Close builder" />
       </View>
       <Rule />
 
@@ -239,20 +230,12 @@ export default function WorkoutBuilderScreen() {
 }
 
 function FirstRunPrompt({ onStart, onCancel }: { onStart: () => void; onCancel: () => void }) {
-  const colors = useColors();
   return (
     <Screen>
       <Rule weight="thick" />
       <View className="px-5 py-3 flex-row items-center justify-between">
         <Caption>Workout builder</Caption>
-        <Pressable
-          onPress={onCancel}
-          android_ripple={null}
-          accessibilityLabel="Close"
-          className="p-1"
-        >
-          <CloseBrut size={22} color={colors.fg} strokeWidth={2.5} />
-        </Pressable>
+        <CloseButton hapticOnPress={null} onPress={onCancel} />
       </View>
       <Rule />
       <EmptyState

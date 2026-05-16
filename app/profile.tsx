@@ -7,6 +7,7 @@ import {
   BodySm,
   Button,
   Caption,
+  CloseButton,
   Display,
   Heading2,
   Input,
@@ -16,8 +17,6 @@ import {
   Stepper,
   useToast,
 } from '@/components/ui';
-import { CloseBrut } from '@/components/ui/icons/BrutalistIcons';
-import { useColors } from '@/design/theme';
 import { haptic } from '@/lib/haptics';
 import { useProfile, ageFromDob, type Gender } from '@/lib/store/profile';
 import { useSettings } from '@/lib/settings';
@@ -32,7 +31,6 @@ const GENDER_OPTIONS: ReadonlyArray<{ value: Gender; label: string }> = [
 
 export default function ProfileScreen() {
   const router = useRouter();
-  const colors = useColors();
   const toast = useToast();
   const stored = useProfile((s) => s.profile);
   const setProfile = useProfile((s) => s.setProfile);
@@ -91,17 +89,7 @@ export default function ProfileScreen() {
       <Rule weight="thick" />
       <View className="px-5 py-3 flex-row items-center justify-between">
         <Caption>Profile · physical parameters</Caption>
-        <Pressable
-          onPress={() => {
-            haptic.light();
-            router.back();
-          }}
-          android_ripple={null}
-          accessibilityLabel="Close"
-          className="p-1"
-        >
-          <CloseBrut size={22} color={colors.fg} strokeWidth={2.5} />
-        </Pressable>
+        <CloseButton />
       </View>
       <Rule />
 

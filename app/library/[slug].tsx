@@ -5,6 +5,7 @@ import Body, { type ExtendedBodyPart, type Slug } from 'react-native-body-highli
 import { Screen } from '@/components/layout/Screen';
 import {
   Caption,
+  CloseButton,
   Display,
   Heading2,
   Body as BodyText,
@@ -16,7 +17,6 @@ import {
   Button,
   useToast,
 } from '@/components/ui';
-import { CloseBrut } from '@/components/ui/icons/BrutalistIcons';
 import { getExercise } from '@/lib/exerciseDb';
 import { useCustomExercises } from '@/lib/store/customExercises';
 import {
@@ -43,14 +43,7 @@ export default function ExerciseDetailScreen() {
         <Rule weight="thick" />
         <View className="px-5 py-3 flex-row items-center justify-between">
           <Caption>Exercise</Caption>
-          <Pressable
-            onPress={() => router.back()}
-            android_ripple={null}
-            accessibilityLabel="Close"
-            className="p-1"
-          >
-            <CloseBrut size={22} color={colors.fg} strokeWidth={2.5} />
-          </Pressable>
+          <CloseButton hapticOnPress={null} />
         </View>
         <Rule />
         <View className="px-5 py-12 items-center">
@@ -73,17 +66,7 @@ export default function ExerciseDetailScreen() {
       <Rule weight="thick" />
       <View className="px-5 py-3 flex-row items-center justify-between">
         <Caption>{exercise.category.toUpperCase()}</Caption>
-        <Pressable
-          onPress={() => {
-            haptic.light();
-            router.back();
-          }}
-          android_ripple={null}
-          accessibilityLabel="Close"
-          className="p-1"
-        >
-          <CloseBrut size={22} color={colors.fg} strokeWidth={2.5} />
-        </Pressable>
+        <CloseButton />
       </View>
       <Rule />
 

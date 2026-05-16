@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { View, Pressable } from 'react-native';
+import { View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Screen } from '@/components/layout/Screen';
 import {
@@ -9,6 +9,7 @@ import {
   Button,
   Caption,
   Card,
+  CloseButton,
   Display,
   Heading2,
   ListItem,
@@ -16,12 +17,11 @@ import {
   Rule,
   StatBlock,
 } from '@/components/ui';
-import { CloseBrut, PulseBrut } from '@/components/ui/icons/BrutalistIcons';
+import { PulseBrut } from '@/components/ui/icons/BrutalistIcons';
 import { CARDIO_SPORT_LABELS, useCardio } from '@/lib/store/cardio';
 import { useSettings } from '@/lib/settings';
 import { formatDistance } from '@/lib/units';
 import { useColors } from '@/design/theme';
-import { haptic } from '@/lib/haptics';
 
 export default function CardioListScreen() {
   const router = useRouter();
@@ -48,17 +48,7 @@ export default function CardioListScreen() {
       <Rule weight="thick" />
       <View className="px-5 py-3 flex-row items-center justify-between">
         <Caption>Cardio · Conditioning</Caption>
-        <Pressable
-          onPress={() => {
-            haptic.light();
-            router.back();
-          }}
-          android_ripple={null}
-          accessibilityLabel="Close"
-          className="p-1"
-        >
-          <CloseBrut size={22} color={colors.fg} strokeWidth={2.5} />
-        </Pressable>
+        <CloseButton />
       </View>
       <Rule />
 

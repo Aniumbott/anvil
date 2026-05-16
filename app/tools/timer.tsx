@@ -1,12 +1,12 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { View, Pressable, ScrollView } from 'react-native';
-import { useRouter } from 'expo-router';
 import { Screen } from '@/components/layout/Screen';
 import {
   Badge,
   BodySm,
   Button,
   Caption,
+  CloseButton,
   Display,
   Heading2,
   Label,
@@ -16,8 +16,6 @@ import {
   SegmentedControl,
   Stepper,
 } from '@/components/ui';
-import { CloseBrut } from '@/components/ui/icons/BrutalistIcons';
-import { useColors } from '@/design/theme';
 import { haptic } from '@/lib/haptics';
 
 /**
@@ -71,9 +69,6 @@ function configFor(mode: Mode, custom: Config): Config {
 type Phase = 'idle' | 'work' | 'rest' | 'done';
 
 export default function TimerScreen() {
-  const router = useRouter();
-  const colors = useColors();
-
   const [mode, setMode] = useState<Mode>('tabata');
   const [custom, setCustom] = useState<Config>({ workSec: 45, restSec: 15, rounds: 5 });
   const [amrapMinutes, setAmrapMinutes] = useState<number>(12);
@@ -206,17 +201,7 @@ export default function TimerScreen() {
       <Rule weight="thick" />
       <View className="px-5 py-3 flex-row items-center justify-between">
         <Caption>Tools · Timer</Caption>
-        <Pressable
-          onPress={() => {
-            haptic.light();
-            router.back();
-          }}
-          android_ripple={null}
-          accessibilityLabel="Close"
-          className="p-1"
-        >
-          <CloseBrut size={22} color={colors.fg} strokeWidth={2.5} />
-        </Pressable>
+        <CloseButton />
       </View>
       <Rule />
 
