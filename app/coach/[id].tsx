@@ -12,13 +12,19 @@ import {
   Heading2,
   Input,
   Label,
+  Markdown,
   NumMono,
   Rule,
   useToast,
 } from '@/components/ui';
 import { CloseButton } from '@/components/ui';
 import { COACH_SYSTEM_PROMPT, useCoach } from '@/lib/store/coach';
-import { generateStream, MissingGeminiKeyError } from '@/lib/gemini';
+import {
+  generate,
+  GeminiEmptyResponseError,
+  GeminiTimeoutError,
+  MissingGeminiKeyError,
+} from '@/lib/gemini';
 import { buildAthleteContext, ContextNotReadyError } from '@/lib/agent/context';
 import { haptic } from '@/lib/haptics';
 
@@ -76,17 +82,16 @@ export default function CoachThreadScreen() {
       const fullPrompt =
         `${context}\n\n# CONVERSATION\n\n` +
         `${conversationPrompt}${conversationPrompt ? '\n\n' : ''}Athlete: ${content}\n\nCoach:`;
-      const stream = generateStream(fullPrompt, {
+      // Non-streaming call. We tried generateContentStream previously but
+      // RN's Android fetch implementation can't deliver a streamed body
+      // (the SDK throws "Response body is empty" on cold-start Android
+      // requests). The non-stream path is reliable cross-platform; the
+      // chat UI keeps its "Thinking…" affordance until the full reply
+      // lands. The pending caret in the body shows it's still working.
+      const reply = await generate(fullPrompt, {
         systemInstruction: COACH_SYSTEM_PROMPT,
       });
-      for await (const chunk of stream) {
-        appendToModelMessage(thread.id, modelMsgId, chunk);
-        // Yield to the JS render loop between chunks. Without this, rapid
-        // Gemini chunks batch into a single React render and the message
-        // appears "all at once" even when the network stream is incremental.
-        // Adds < 1 ms latency per chunk and makes streaming visibly stream.
-        await new Promise((resolve) => setTimeout(resolve, 0));
-      }
+      appendToModelMessage(thread.id, modelMsgId, reply);
       finishModelMessage(thread.id, modelMsgId);
       haptic.success();
     } catch (err) {
@@ -95,6 +100,12 @@ export default function CoachThreadScreen() {
         message = 'Anvil is still loading your profile. Try again in a moment.';
       } else if (err instanceof MissingGeminiKeyError) {
         message = 'Configure your Gemini key in Coach → Gemini key.';
+      } else if (err instanceof GeminiEmptyResponseError) {
+        message = err.finishReason
+          ? `Coach declined to answer (${err.finishReason}). Try rephrasing.`
+          : 'Coach declined to answer. Try rephrasing.';
+      } else if (err instanceof GeminiTimeoutError) {
+        message = 'Coach took too long to respond. Check your connection and try again.';
       } else if (err instanceof Error) {
         message = err.message;
       }
@@ -210,10 +221,34 @@ export default function CoachThreadScreen() {
                     ? 'bg-surface border-fg dark:bg-d-surface dark:border-d-fg'
                     : 'bg-bg border-fg dark:bg-d-bg dark:border-d-fg'
                 }`}
+                // Announce model replies to screen readers as they land
+                // (polite — doesn't interrupt the user). User-typed messages
+                // don't need announcement; errors get their own alert role.
+                accessibilityLiveRegion={
+                  m.role === 'model' && (m.pending || !m.error) ? 'polite' : 'none'
+                }
+                accessibilityRole={m.error ? 'alert' : undefined}
               >
-                {/* Trailing block caret while pending — visible feedback the
-                    model is still writing even between chunks. */}
-                <Body>{m.error ?? `${m.content ?? ''}${m.pending ? '▌' : ''}`}</Body>
+                {m.error ? (
+                  <Body>{m.error}</Body>
+                ) : m.role === 'model' ? (
+                  // Render Coach replies as markdown — bold, lists, code, etc.
+                  // Gemini emits markdown by default; before this, raw chars
+                  // (asterisks, hashes, backticks) leaked into the bubble.
+                  // Pending bubbles with no content yet show the caret only.
+                  m.content || m.pending ? (
+                    <View>
+                      {m.content ? <Markdown>{m.content}</Markdown> : null}
+                      {m.pending ? (
+                        <Body className="mt-1 text-muted-fg dark:text-d-muted-fg">▌</Body>
+                      ) : null}
+                    </View>
+                  ) : null
+                ) : (
+                  // User messages stay plain text — no surprise markdown handling
+                  // on text the user typed themselves.
+                  <Body>{m.content ?? ''}</Body>
+                )}
               </View>
             </View>
           ))}

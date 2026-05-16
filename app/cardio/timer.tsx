@@ -134,9 +134,21 @@ export default function CardioIntervalTimerScreen() {
 
       <Rule weight="thick" />
 
-      <View className="px-5 py-8 items-center">
-        <NumXL>{remaining}</NumXL>
-        <Caption className="mt-2">seconds</Caption>
+      {/* Big countdown display. Cardio timer is single-mode (rounds × work /
+          rest) and this is the primary thing on screen during a session —
+          gets the largest type-scale so it's legible at arm's length on a
+          gym floor. Tabular-nums prevents the digits from shifting width
+          on each tick. */}
+      <View className="px-5 py-10 items-center">
+        <NumXL
+          className="text-[128px] leading-[120px]"
+          style={{ fontVariant: ['tabular-nums'] }}
+        >
+          {remaining}
+        </NumXL>
+        <Body className="mt-4 text-muted-fg dark:text-d-muted-fg">
+          seconds remaining
+        </Body>
       </View>
 
       <View className="px-5 pb-4">

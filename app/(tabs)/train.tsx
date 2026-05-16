@@ -12,13 +12,14 @@ import {
   Display,
   EmptyState,
   Heading2,
+  IconActionChip,
   Label,
   ListItem,
   NumMono,
   Rule,
   StatBlock,
 } from '@/components/ui';
-import { GridBrut } from '@/components/ui/icons/BrutalistIcons';
+import { DumbbellBrut, GridBrut, PulseBrut } from '@/components/ui/icons/BrutalistIcons';
 import { useSession } from '@/lib/store/session';
 import { useSettings } from '@/lib/settings';
 import { getAllExercises, getProgramById } from '@/lib/repo/library';
@@ -268,30 +269,17 @@ export default function TrainScreen() {
       ) : history.length === 0 ? (
         <EmptyState
           icon={GridBrut}
-          title="Pick a program to start"
-          body="Browse battle-tested templates, or build a one-off workout."
-          action={{ label: 'Browse programs', onPress: () => router.push('/programs') }}
+          title="Pick a quick start below"
+          body="Browse battle-tested templates, build a one-off workout, or log a cardio session — whatever you're doing today."
         />
-      ) : (
-        <View className="px-5 py-6 gap-3">
-          <Button
-            variant="primary"
-            size="lg"
-            fullWidth
-            onPress={() => router.push('/programs')}
-          >
-            Browse programs
-          </Button>
-          <Button variant="secondary" fullWidth onPress={() => router.push('/builder')}>
-            Build a custom workout
-          </Button>
-          <Button variant="secondary" fullWidth onPress={() => router.push('/cardio' as never)}>
-            Log cardio
-          </Button>
-        </View>
-      )}
+      ) : null}
 
-      <Rule weight="thick" />
+      {/* Only render the divider when something appeared above — otherwise
+          we get two adjacent thick rules (page header + this) which read
+          as a doubled bar instead of a section break. */}
+      {(active || (activeProgram && nextWorkout) || history.length === 0) && (
+        <Rule weight="thick" />
+      )}
 
       {/* Custom workout draft */}
       {draft && draft.exercises.length > 0 && !active && (
@@ -395,26 +383,38 @@ export default function TrainScreen() {
         </>
       )}
 
-      {/* Programs shortcut — only rendered when the empty-state CTA isn't
-          already showing "Browse programs". Without this guard the empty
-          state and this section would both render the same button. */}
-      {(activeProgram || history.length > 0) && (
-        <>
-          <View className="px-5 py-6">
-            <Heading2 className="mb-3">Programs</Heading2>
-            <Body className="text-muted-fg dark:text-d-muted-fg mb-3">
-              {activeProgram
-                ? 'Browse other battle-tested templates or design a new one.'
-                : 'Browse battle-tested templates or build a one-off workout.'}
-            </Body>
-            <Button variant="secondary" fullWidth onPress={() => router.push('/programs')}>
-              Browse programs ▸
-            </Button>
-          </View>
+      {/* Quick start — always visible. Three high-frequency entries
+          (Programs / Custom / Cardio) replace the prior empty-hand button
+          stack AND the conditional Programs section. Single source of
+          "where do I start?" actions, reachable regardless of whether the
+          user has an active program, an active session, or neither.
+          (Fixes: Log cardio was previously only reachable when no active
+          program — making cardio a second-class citizen of the home tab.) */}
+      <View className="px-5 py-6">
+        <Heading2 className="mb-3">Quick start</Heading2>
+        <View className="flex-row gap-3">
+          <IconActionChip
+            icon={DumbbellBrut}
+            label="Programs"
+            accessibilityLabel="Browse training programs"
+            onPress={() => router.push('/programs')}
+          />
+          <IconActionChip
+            icon={GridBrut}
+            label="Custom"
+            accessibilityLabel="Build a custom workout"
+            onPress={() => router.push('/builder')}
+          />
+          <IconActionChip
+            icon={PulseBrut}
+            label="Cardio"
+            accessibilityLabel="Log a cardio session"
+            onPress={() => router.push('/cardio' as never)}
+          />
+        </View>
+      </View>
 
-          <Rule />
-        </>
-      )}
+      <Rule />
 
       {/* Library shortcut */}
       <View className="px-5 py-6">

@@ -31,7 +31,7 @@ const READINESS_OPTIONS: ReadonlyArray<{ value: string; label: string }> = [
   { value: '10', label: '10' },
 ];
 
-/** Body-highlighter slugs we want to expose for soreness tracking. */
+/** Body-highlighter slugs we expose for soreness tracking. */
 const SORENESS_SLUGS: Slug[] = [
   'chest',
   'biceps',
@@ -49,6 +49,44 @@ const SORENESS_SLUGS: Slug[] = [
   'calves',
   'adductors',
 ];
+
+/**
+ * Human-readable label for each soreness slug we expose.
+ *
+ * `Partial<Record<Slug, string>>` because react-native-body-highlighter
+ * defines many more slugs (head, neck, ankles, feet, etc.) that Anvil
+ * intentionally doesn't track for soreness — only the lifter-relevant
+ * muscle groups in SORENESS_SLUGS above. Anything outside that list
+ * falls back to title-casing the slug at render time.
+ */
+const SLUG_LABELS: Partial<Record<Slug, string>> = {
+  chest: 'Chest',
+  biceps: 'Biceps',
+  triceps: 'Triceps',
+  deltoids: 'Delts',
+  abs: 'Abs',
+  obliques: 'Obliques',
+  'upper-back': 'Upper Back',
+  'lower-back': 'Lower Back',
+  trapezius: 'Traps',
+  forearm: 'Forearms',
+  quadriceps: 'Quads',
+  hamstring: 'Hamstrings',
+  gluteal: 'Glutes',
+  calves: 'Calves',
+  adductors: 'Adductors',
+};
+
+function labelFor(slug: Slug): string {
+  return SLUG_LABELS[slug] ?? slug.replace(/-/g, ' ').replace(/^\w/, (c) => c.toUpperCase());
+}
+
+const LEVEL_LABELS: Record<SorenessLevel | 'none', string> = {
+  none: 'none',
+  1: 'slight',
+  2: 'moderate',
+  3: 'severe',
+};
 
 export default function CheckinScreen() {
   const router = useRouter();
@@ -191,19 +229,24 @@ export default function CheckinScreen() {
 
         <Rule />
 
-        {/* Soreness body map.
-            Diagrams stack vertically at 1.5× scale so individual muscle
-            tap targets are ~2.5× larger than the previous side-by-side
-            0.95× layout (where biceps / quads / forearms were ~10pt and
-            mis-taps were the norm). */}
+        {/* Soreness section.
+            The body diagram is VISUAL ONLY — colored regions show your
+            current selection but tapping the diagram is intentionally
+            disabled. react-native-body-highlighter's onBodyPartPress
+            doesn't reliably fire on every muscle path on Android, and
+            small muscles (biceps, forearms, calves) had ~10pt tap targets
+            even at 1.5× scale on web. The muscle chip grid below is the
+            actual interaction: 44pt tap targets, color-coded by intensity,
+            speaks state to TalkBack. Cross-platform and works in all
+            screen sizes. */}
         <View className="px-5 py-5 gap-3">
           <Heading2>Soreness</Heading2>
           <BodySm className="text-muted-fg dark:text-d-muted-fg">
-            Tap a muscle to cycle: none → slight → moderate → severe → none.
+            Tap a muscle chip below to cycle: none → slight → moderate → severe → none. The diagram updates to match.
           </BodySm>
 
           <View className="items-center mt-2 py-2 gap-4">
-            <View className="items-center">
+            <View className="items-center" pointerEvents="none">
               <Body
                 data={bodyData}
                 gender="male"
@@ -211,12 +254,11 @@ export default function CheckinScreen() {
                 scale={1.5}
                 colors={[colors.warning, colors.accent, colors.destructive]}
                 border={colors.fg}
-                onBodyPartPress={(part) => part.slug && cycleSoreness(part.slug)}
               />
               <Caption className="mt-2">Front</Caption>
             </View>
             <Rule />
-            <View className="items-center">
+            <View className="items-center" pointerEvents="none">
               <Body
                 data={bodyData}
                 gender="male"
@@ -224,26 +266,49 @@ export default function CheckinScreen() {
                 scale={1.5}
                 colors={[colors.warning, colors.accent, colors.destructive]}
                 border={colors.fg}
-                onBodyPartPress={(part) => part.slug && cycleSoreness(part.slug)}
               />
               <Caption className="mt-2">Back</Caption>
             </View>
           </View>
 
-          {Object.keys(soreness).length > 0 && (
-            <View className="mt-3 flex-row flex-wrap gap-2">
-              {Object.entries(soreness).map(([slug, level]) => (
-                <View
-                  key={slug}
-                  className="px-2 py-1 border-2 border-fg dark:border-d-fg flex-row items-center gap-1"
-                >
-                  <Label>{slug}</Label>
-                  <NumMono>·</NumMono>
-                  <Label>{level === 1 ? 'slight' : level === 2 ? 'mod' : 'severe'}</Label>
-                </View>
-              ))}
+          {/* Muscle chip grid — the actual interaction. */}
+          <View className="mt-4">
+            <Label className="mb-3 text-muted-fg dark:text-d-muted-fg">Muscle groups</Label>
+            <View className="flex-row flex-wrap gap-2">
+              {SORENESS_SLUGS.map((slug) => {
+                const level = soreness[slug];
+                const bg = !level
+                  ? 'transparent'
+                  : level === 1
+                    ? colors.warning
+                    : level === 2
+                      ? colors.accent
+                      : colors.destructive;
+                // Warning is bright (high-luminance) so dark text reads;
+                // accent + destructive are mid/low-luminance so the cream
+                // page color (`bg`) reads as a light foreground.
+                const textColor = !level || level === 1 ? colors.fg : colors.bg;
+                const stateLabel = LEVEL_LABELS[level ?? 'none'];
+                return (
+                  <Pressable
+                    key={slug}
+                    onPress={() => cycleSoreness(slug)}
+                    android_ripple={null}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${labelFor(slug)} soreness, ${stateLabel}, double-tap to cycle`}
+                    accessibilityState={{ selected: Boolean(level) }}
+                    style={{ backgroundColor: bg, borderColor: colors.fg }}
+                    className="border-2 px-3 py-2 min-h-[44px] min-w-[96px] flex-row items-center justify-between gap-2"
+                  >
+                    <Label style={{ color: textColor }}>{labelFor(slug)}</Label>
+                    {level ? (
+                      <NumMono style={{ color: textColor }}>{level}</NumMono>
+                    ) : null}
+                  </Pressable>
+                );
+              })}
             </View>
-          )}
+          </View>
         </View>
 
         <Rule />

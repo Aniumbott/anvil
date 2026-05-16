@@ -17,6 +17,7 @@ import {
   Rule,
 } from '@/components/ui';
 import { CloseBrut, MessageBrut } from '@/components/ui/icons/BrutalistIcons';
+import { stripMarkdown } from '@/components/ui';
 import { useCoach } from '@/lib/store/coach';
 import { readKey } from '@/lib/gemini';
 import { useColors } from '@/design/theme';
@@ -140,8 +141,10 @@ export default function CoachThreadsScreen() {
                       <Label className="flex-1">{t.title}</Label>
                       <Badge>{`${t.messages.length}`}</Badge>
                     </View>
-                    <BodySm className="text-muted-fg dark:text-d-muted-fg">
-                      {t.messages[t.messages.length - 1]?.content.slice(0, 100) ?? 'No messages yet.'}
+                    <BodySm className="text-muted-fg dark:text-d-muted-fg" numberOfLines={2}>
+                      {t.messages.length > 0
+                        ? stripMarkdown(t.messages[t.messages.length - 1]!.content).slice(0, 140)
+                        : 'No messages yet.'}
                     </BodySm>
                     <View className="mt-3 pt-3 border-t border-fg/30 dark:border-d-fg/30 flex-row justify-between">
                       <NumMono className="text-muted-fg dark:text-d-muted-fg">

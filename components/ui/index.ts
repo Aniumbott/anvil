@@ -15,6 +15,7 @@ export { Icon, type IconProps } from './Icon';
 export { IconActionChip, type IconActionChipProps } from './IconActionChip';
 export { Input, Field, type InputProps } from './Input';
 export { ListItem, type ListItemProps } from './ListItem';
+export { Markdown, stripMarkdown, type MarkdownProps } from './Markdown';
 export { Rule, TickScale } from './Rule';
 export { RpePicker, type RpePickerProps } from './RpePicker';
 export { SegmentedControl, type SegmentedControlProps, type SegmentedOption } from './SegmentedControl';

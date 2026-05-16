@@ -157,11 +157,28 @@ async function getClient(): Promise<GoogleGenAI> {
 /**
  * One-shot generation. Suitable for program personalization or recap narratives.
  */
-export async function generate(prompt: string, modelOverride?: GeminiModel): Promise<string> {
+export type GenerateOptions = {
+  modelOverride?: GeminiModel;
+  /** Passed to the Gemini SDK as `config.systemInstruction`. Use for the
+   *  Coach system prompt so it cache-hits across calls (cheaper + the model
+   *  treats it as durable context rather than user message). */
+  systemInstruction?: string;
+};
+
+export async function generate(
+  prompt: string,
+  options?: GenerateOptions,
+): Promise<string> {
   const ai = await getClient();
-  const model = modelOverride ?? (await getPreferredModel());
+  const model = options?.modelOverride ?? (await getPreferredModel());
   const response = await withTimeout(
-    ai.models.generateContent({ model, contents: prompt }),
+    ai.models.generateContent({
+      model,
+      contents: prompt,
+      config: options?.systemInstruction
+        ? { systemInstruction: options.systemInstruction }
+        : undefined,
+    }),
     GEMINI_TIMEOUT_MS,
   );
   const text = response.text ?? '';

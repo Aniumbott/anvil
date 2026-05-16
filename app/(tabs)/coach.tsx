@@ -18,6 +18,7 @@ import {
   EmptyState,
 } from '@/components/ui';
 import { DesignBrut, KeyBrut, MessageBrut, PlateauBrut } from '@/components/ui/icons/BrutalistIcons';
+import { stripMarkdown } from '@/components/ui';
 import { useCoach } from '@/lib/store/coach';
 import { readKey } from '@/lib/gemini';
 
@@ -118,8 +119,10 @@ export default function CoachScreen() {
                         {`${t.messages.length} msg`}
                       </NumMono>
                     </View>
-                    <Body className="text-muted-fg dark:text-d-muted-fg">
-                      {t.messages[t.messages.length - 1]?.content.slice(0, 90) ?? 'No messages yet.'}
+                    <Body className="text-muted-fg dark:text-d-muted-fg" numberOfLines={2}>
+                      {t.messages.length > 0
+                        ? stripMarkdown(t.messages[t.messages.length - 1]!.content).slice(0, 120)
+                        : 'No messages yet.'}
                     </Body>
                   </Card>
                 </Pressable>
