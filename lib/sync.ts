@@ -15,6 +15,9 @@ import { useBody } from '@/lib/store/body';
 import { useCardio } from '@/lib/store/cardio';
 import { useCoach } from '@/lib/store/coach';
 import { useProfile } from '@/lib/store/profile';
+import { useCustomExercises } from '@/lib/store/customExercises';
+import { useCustomMobility } from '@/lib/store/customMobility';
+import { useAchievements } from '@/lib/store/achievements';
 
 /**
  * Cloud sync — manual backup + restore against a single Firestore document.
@@ -132,7 +135,14 @@ const ExportPayloadSchema = z
       history: z.array(z.unknown()),
     }),
     workoutBuilder: z.object({ draft: z.unknown().nullable() }),
-    programs: z.object({ activeProgramId: z.string().nullable() }),
+    programs: z
+      .object({
+        activeProgramId: z.string().nullable(),
+        // v3+: optional so v1/v2 backups still validate (they didn't carry
+        // savedPrograms — those used to live only in AsyncStorage).
+        savedPrograms: z.array(z.unknown()).optional(),
+      })
+      .passthrough(),
     body: z.object({
       checkins: z.record(z.string(), z.unknown()),
       measurements: z.record(z.string(), z.unknown()),
@@ -140,6 +150,12 @@ const ExportPayloadSchema = z
     }),
     cardio: z.object({ sessions: z.array(z.unknown()) }),
     coach: z.object({ threads: z.array(z.unknown()) }),
+    // v3+ optional fields — older backups won't include them, and that's
+    // fine; the corresponding restore steps below treat missing as "keep
+    // whatever's local".
+    customExercises: z.array(z.unknown()).optional(),
+    customMobility: z.array(z.unknown()).optional(),
+    achievements: z.record(z.string(), z.number()).optional(),
   })
   .passthrough();
 
@@ -185,11 +201,15 @@ export async function restoreFromCloud(): Promise<ExportPayload> {
     sessionHistory: useSession.getState().history,
     builderDraft: useWorkoutBuilder.getState().draft,
     activeProgramId: usePrograms.getState().activeProgramId,
+    savedPrograms: usePrograms.getState().savedPrograms,
     bodyCheckins: useBody.getState().checkins,
     bodyMeasurements: useBody.getState().measurements,
     bodyMobility: useBody.getState().mobility,
     cardioSessions: useCardio.getState().sessions,
     coachThreads: useCoach.getState().threads,
+    customExercises: useCustomExercises.getState().exercises,
+    customMobility: useCustomMobility.getState().routines,
+    achievementsUnlocked: useAchievements.getState().unlocked,
   };
 
   // Resolve feedback mode from new field, falling back to migrating from v1's
@@ -215,7 +235,15 @@ export async function restoreFromCloud(): Promise<ExportPayload> {
       history: p.session.history,
     });
     useWorkoutBuilder.setState({ draft: p.workoutBuilder.draft });
-    usePrograms.setState({ activeProgramId: p.programs.activeProgramId });
+    usePrograms.setState({
+      activeProgramId: p.programs.activeProgramId,
+      // Only overwrite savedPrograms when the payload carries it (v3+).
+      // For v1/v2 backups we leave local savedPrograms alone — otherwise
+      // restoring an old backup would silently wipe AI-generated programs.
+      ...(p.programs.savedPrograms !== undefined
+        ? { savedPrograms: p.programs.savedPrograms }
+        : {}),
+    });
     useBody.setState({
       checkins: p.body.checkins,
       measurements: p.body.measurements,
@@ -223,6 +251,15 @@ export async function restoreFromCloud(): Promise<ExportPayload> {
     });
     useCardio.setState({ sessions: p.cardio.sessions });
     useCoach.setState({ threads: p.coach.threads });
+    if (p.customExercises !== undefined) {
+      useCustomExercises.setState({ exercises: p.customExercises });
+    }
+    if (p.customMobility !== undefined) {
+      useCustomMobility.getState().replaceAll(p.customMobility);
+    }
+    if (p.achievements !== undefined) {
+      useAchievements.setState({ unlocked: p.achievements });
+    }
   } catch (e) {
     // Roll back atomically — if any store mutation throws (extremely rare
     // with Zustand, but defensive), we restore every prior value so the
@@ -237,7 +274,10 @@ export async function restoreFromCloud(): Promise<ExportPayload> {
       history: snapshot.sessionHistory,
     });
     useWorkoutBuilder.setState({ draft: snapshot.builderDraft });
-    usePrograms.setState({ activeProgramId: snapshot.activeProgramId });
+    usePrograms.setState({
+      activeProgramId: snapshot.activeProgramId,
+      savedPrograms: snapshot.savedPrograms,
+    });
     useBody.setState({
       checkins: snapshot.bodyCheckins,
       measurements: snapshot.bodyMeasurements,
@@ -245,6 +285,9 @@ export async function restoreFromCloud(): Promise<ExportPayload> {
     });
     useCardio.setState({ sessions: snapshot.cardioSessions });
     useCoach.setState({ threads: snapshot.coachThreads });
+    useCustomExercises.setState({ exercises: snapshot.customExercises });
+    useCustomMobility.getState().replaceAll(snapshot.customMobility);
+    useAchievements.setState({ unlocked: snapshot.achievementsUnlocked });
     throw new Error(
       `Restore failed mid-apply and was rolled back: ${e instanceof Error ? e.message : String(e)}`,
     );

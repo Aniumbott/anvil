@@ -52,6 +52,12 @@ const TOOLS: Tool[] = [
     oneLiner: 'Tabata, EMOM, AMRAP — work/rest with haptic cues.',
     route: '/tools/timer',
   },
+  {
+    slug: 'glossary',
+    name: 'Dictionary',
+    oneLiner: 'Lifting, programming, and Anvil-specific terms — searchable.',
+    route: '/glossary',
+  },
 ];
 
 export default function ToolsTabScreen() {
@@ -61,14 +67,14 @@ export default function ToolsTabScreen() {
     <Screen scroll>
       <Rule weight="thick" />
       <View className="px-5 py-3">
-        <Caption>Calculators · Timers</Caption>
+        <Caption>Calculators · Timers · Reference</Caption>
       </View>
       <Rule />
 
       <View className="px-5 pt-6 pb-4">
         <Display>Tools.</Display>
         <BodySm className="mt-2">
-          {`Five focused calculators every lifter needs. ${TOOLS.length} tools.`}
+          {`${TOOLS.length} focused tools — math you actually do in the gym, plus the dictionary.`}
         </BodySm>
       </View>
 

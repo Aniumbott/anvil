@@ -13,6 +13,7 @@ import { EXERCISES as BUNDLED_HAND } from '@/data/exercises';
 import { CURATED_EXERCISES as BUNDLED_CURATED } from '@/data/exercises-curated';
 import { useLibrary, isLibraryStale } from '@/lib/store/library';
 import { useCustomExercises } from '@/lib/store/customExercises';
+import { useCustomMobility } from '@/lib/store/customMobility';
 import { usePrograms } from '@/lib/store/programs';
 import { getFirestoreInstance, isFirebaseConfigured } from '@/lib/firebase';
 
@@ -82,8 +83,13 @@ export function getAllPrograms(): Program[] {
 
 export function getAllMobility(): MobilityRoutine[] {
   const overrides = useLibrary.getState().mobility;
-  if (overrides.length === 0) return BUNDLED_MOBILITY;
-  return overrides;
+  const customs = useCustomMobility.getState().routines;
+  const base = overrides.length === 0 ? BUNDLED_MOBILITY : overrides;
+  if (customs.length === 0) return base;
+  // User customs win over any bundled / synced routine sharing the same id
+  // (e.g. when the user clones a bundled routine to customize the timings).
+  const customIds = new Set(customs.map((c) => c.id));
+  return [...customs, ...base.filter((r) => !customIds.has(r.id))];
 }
 
 export function getProgramById(id: string): Program | undefined {
@@ -134,8 +140,11 @@ export function useAllPrograms(): Program[] {
 
 export function useAllMobility(): MobilityRoutine[] {
   const overrides = useLibrary((s) => s.mobility);
-  if (overrides.length === 0) return BUNDLED_MOBILITY;
-  return overrides;
+  const customs = useCustomMobility((s) => s.routines);
+  const base = overrides.length === 0 ? BUNDLED_MOBILITY : overrides;
+  if (customs.length === 0) return base;
+  const customIds = new Set(customs.map((c) => c.id));
+  return [...customs, ...base.filter((r) => !customIds.has(r.id))];
 }
 
 // ─── Firestore sync ───────────────────────────────────────────────────

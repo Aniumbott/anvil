@@ -6,13 +6,22 @@ import { useBody } from '@/lib/store/body';
 import { useCardio } from '@/lib/store/cardio';
 import { useCoach } from '@/lib/store/coach';
 import { useProfile } from '@/lib/store/profile';
+import { useCustomExercises } from '@/lib/store/customExercises';
+import { useCustomMobility } from '@/lib/store/customMobility';
+import { useAchievements } from '@/lib/store/achievements';
 
 /**
  * Build a single JSON blob that contains every piece of user data Anvil
- * stores locally. Used by /export. The schema version increments when
- * any store shape changes.
+ * stores locally. Used by /export and cloud backup. The schema version
+ * increments when any store shape changes.
+ *
+ * v3 (2026-05): added savedPrograms (was only activeProgramId), custom
+ *               exercises, custom mobility routines, achievements. Without
+ *               these, restoring a backup would silently nuke the user's
+ *               AI-generated programs, hand-rolled exercises, mobility
+ *               routines, and unlocked milestones.
  */
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 
 export type ExportPayload = {
   exportedAt: string;
@@ -24,7 +33,11 @@ export type ExportPayload = {
     history: ReturnType<typeof useSession.getState>['history'];
   };
   workoutBuilder: { draft: ReturnType<typeof useWorkoutBuilder.getState>['draft'] };
-  programs: { activeProgramId: ReturnType<typeof usePrograms.getState>['activeProgramId'] };
+  programs: {
+    activeProgramId: ReturnType<typeof usePrograms.getState>['activeProgramId'];
+    /** v3+: user-authored / AI-generated programs. */
+    savedPrograms: ReturnType<typeof usePrograms.getState>['savedPrograms'];
+  };
   body: {
     checkins: ReturnType<typeof useBody.getState>['checkins'];
     measurements: ReturnType<typeof useBody.getState>['measurements'];
@@ -32,6 +45,12 @@ export type ExportPayload = {
   };
   cardio: { sessions: ReturnType<typeof useCardio.getState>['sessions'] };
   coach: { threads: ReturnType<typeof useCoach.getState>['threads'] };
+  /** v3+: user-added exercise library entries. */
+  customExercises: ReturnType<typeof useCustomExercises.getState>['exercises'];
+  /** v3+: user-authored mobility routines. */
+  customMobility: ReturnType<typeof useCustomMobility.getState>['routines'];
+  /** v3+: unlocked milestone ids + timestamps. */
+  achievements: ReturnType<typeof useAchievements.getState>['unlocked'];
 };
 
 export function buildExport(): ExportPayload {
@@ -43,6 +62,9 @@ export function buildExport(): ExportPayload {
   const body = useBody.getState();
   const cardio = useCardio.getState();
   const coach = useCoach.getState();
+  const customExercises = useCustomExercises.getState();
+  const customMobility = useCustomMobility.getState();
+  const achievements = useAchievements.getState();
 
   return {
     exportedAt: new Date().toISOString(),
@@ -51,7 +73,10 @@ export function buildExport(): ExportPayload {
     profile: profile.profile,
     session: { active: session.active, history: session.history },
     workoutBuilder: { draft: builder.draft },
-    programs: { activeProgramId: programs.activeProgramId },
+    programs: {
+      activeProgramId: programs.activeProgramId,
+      savedPrograms: programs.savedPrograms,
+    },
     body: {
       checkins: body.checkins,
       measurements: body.measurements,
@@ -59,6 +84,9 @@ export function buildExport(): ExportPayload {
     },
     cardio: { sessions: cardio.sessions },
     coach: { threads: coach.threads },
+    customExercises: customExercises.exercises,
+    customMobility: customMobility.routines,
+    achievements: achievements.unlocked,
   };
 }
 

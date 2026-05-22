@@ -4,12 +4,14 @@ import { useRouter } from 'expo-router';
 import { Screen } from '@/components/layout/Screen';
 import {
   Badge,
-  Caption,
-  Display,
-  BodySm,
-  Heading2,
   Body,
+  BodySm,
   Button,
+  Caption,
+  Card,
+  Display,
+  Heading2,
+  Label,
   Rule,
   SegmentedControl,
   useToast,
@@ -22,7 +24,6 @@ import { isFirebaseConfigured } from '@/lib/firebase';
 import { useProfile } from '@/lib/store/profile';
 import { useOnboarding } from '@/lib/store/onboarding';
 import { useOnboardingUsage } from '@/lib/store/onboardingUsage';
-import { haptic } from '@/lib/haptics';
 
 const FEEDBACK_OPTIONS: ReadonlyArray<{ value: FeedbackMode; label: string }> = [
   { value: 'silent', label: 'Silent' },
@@ -98,7 +99,7 @@ export default function YouScreen() {
     ) {
       return;
     }
-    haptic.medium();
+    // Press feedback is supplied by the Button's hapticOnPress="medium".
     resetOnboarding();
     // Also reset the shared onboarding-AI usage cap so the user gets a
     // fresh "Generate" run instead of being stuck on "AI CAP REACHED"
@@ -118,7 +119,7 @@ export default function YouScreen() {
 
       <View className="px-5 pt-6 pb-4">
         <Display>You.</Display>
-        <BodySm className="mt-2">Theme, haptics, units, Gemini key, Health Connect, data export.</BodySm>
+        <BodySm className="mt-2">Theme, haptics, units, Gemini key, data export.</BodySm>
       </View>
 
       <Rule weight="thick" />
@@ -266,9 +267,29 @@ export default function YouScreen() {
           >
             Analytics
           </Button>
-          <Button variant="secondary" fullWidth disabled onPress={() => {}}>
-            Health Connect (Phase 8)
-          </Button>
+          {/* Health Connect needs a native Android module
+              (react-native-health-connect) which doesn't run in Expo Go —
+              an EAS Dev Build is required. Rather than ship a disabled
+              button labeled "Phase 8" we explain the constraint and the
+              manual-entry surfaces that cover the same data today. When
+              we move off Expo Go this card swaps in for the real toggle. */}
+          <Card variant="default" className="p-4">
+            <View className="flex-row items-baseline justify-between mb-2">
+              <Caption className="text-muted-fg dark:text-d-muted-fg">HEALTH SYNC</Caption>
+              <Badge>EAS only</Badge>
+            </View>
+            <Body className="mb-2">Health Connect</Body>
+            <BodySm className="text-muted-fg dark:text-d-muted-fg mb-2">
+              Anvil could pull bodyweight, sleep, and heart-rate from Android
+              Health Connect once the app is built with EAS instead of Expo Go
+              — the native module can't run in Expo Go regardless of code.
+            </BodySm>
+            <BodySm className="text-muted-fg dark:text-d-muted-fg">
+              Until then, log bodyweight + sleep in <Label>Body → Check-in</Label>
+              {' '}and heart-rate per cardio session in <Label>Cardio → Log</Label>.
+              Every field this would auto-fill already has a manual path.
+            </BodySm>
+          </Card>
         </View>
       </View>
 
@@ -306,7 +327,7 @@ export default function YouScreen() {
           Walk through the setup wizard again. Your sessions, custom exercises,
           and saved programs stay intact.
         </Body>
-        <Button variant="secondary" fullWidth onPress={onRerunOnboarding}>
+        <Button variant="secondary" fullWidth hapticOnPress="medium" onPress={onRerunOnboarding}>
           Run onboarding again
         </Button>
       </View>

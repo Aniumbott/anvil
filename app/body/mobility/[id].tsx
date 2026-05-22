@@ -19,14 +19,17 @@ import {
 } from '@/components/ui';
 import { getMobilityRoutineById as getMobilityRoutine } from '@/lib/repo/library';
 import { useBody } from '@/lib/store/body';
+import { useCustomMobility } from '@/lib/store/customMobility';
 import { haptic } from '@/lib/haptics';
 
 export default function MobilityRunScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const logMobility = useBody((s) => s.logMobility);
+  const removeCustomMobility = useCustomMobility((s) => s.remove);
 
   const routine = id ? getMobilityRoutine(id) : undefined;
+  const isCustom = Boolean(routine && routine.id.startsWith('custom-mob-'));
 
   const [running, setRunning] = useState(false);
   const [moveIndex, setMoveIndex] = useState(0);
@@ -96,7 +99,11 @@ export default function MobilityRunScreen() {
   const finished = totalElapsed >= totalDurationSec;
 
   return (
-    <Screen scroll={false}>
+    // Screen defaults to scroll=true — the previous scroll={false} cut off
+    // the action buttons on smaller phones (same bug class as the cardio
+    // interval timer). Let content overflow into scroll instead of crushing
+    // the timer to fit.
+    <Screen>
       <Rule weight="thick" />
       <View className="px-5 py-3 flex-row items-center justify-between">
         <Caption>{routine.name}</Caption>
@@ -105,9 +112,12 @@ export default function MobilityRunScreen() {
       <Rule />
 
       <View className="px-5 pt-6 pb-3">
-        <Caption>
-          {`Move ${moveIndex + 1} of ${routine.moves.length} · ${routine.category.toUpperCase()}`}
-        </Caption>
+        <View className="flex-row items-baseline justify-between">
+          <Caption>
+            {`Move ${moveIndex + 1} of ${routine.moves.length} · ${routine.category.toUpperCase()}`}
+          </Caption>
+          {isCustom && <Badge variant="accent">Custom</Badge>}
+        </View>
         <Display className="mt-1">{currentMove?.name ?? 'Done'}</Display>
         {currentMove?.cue && (
           <Body className="mt-2 text-muted-fg dark:text-d-muted-fg">{currentMove.cue}</Body>
@@ -116,10 +126,19 @@ export default function MobilityRunScreen() {
 
       <Rule weight="thick" />
 
-      {/* Big countdown */}
-      <View className="px-5 py-8 items-center">
-        <NumXL>{remaining}</NumXL>
-        <Caption className="mt-2">seconds remaining</Caption>
+      {/* Big countdown. Tabular-nums keeps the digits from shifting width
+          on each tick. 128px matches the cardio interval timer — readable
+          from across a gym floor without dominating the layout. */}
+      <View className="px-5 py-10 items-center">
+        <NumXL
+          className="text-[128px] leading-[120px]"
+          style={{ fontVariant: ['tabular-nums'] }}
+        >
+          {remaining}
+        </NumXL>
+        <Body className="mt-3 text-muted-fg dark:text-d-muted-fg">
+          seconds remaining
+        </Body>
       </View>
 
       <View className="px-5 pb-4">
@@ -156,18 +175,57 @@ export default function MobilityRunScreen() {
             </Button>
           </>
         ) : !running ? (
-          <Button
-            variant="primary"
-            size="lg"
-            fullWidth
-            hapticOnPress="heavy"
-            onPress={() => {
-              startedAtRef.current = Date.now();
-              setRunning(true);
-            }}
-          >
-            {moveIndex === 0 && elapsedInMove === 0 ? 'Start routine ▸' : 'Resume ▸'}
-          </Button>
+          <>
+            <Button
+              variant="primary"
+              size="lg"
+              fullWidth
+              hapticOnPress="heavy"
+              onPress={() => {
+                startedAtRef.current = Date.now();
+                setRunning(true);
+              }}
+            >
+              {moveIndex === 0 && elapsedInMove === 0 ? 'Start routine ▸' : 'Resume ▸'}
+            </Button>
+            {/* Configurability lives behind a secondary CTA so the primary
+                Start affordance stays dominant. Customs get Edit; bundled
+                routines get "Clone & edit" which copies the structure into
+                a new custom the user can modify freely. Either path leads
+                to /body/mobility/new with the right intent. */}
+            {isCustom ? (
+              <>
+                <Button
+                  variant="secondary"
+                  fullWidth
+                  hapticOnPress="light"
+                  onPress={() => router.push((`/body/mobility/new?editId=${routine.id}`) as never)}
+                >
+                  Edit routine
+                </Button>
+                <Button
+                  variant="ghost"
+                  fullWidth
+                  hapticOnPress="error"
+                  onPress={() => {
+                    removeCustomMobility(routine.id);
+                    router.back();
+                  }}
+                >
+                  Delete routine
+                </Button>
+              </>
+            ) : (
+              <Button
+                variant="secondary"
+                fullWidth
+                hapticOnPress="light"
+                onPress={() => router.push((`/body/mobility/new?cloneId=${routine.id}`) as never)}
+              >
+                Clone & edit
+              </Button>
+            )}
+          </>
         ) : (
           <>
             <Button
@@ -185,7 +243,6 @@ export default function MobilityRunScreen() {
               fullWidth
               hapticOnPress="medium"
               onPress={() => {
-                haptic.medium();
                 if (moveIndex + 1 < routine.moves.length) {
                   setMoveIndex((i) => i + 1);
                   setElapsedInMove(0);

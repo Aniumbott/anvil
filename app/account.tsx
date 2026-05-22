@@ -37,7 +37,15 @@ export default function AccountScreen() {
   const router = useRouter();
   const toast = useToast();
   const { user, configured, authError } = useAuth();
-  const { signIn, signingIn, error: signInError, ready, missingClientId } = useGoogleSignIn();
+  const {
+    signIn,
+    signingIn,
+    error: signInError,
+    errorKind,
+    redirectUri,
+    ready,
+    missingClientId,
+  } = useGoogleSignIn();
 
   const [meta, setMeta] = useState<MetaState>({ kind: 'loading' });
   const [working, setWorking] = useState(false);
@@ -63,7 +71,10 @@ export default function AccountScreen() {
     void refreshMeta();
   }, [refreshMeta]);
 
-  // Surface sign-in errors as toasts
+  // Surface sign-in errors as toasts. We ALSO render an inline diagnostic
+  // card below the button so the user can act on it without scrolling back
+  // up to find a transient toast — the most common failure modes (access
+  // denied, redirect mismatch) need specific Google Cloud Console steps.
   useEffect(() => {
     if (signInError) {
       haptic.error();
@@ -273,13 +284,29 @@ export default function AccountScreen() {
                   <View className="bg-surface dark:bg-d-surface border-2 border-fg dark:border-d-fg px-3 py-2">
                     <NumMono className="text-num-mono">npx expo start -c</NumMono>
                   </View>
+                  {redirectUri && (
+                    <>
+                      <BodySm className="text-muted-fg dark:text-d-muted-fg mt-3">
+                        5. In Google Cloud Console → Credentials → your Web OAuth
+                        client → Authorized redirect URIs, add:
+                      </BodySm>
+                      <View className="bg-surface dark:bg-d-surface border-2 border-fg dark:border-d-fg px-3 py-2">
+                        <NumMono className="text-num-mono" numberOfLines={2}>
+                          {redirectUri}
+                        </NumMono>
+                      </View>
+                      <BodySm className="text-muted-fg dark:text-d-muted-fg mt-1">
+                        6. If the OAuth consent screen is in Testing mode, add
+                        your Google account email to its Test users list.
+                      </BodySm>
+                    </>
+                  )}
                 </View>
                 <Button
                   variant="secondary"
                   fullWidth
                   hapticOnPress="light"
                   onPress={() => {
-                    haptic.light();
                     void Linking.openURL(
                       'https://console.firebase.google.com/',
                     );
@@ -294,17 +321,26 @@ export default function AccountScreen() {
               </BodySm>
             </>
           ) : (
-            <Button
-              variant="primary"
-              size="lg"
-              fullWidth
-              hapticOnPress={null}
-              loading={signingIn}
-              disabled={!ready || signingIn}
-              onPress={signIn}
-            >
-              {signingIn ? 'Signing in…' : 'Sign in with Google'}
-            </Button>
+            <>
+              <Button
+                variant="primary"
+                size="lg"
+                fullWidth
+                hapticOnPress={null}
+                loading={signingIn}
+                disabled={!ready || signingIn}
+                onPress={signIn}
+              >
+                {signingIn ? 'Signing in…' : 'Sign in with Google'}
+              </Button>
+              {signInError && (
+                <SignInDiagnosticCard
+                  message={signInError}
+                  kind={errorKind}
+                  redirectUri={redirectUri}
+                />
+              )}
+            </>
           )}
         </View>
 
@@ -397,6 +433,89 @@ function formatBytes(b: number): string {
   if (b < 1024 * 1024) return `${(b / 1024).toFixed(1)} KB`;
   return `${(b / 1024 / 1024).toFixed(2)} MB`;
 }
+
+/**
+ * Diagnostic card rendered below the "Sign in with Google" button when the
+ * OAuth flow returns an error. The most common failure on Android is Google
+ * returning `access_denied` because:
+ *   1. The OAuth Consent Screen is still in "Testing" mode and the
+ *      signing-in Google account isn't on the test users list, OR
+ *   2. The Expo redirect URI (shown below) isn't authorized in the OAuth
+ *      Web Client's redirect URI list.
+ *
+ * The card shows the actual redirect URI so the user can copy it directly
+ * into Google Cloud Console without guessing what Expo is sending.
+ */
+function SignInDiagnosticCard({
+  message,
+  kind,
+  redirectUri,
+}: {
+  message: string;
+  kind: GoogleSignInErrorKindLocal | null;
+  redirectUri: string | null;
+}) {
+  const showAccessSteps =
+    kind === 'access-denied' || kind === 'redirect-mismatch' || kind === 'unknown';
+  return (
+    <Card variant="default" className="p-4 mt-3 border-accent dark:border-d-accent">
+      <Caption className="text-accent dark:text-d-accent mb-2">SIGN-IN FAILED</Caption>
+      <BodySm className="mb-3">{message}</BodySm>
+
+      {redirectUri && (
+        <View className="mb-3">
+          <BodySm className="text-muted-fg dark:text-d-muted-fg mb-1">
+            Anvil sends this redirect URI to Google:
+          </BodySm>
+          <View className="bg-surface dark:bg-d-surface border-2 border-fg dark:border-d-fg px-3 py-2">
+            <NumMono className="text-num-mono" numberOfLines={2}>
+              {redirectUri}
+            </NumMono>
+          </View>
+        </View>
+      )}
+
+      {showAccessSteps && (
+        <View className="gap-2 mb-3">
+          <BodySm className="text-muted-fg dark:text-d-muted-fg">
+            Two things to check in Google Cloud Console (the same project as your Firebase config):
+          </BodySm>
+          <BodySm className="text-muted-fg dark:text-d-muted-fg">
+            1. <Label>OAuth consent screen</Label> → if it's in <Label>Testing</Label> mode, add your Google
+            account email to <Label>Test users</Label>. Publish the app to skip this entirely.
+          </BodySm>
+          <BodySm className="text-muted-fg dark:text-d-muted-fg">
+            2. <Label>Credentials</Label> → open the Web OAuth client → paste the redirect URI above
+            into <Label>Authorized redirect URIs</Label>. Save.
+          </BodySm>
+          <BodySm className="text-muted-fg dark:text-d-muted-fg">
+            Then close + re-open Anvil and tap Sign in again.
+          </BodySm>
+        </View>
+      )}
+
+      <Button
+        variant="secondary"
+        fullWidth
+        hapticOnPress="light"
+        onPress={() => {
+          void Linking.openURL('https://console.cloud.google.com/apis/credentials');
+        }}
+      >
+        Open Google Cloud Credentials ↗
+      </Button>
+    </Card>
+  );
+}
+
+/** Local mirror of the auth error kind so this file doesn't need to import the type explicitly. */
+type GoogleSignInErrorKindLocal =
+  | 'access-denied'
+  | 'redirect-mismatch'
+  | 'invalid-client'
+  | 'missing-id-token'
+  | 'firebase'
+  | 'unknown';
 
 function formatDate(d: Date): string {
   const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
