@@ -22,6 +22,7 @@ import {
 import { DumbbellBrut, GridBrut, PulseBrut } from '@/components/ui/icons/BrutalistIcons';
 import { useSession } from '@/lib/store/session';
 import { useSettings } from '@/lib/settings';
+import { kgToLb } from '@/lib/units';
 import { getAllExercises, getProgramById } from '@/lib/repo/library';
 import { usePrograms } from '@/lib/store/programs';
 import { useWorkoutBuilder } from '@/lib/store/workout';
@@ -72,12 +73,13 @@ export default function TrainScreen() {
   const summary = useMemo(() => {
     const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
     const recent = history.filter((s) => s.completedAt >= weekAgo);
-    const volume = recent.reduce((sum, s) => sum + s.totalVolumeKg, 0);
+    const volumeKg = recent.reduce((sum, s) => sum + s.totalVolumeKg, 0);
+    const volumeDisplay = weightUnit === 'lb' ? kgToLb(volumeKg) : volumeKg;
     return {
       sessionsThisWeek: recent.length,
-      volumeThisWeek: Math.round(volume),
+      volumeThisWeek: Math.round(volumeDisplay),
     };
-  }, [history]);
+  }, [history, weightUnit]);
 
   const overtrainedMuscles = useMemo<MuscleGroup[]>(() => {
     if (history.length < 8) return [];
@@ -245,8 +247,8 @@ export default function TrainScreen() {
               variant="primary"
               size="lg"
               fullWidth
+              hapticOnPress="heavy"
               onPress={() => {
-                haptic.medium();
                 router.push(
                   (`/builder?programId=${activeProgram.id}&workoutId=${nextWorkout.id}` as never),
                 );
@@ -258,7 +260,6 @@ export default function TrainScreen() {
               variant="secondary"
               fullWidth
               onPress={() => {
-                haptic.light();
                 router.push((`/programs/${activeProgram.id}` as never));
               }}
             >
@@ -368,7 +369,7 @@ export default function TrainScreen() {
                 title={s.workoutName}
                 badge={s.prCount > 0 ? <Badge variant="accent">{`${s.prCount} PR`}</Badge> : undefined}
                 meta={shortDate(s.startedAt)}
-                metaSecondary={`${Math.round(s.totalVolumeKg)} ${weightUnit}`}
+                metaSecondary={`${Math.round(weightUnit === 'lb' ? kgToLb(s.totalVolumeKg) : s.totalVolumeKg).toLocaleString()} ${weightUnit}`}
                 noRule={i === Math.min(5, history.length) - 1}
               />
             ))}

@@ -21,6 +21,7 @@ import { generateWeeklyRecap } from '@/lib/agent/weeklyRecap';
 import { errorToMessage } from '@/lib/agent/types';
 import { useRecaps, lastMondayKey } from '@/lib/store/recap';
 import { useSettings } from '@/lib/settings';
+import { kgToLb } from '@/lib/units';
 
 export default function RecapScreen() {
   const toast = useToast();
@@ -123,7 +124,7 @@ export default function RecapScreen() {
                   <View className="flex-row items-baseline gap-3 mb-3">
                     <NumMono>{`${r.stats.sessionsCompleted} sessions`}</NumMono>
                     <NumMono className="text-muted-fg dark:text-d-muted-fg">
-                      {`${r.stats.totalVolumeKg} ${weightUnit}`}
+                      {`${Math.round(weightUnit === 'lb' ? kgToLb(r.stats.totalVolumeKg) : r.stats.totalVolumeKg).toLocaleString()} ${weightUnit}`}
                     </NumMono>
                     {r.stats.prList && (
                       <Badge variant="accent">{`${r.stats.prList.split(',').length} PR`}</Badge>
