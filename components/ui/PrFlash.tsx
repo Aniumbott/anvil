@@ -3,6 +3,7 @@ import { Animated, StyleSheet, View } from 'react-native';
 import { Display } from './Text';
 import { useColors } from '@/design/theme';
 import { useReducedMotion } from '@/lib/useReducedMotion';
+import { haptic } from '@/lib/haptics';
 
 type Props = {
   /** When true, the flash plays once. Caller flips this back to false in
@@ -33,6 +34,12 @@ export function PrFlash({ visible, label = 'NEW PR', onDone }: Props) {
 
   useEffect(() => {
     if (!visible) return;
+
+    // Fire the celebration feedback exactly once with the visual flash so
+    // there's no race between Log-set's button press haptic and a separate
+    // success haptic timed via setTimeout — the previous pattern stacked
+    // two anvil voices on the same press.
+    haptic.success();
 
     if (reduceMotion) {
       opacity.setValue(1);

@@ -199,12 +199,13 @@ export default function OnboardingScreen() {
     setDraft,
   ]);
 
+  // Continue/Back buttons fire their own light haptic via Button's default
+  // hapticOnPress — no inline haptic here (would stack a second light voice
+  // through dedup before the press lands).
   const goNext = () => {
-    haptic.light();
     setStep((s) => Math.min(s + 1, TOTAL_STEPS - 1));
   };
   const goBack = () => {
-    haptic.light();
     setStep((s) => Math.max(s - 1, 0));
   };
 
@@ -236,7 +237,9 @@ export default function OnboardingScreen() {
     if (generating) return;
     setGenerationError(null);
     setGenerating(true);
-    haptic.medium();
+    // Press feedback comes from the Generate Button's hapticOnPress="heavy"
+    // — firing haptic.medium() here would mix two anvil voices on the same
+    // press (heavy + clang).
 
     const input: OnboardingProgramInput = {
       goal: goals[0] ?? 'general',
@@ -296,7 +299,7 @@ export default function OnboardingScreen() {
       finalize(false);
       return;
     }
-    haptic.medium();
+    // Button's hapticOnPress drives the press feedback.
     const scored = allPrograms
       .map((p) => ({ p, s: scoreProgram(p, goals, daysPerWeek, equipment, experience) }))
       .sort((a, b) => b.s - a.s);
@@ -840,6 +843,19 @@ function GlossaryStep({ onContinue }: { onContinue: () => void }) {
             <BodySm>{t.def}</BodySm>
           </Card>
         ))}
+        {/* Anchor to the in-app dictionary so the athlete knows this isn't
+            the only place to look up terms — the full reference is one tap
+            away under Tools whenever a Coach reply or screen uses a word
+            they don't know. */}
+        <Card variant="default" className="p-3 border-accent dark:border-d-accent">
+          <Caption className="text-accent dark:text-d-accent mb-1">FULL DICTIONARY</Caption>
+          <BodySm>
+            These 10 are the essentials. Anvil ships a full searchable
+            dictionary at{' '}
+            <Label>Tools → Dictionary</Label> covering programming,
+            hypertrophy, cardio, mobility, and Anvil-specific concepts.
+          </BodySm>
+        </Card>
         {/* Anchor to the Coach so the athlete knows there's always an
             in-app expert to fall back on — for training questions AND
             "how do I X" questions about Anvil itself. */}
@@ -933,6 +949,7 @@ function GenerateStep({
               variant="primary"
               size="lg"
               fullWidth
+              hapticOnPress="heavy"
               onPress={onGenerate}
             >
               Generate my program
@@ -942,11 +959,12 @@ function GenerateStep({
             variant={aiBlocked ? 'primary' : 'secondary'}
             size={aiBlocked ? 'lg' : undefined}
             fullWidth
+            hapticOnPress="medium"
             onPress={onPickBundled}
           >
             {aiBlocked ? 'Auto-pick a built-in program' : 'Pick a built-in instead'}
           </Button>
-          <Button variant="secondary" fullWidth onPress={onSkipAndFinish}>
+          <Button variant="secondary" fullWidth hapticOnPress="light" onPress={onSkipAndFinish}>
             Skip — I'll pick one later
           </Button>
         </View>

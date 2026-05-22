@@ -51,7 +51,6 @@ export default function CardioNewScreen() {
     : undefined;
 
   const onSave = () => {
-    haptic.success();
     log({
       sport,
       startedAt: Date.now() - minutes * 60 * 1000,

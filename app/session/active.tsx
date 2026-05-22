@@ -65,7 +65,9 @@ export default function ActiveSessionScreen() {
   const handleLogSet = () => {
     const isPr = logSet({ weightKg, reps, rpe });
     if (isPr) {
-      setTimeout(() => haptic.success(), 80);
+      // PrFlash fires its own success haptic when it mounts — no need to
+      // schedule a separate one here, which used to stack on top of the
+      // Button's press haptic and produce two anvil voices on the same press.
       setPrFlashOn(true);
     }
     return isPr;
@@ -402,7 +404,6 @@ export default function ActiveSessionScreen() {
                 fullWidth
                 hapticOnPress="success"
                 onPress={() => {
-                  haptic.success();
                   completeSession();
                   router.replace('/(tabs)/train');
                 }}
@@ -412,8 +413,8 @@ export default function ActiveSessionScreen() {
               <Button
                 variant="ghost"
                 fullWidth
+                hapticOnPress="error"
                 onPress={() => {
-                  haptic.medium();
                   abandonSession();
                   router.replace('/(tabs)/train');
                 }}
@@ -427,7 +428,7 @@ export default function ActiveSessionScreen() {
                 variant="primary"
                 size="lg"
                 fullWidth
-                hapticOnPress="heavy"
+                hapticOnPress="medium"
                 onPress={handleLogSet}
               >
                 Log set ▸
@@ -437,7 +438,7 @@ export default function ActiveSessionScreen() {
                   <Button
                     variant="secondary"
                     fullWidth
-                    hapticOnPress="medium"
+                    hapticOnPress="light"
                     onPress={skipSet}
                   >
                     Skip
@@ -447,7 +448,7 @@ export default function ActiveSessionScreen() {
                   <Button
                     variant="secondary"
                     fullWidth
-                    hapticOnPress="medium"
+                    hapticOnPress="error"
                     onPress={() => {
                       abandonSession();
                       router.replace('/(tabs)/train');

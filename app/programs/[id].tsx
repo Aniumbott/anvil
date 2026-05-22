@@ -21,7 +21,6 @@ import { getExercise } from '@/lib/exerciseDb';
 import { usePrograms } from '@/lib/store/programs';
 import { useWorkoutBuilder } from '@/lib/store/workout';
 import { useSession } from '@/lib/store/session';
-import { haptic } from '@/lib/haptics';
 import { EQUIPMENT_LABELS } from '@/lib/types';
 
 export default function ProgramDetailScreen() {
@@ -62,7 +61,8 @@ export default function ProgramDetailScreen() {
   const startWorkoutSession = (workoutId: string) => {
     const w = program.workouts.find((x) => x.id === workoutId);
     if (!w) return;
-    haptic.heavy();
+    // The "Start this workout" Button fires its own heavy haptic via
+    // hapticOnPress — no inline call needed (would stack a second voice).
     // Build an ephemeral draft from the program workout, store it, then start.
     const now = Date.now();
     const draft = {
@@ -123,7 +123,6 @@ export default function ProgramDetailScreen() {
             fullWidth
             hapticOnPress="medium"
             onPress={() => {
-              haptic.medium();
               setActive(null);
             }}
           >
@@ -135,7 +134,6 @@ export default function ProgramDetailScreen() {
             fullWidth
             hapticOnPress="success"
             onPress={() => {
-              haptic.success();
               setActive(program.id);
             }}
           >

@@ -119,7 +119,6 @@ export default function DesignProgramScreen() {
     if (!preview) return;
     addSavedProgram(preview);
     setActive(preview.id);
-    haptic.success();
     toast.show({
       kind: 'success',
       message: `Saved & set "${preview.name}" as your active program.`,
@@ -128,8 +127,9 @@ export default function DesignProgramScreen() {
   };
 
   const onDiscard = () => {
+    // Button's hapticOnPress="medium" handles the press feedback; firing
+    // haptic.medium() here would stack a second voice via dedup race.
     setPreview(null);
-    haptic.medium();
   };
 
   return (

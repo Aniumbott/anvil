@@ -85,7 +85,25 @@ function currentMode(): FeedbackMode {
   return useSettings.getState().feedbackMode;
 }
 
-function dispatch(hapticFn: () => Promise<void>, voice: AnvilVoice) {
+// Same-key double-fire dedup. Two `haptic.medium()` calls within 120 ms
+// (commonly caused by a Button that fires its own haptic + a parent onPress
+// that also calls haptic.X()) collapse into one. The window is short enough
+// that intentional rapid feedback (e.g. rest-tick → success on completion)
+// still plays both, but long enough to swallow the microsecond-apart doubles
+// that produced the "anvil sound playing twice" complaint.
+const DEDUP_MS = 120;
+const lastDispatchAt: Record<string, number> = {};
+
+function shouldFire(key: string): boolean {
+  const now = Date.now();
+  const last = lastDispatchAt[key] ?? 0;
+  if (now - last < DEDUP_MS) return false;
+  lastDispatchAt[key] = now;
+  return true;
+}
+
+function dispatch(key: string, hapticFn: () => Promise<void>, voice: AnvilVoice) {
+  if (!shouldFire(key)) return;
   const mode = currentMode();
   if (mode === 'silent') return;
   if (mode === 'anvil') {
@@ -96,11 +114,11 @@ function dispatch(hapticFn: () => Promise<void>, voice: AnvilVoice) {
 }
 
 export const haptic = {
-  light: () => dispatch(() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light), 'tap'),
-  medium: () => dispatch(() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium), 'clang'),
-  heavy: () => dispatch(() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy), 'heavy'),
-  success: () => dispatch(() => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success), 'clang'),
-  warning: () => dispatch(() => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning), 'error'),
-  error: () => dispatch(() => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error), 'error'),
-  selection: () => dispatch(() => Haptics.selectionAsync(), 'tap'),
+  light: () => dispatch('light', () => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light), 'tap'),
+  medium: () => dispatch('medium', () => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium), 'clang'),
+  heavy: () => dispatch('heavy', () => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy), 'heavy'),
+  success: () => dispatch('success', () => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success), 'clang'),
+  warning: () => dispatch('warning', () => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning), 'error'),
+  error: () => dispatch('error', () => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error), 'error'),
+  selection: () => dispatch('selection', () => Haptics.selectionAsync(), 'tap'),
 };
