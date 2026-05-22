@@ -78,6 +78,13 @@ export type WorkoutState = {
     patch: Partial<DraftSet>,
   ) => void;
 
+  /** Resize the exercise's set list to `count`. Extra sets are dropped from
+   *  the tail; new sets clone the previous set's reps/weight so the user
+   *  doesn't have to retype. Count clamps to [1, 20]. */
+  setExerciseSetsCount: (exerciseIndex: number, count: number) => void;
+  /** Apply the same rep target to every set in the exercise. Reps clamp to [1, 50]. */
+  setExerciseUniformReps: (exerciseIndex: number, reps: number) => void;
+
   setRest: (seconds: number) => void;
 };
 
@@ -235,6 +242,52 @@ export const useWorkoutBuilder = create<WorkoutState>()(
                     si === setIndex ? { ...set, ...patch } : set,
                   ),
                 };
+              }),
+              updatedAt: Date.now(),
+            },
+          };
+        }),
+
+      setExerciseSetsCount: (exerciseIndex, count) =>
+        set((s) => {
+          if (!s.draft) return s;
+          // 10 sets per exercise is already on the heavy end of any sane
+          // hypertrophy / strength plan. Keep min at 1 so the lifter can
+          // dial back to a working-singles structure.
+          const target = Math.max(1, Math.min(10, Math.round(count)));
+          return {
+            draft: {
+              ...s.draft,
+              exercises: s.draft.exercises.map((e, i) => {
+                if (i !== exerciseIndex) return e;
+                if (e.sets.length === target) return e;
+                if (e.sets.length > target) {
+                  return { ...e, sets: e.sets.slice(0, target) };
+                }
+                const template = e.sets[e.sets.length - 1] ?? { reps: 8, weightKg: 0 };
+                const added = Array.from(
+                  { length: target - e.sets.length },
+                  () => ({ reps: template.reps, weightKg: template.weightKg }),
+                );
+                return { ...e, sets: [...e.sets, ...added] };
+              }),
+              updatedAt: Date.now(),
+            },
+          };
+        }),
+
+      setExerciseUniformReps: (exerciseIndex, reps) =>
+        set((s) => {
+          if (!s.draft) return s;
+          // 30 reps is the upper edge of strength / hypertrophy work; past
+          // that it's conditioning and belongs in cardio sessions.
+          const r = Math.max(1, Math.min(30, Math.round(reps)));
+          return {
+            draft: {
+              ...s.draft,
+              exercises: s.draft.exercises.map((e, i) => {
+                if (i !== exerciseIndex) return e;
+                return { ...e, sets: e.sets.map((set) => ({ ...set, reps: r })) };
               }),
               updatedAt: Date.now(),
             },

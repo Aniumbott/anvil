@@ -17,6 +17,7 @@ import {
   Badge,
   EmptyState,
   Icon,
+  Stepper,
 } from '@/components/ui';
 import { GridBrut } from '@/components/ui/icons/BrutalistIcons';
 import { useWorkoutBuilder } from '@/lib/store/workout';
@@ -40,6 +41,8 @@ export default function WorkoutBuilderScreen() {
   const loadFromProgramWorkout = useWorkoutBuilder((s) => s.loadFromProgramWorkout);
   const clear = useWorkoutBuilder((s) => s.clear);
   const removeExercise = useWorkoutBuilder((s) => s.removeExercise);
+  const setExerciseSetsCount = useWorkoutBuilder((s) => s.setExerciseSetsCount);
+  const setExerciseUniformReps = useWorkoutBuilder((s) => s.setExerciseUniformReps);
   const startSession = useSession((s) => s.start);
 
   // When entered with /builder?programId=X&workoutId=Y from Train's "Start
@@ -117,7 +120,10 @@ export default function WorkoutBuilderScreen() {
 
           {draft.exercises.map((dex, i) => {
             const ex = getExercise(dex.exerciseRef);
+            const setsCount = dex.sets.length;
+            const reps = dex.sets[0]?.reps ?? 0;
             const totalReps = dex.sets.reduce((sum, s) => sum + s.reps, 0);
+            const hasLoad = (dex.sets[0]?.weightKg ?? 0) > 0;
             return (
               <View key={`${dex.exerciseRef}-${i}`}>
                 <Card variant="default" className="mb-3 p-4">
@@ -152,26 +158,40 @@ export default function WorkoutBuilderScreen() {
                     </Pressable>
                   </View>
 
-                  {/* Sets summary row */}
-                  <View className="mt-3 pt-3 border-t border-fg/30 dark:border-d-fg/30 flex-row justify-between">
-                    <View>
-                      <Caption className="mb-1">Sets</Caption>
-                      <NumMono>
-                        {dex.sets.length} × {dex.sets[0]?.reps ?? 0}
+                  {/* Editable sets × reps. Stacked vertically (not 2-col)
+                      because a 40px-glyph Stepper crammed into a half-card
+                      column wraps double-digit values to two lines — the
+                      builder card just doesn't have the horizontal budget
+                      for two side-by-side Steppers on a phone. Load is
+                      entered per-set during the session itself. */}
+                  <View className="mt-3 pt-3 border-t border-fg/30 dark:border-d-fg/30 gap-3">
+                    <Stepper
+                      label="Sets"
+                      value={setsCount}
+                      onChange={(v) => setExerciseSetsCount(i, v)}
+                      step={1}
+                      min={1}
+                      max={10}
+                    />
+                    <Stepper
+                      label="Reps"
+                      value={reps}
+                      onChange={(v) => setExerciseUniformReps(i, v)}
+                      step={1}
+                      min={1}
+                      max={30}
+                    />
+                  </View>
+
+                  <View className="mt-3 flex-row items-baseline justify-between">
+                    <Caption className="text-muted-fg dark:text-d-muted-fg">
+                      Total {totalReps} reps · load entered during session
+                    </Caption>
+                    {hasLoad && (
+                      <NumMono className="text-muted-fg dark:text-d-muted-fg">
+                        {formatWeight(dex.sets[0]!.weightKg, weightUnit)}
                       </NumMono>
-                    </View>
-                    <View>
-                      <Caption className="mb-1">Total reps</Caption>
-                      <NumMono>{totalReps}</NumMono>
-                    </View>
-                    <View>
-                      <Caption className="mb-1">Load</Caption>
-                      <NumMono>
-                        {dex.sets[0]?.weightKg
-                          ? formatWeight(dex.sets[0].weightKg, weightUnit)
-                          : '—'}
-                      </NumMono>
-                    </View>
+                    )}
                   </View>
                 </Card>
               </View>
@@ -205,7 +225,6 @@ export default function WorkoutBuilderScreen() {
           disabled={draft.exercises.length === 0}
           hapticOnPress="heavy"
           onPress={() => {
-            haptic.heavy();
             startSession(draft);
             router.push('/session/active');
           }}
@@ -215,9 +234,8 @@ export default function WorkoutBuilderScreen() {
         <Button
           variant="ghost"
           fullWidth
-          hapticOnPress="medium"
+          hapticOnPress="error"
           onPress={() => {
-            haptic.medium();
             clear();
             router.back();
           }}

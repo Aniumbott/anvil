@@ -140,11 +140,24 @@ export function Stepper({
               onLongPressValue();
             }
           }}
-          className="flex-1 flex-row items-baseline justify-center"
+          className="flex-1 flex-row items-baseline justify-center px-1"
         >
-          <NumL className="text-[40px] leading-[44px]">{formatValue(value)}</NumL>
+          {/* numberOfLines + adjustsFontSizeToFit so a double-digit value
+              (e.g. 11, 12) in a narrow card column doesn't wrap to two
+              lines and render as "1 / 1" — RN's default text behavior wraps
+              when the glyphs exceed the available width. */}
+          <NumL
+            className="text-[40px] leading-[44px]"
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.5}
+          >
+            {formatValue(value)}
+          </NumL>
           {unit ? (
-            <Label className="ml-2 text-muted-fg dark:text-d-muted-fg">{unit}</Label>
+            <Label className="ml-2 text-muted-fg dark:text-d-muted-fg" numberOfLines={1}>
+              {unit}
+            </Label>
           ) : null}
         </Pressable>
         <Pressable
